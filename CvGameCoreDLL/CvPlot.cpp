@@ -8861,11 +8861,7 @@ bool CvPlot::changeBuildProgress(BuildTypes eBuild, int iChange, TeamTypes eTeam
 					// Python Event
 					CvEventReporter::getInstance().plotFeatureRemoved(this, getFeatureType(), pCity);
 
-					FeatureTypes eRemovalFeature = GC.getFeatureInfo(getFeatureType()).getRemovalFeatureType();
-					int iRemovalVariety = eRemovalFeature != NO_FEATURE ? getFeatureVariety() : 0;
-
-					// Leoreth: removal feature type
-					setFeatureType(eRemovalFeature, iRemovalVariety);
+					removeFeature();
 				}
 			}
 
@@ -8888,6 +8884,23 @@ bool CvPlot::hasAnyBuildProgress() const
 	return NULL != m_paiBuildProgress;
 }
 // BUG - Partial Builds - end
+
+
+void CvPlot::removeFeature(bool bFound)
+{
+	FeatureTypes eFeature = getFeatureType();
+	if (eFeature == NO_FEATURE) return;
+
+	if (bFound)
+	{
+		if (eFeature == FEATURE_FLOOD_PLAINS || eFeature == FEATURE_MUDPLAIN || eFeature == FEATURE_WOODLAND) return;
+	}
+
+	FeatureTypes eRemovalFeature = GC.getFeatureInfo(getFeatureType()).getRemovalFeatureType();
+	int iRemovalVariety = eRemovalFeature != NO_FEATURE ? getFeatureVariety() : 0;
+
+	setFeatureType(eRemovalFeature, iRemovalVariety);
+}
 
 
 void CvPlot::updateFeatureSymbolVisibility()

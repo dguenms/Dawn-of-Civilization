@@ -448,6 +448,8 @@ public:
 	bool hasAnyBuildProgress() const;
 // BUG - Partial Builds - end
 
+	void removeFeature(bool bFound = false);
+
 	void updateFeatureSymbolVisibility(); 
 	void updateFeatureSymbol(bool bForce = false);
 
