@@ -1362,7 +1362,7 @@ def specificName(iPlayer):
 		bSpain = not player(iMoors).isExisting() or not player(iMoors).getCapitalCity() in plots.region(rIberia)
 	
 		if bSpain:
-			if not player(iPortugal).isExisting() or not player(iPortugal).getCapitalCity() in plots.region(rIberia):
+			if isAfter(dBirth[iPortugal]) and not player(iPortugal).isExisting() or not player(iPortugal).getCapitalCity() in plots.region(rIberia):
 				return "TXT_KEY_CIV_SPAIN_IBERIA"
 			
 		if isCurrentCapital(iPlayer, "Barcelona", "Tarragona", "Valencia", "Zaragoza"):
@@ -1923,7 +1923,7 @@ def specificAdjective(iPlayer):
 		bSpain = not player(iMoors).isExisting() or not player(iMoors).getCapitalCity() in plots.region(rIberia)
 	
 		if bSpain:
-			if not player(iPortugal).isExisting() or master(iPortugal) == iPlayer or not cities.owner(iPortugal).region(rIberia):
+			if isAfter(dBirth[iPortugal]) and not player(iPortugal).isExisting() or master(iPortugal) == iPlayer or not cities.owner(iPortugal).region(rIberia):
 				return "TXT_KEY_CIV_SPAIN_IBERIAN"
 			
 		if isCurrentCapital(iPlayer, "Barcelona", "Tarragon", "Valencia", "Zaragoza"):
