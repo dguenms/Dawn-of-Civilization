@@ -11053,13 +11053,6 @@
 			<bInGeneric>1</bInGeneric>
 		</SoundData>
 		<SoundData>
-			<SoundID>DIPLO_CAVOUR</SoundID>
-			<Filename>Sounds/Diplomacy/Cavour</Filename>
-			<LoadType>DYNAMIC_RES</LoadType>
-			<bIsCompressed>1</bIsCompressed>
-			<bInGeneric>1</bInGeneric>
-		</SoundData>
-		<SoundData>
 			<SoundID>DIPLO_BASIL</SoundID>
 			<Filename>Sounds/Diplomacy/Basil</Filename>
 			<LoadType>DYNAMIC_RES</LoadType>
@@ -11529,27 +11522,6 @@
             <bInGeneric>1</bInGeneric>
         </SoundData>
 		<SoundData>
-			<SoundID>DIPLO_TAHARQA_EARLY</SoundID>
-			<Filename>Sounds/Diplomacy/taharqa_early</Filename>
-			<LoadType>STREAMED</LoadType>
-			<bIsCompressed>1</bIsCompressed>
-			<bInGeneric>1</bInGeneric>
-		</SoundData>
-		<SoundData>
-			<SoundID>DIPLO_TAHARQA_MIDDLE</SoundID>
-			<Filename>Sounds/Diplomacy/taharqa_middle</Filename>
-			<LoadType>STREAMED</LoadType>
-			<bIsCompressed>1</bIsCompressed>
-			<bInGeneric>1</bInGeneric>
-		</SoundData>
-		<SoundData>
-			<SoundID>DIPLO_TAHARQA_LATE</SoundID>
-			<Filename>Sounds/Diplomacy/taharqa_late</Filename>
-			<LoadType>STREAMED</LoadType>
-			<bIsCompressed>1</bIsCompressed>
-			<bInGeneric>1</bInGeneric>
-		</SoundData>
-		<SoundData>
 			<SoundID>DIPLO_MURSILI_EARLY</SoundID>
 			<Filename>Sounds/Diplomacy/mursili_early</Filename>
 			<LoadType>STREAMED</LoadType>
@@ -11781,27 +11753,6 @@
 			<bInGeneric>1</bInGeneric>
 		</SoundData>
 		<SoundData>
-			<SoundID>DIPLO_ASSYRIA_EARLY</SoundID>
-			<Filename>Sounds/Diplomacy/assyria_early</Filename>
-			<LoadType>STREAMED</LoadType>
-			<bIsCompressed>1</bIsCompressed>
-			<bInGeneric>1</bInGeneric>
-		</SoundData>
-		<SoundData>
-			<SoundID>DIPLO_ASSYRIA_MIDDLE</SoundID>
-			<Filename>Sounds/Diplomacy/assyria_middle</Filename>
-			<LoadType>STREAMED</LoadType>
-			<bIsCompressed>1</bIsCompressed>
-			<bInGeneric>1</bInGeneric>
-		</SoundData>
-		<SoundData>
-			<SoundID>DIPLO_ASSYRIA_LATE</SoundID>
-			<Filename>Sounds/Diplomacy/assyria_late</Filename>
-			<LoadType>STREAMED</LoadType>
-			<bIsCompressed>1</bIsCompressed>
-			<bInGeneric>1</bInGeneric>
-		</SoundData>
-		<SoundData>
 			<SoundID>DIPLO_BERBER_EARLY</SoundID>
 			<Filename>Sounds/Diplomacy/berber_early</Filename>
 			<LoadType>STREAMED</LoadType>
@@ -11860,27 +11811,6 @@
 		<SoundData>
 			<SoundID>DIPLO_DRAVIDIA_LATE</SoundID>
 			<Filename>Sounds/Diplomacy/dravidia_late</Filename>
-			<LoadType>STREAMED</LoadType>
-			<bIsCompressed>1</bIsCompressed>
-			<bInGeneric>1</bInGeneric>
-		</SoundData>
-		<SoundData>
-			<SoundID>DIPLO_HITTITES_EARLY</SoundID>
-			<Filename>Sounds/Diplomacy/hittites_early</Filename>
-			<LoadType>STREAMED</LoadType>
-			<bIsCompressed>1</bIsCompressed>
-			<bInGeneric>1</bInGeneric>
-		</SoundData>
-		<SoundData>
-			<SoundID>DIPLO_HITTITES_MIDDLE</SoundID>
-			<Filename>Sounds/Diplomacy/hittites_middle</Filename>
-			<LoadType>STREAMED</LoadType>
-			<bIsCompressed>1</bIsCompressed>
-			<bInGeneric>1</bInGeneric>
-		</SoundData>
-		<SoundData>
-			<SoundID>DIPLO_HITTITES_LATE</SoundID>
-			<Filename>Sounds/Diplomacy/hittites_late</Filename>
 			<LoadType>STREAMED</LoadType>
 			<bIsCompressed>1</bIsCompressed>
 			<bInGeneric>1</bInGeneric>
@@ -11970,48 +11900,6 @@
 			<bInGeneric>1</bInGeneric>
 		</SoundData>
 		<SoundData>
-			<SoundID>DIPLO_KUSHANS_EARLY</SoundID>
-			<Filename>Sounds/Diplomacy/kushans_early</Filename>
-			<LoadType>STREAMED</LoadType>
-			<bIsCompressed>1</bIsCompressed>
-			<bInGeneric>1</bInGeneric>
-		</SoundData>
-		<SoundData>
-			<SoundID>DIPLO_KUSHANS_MIDDLE</SoundID>
-			<Filename>Sounds/Diplomacy/kushans_middle</Filename>
-			<LoadType>STREAMED</LoadType>
-			<bIsCompressed>1</bIsCompressed>
-			<bInGeneric>1</bInGeneric>
-		</SoundData>
-		<SoundData>
-			<SoundID>DIPLO_KUSHANS_LATE</SoundID>
-			<Filename>Sounds/Diplomacy/kushans_late</Filename>
-			<LoadType>STREAMED</LoadType>
-			<bIsCompressed>1</bIsCompressed>
-			<bInGeneric>1</bInGeneric>
-		</SoundData>
-		<SoundData>
-			<SoundID>DIPLO_NUBIA_EARLY</SoundID>
-			<Filename>Sounds/Diplomacy/nubia_early</Filename>
-			<LoadType>STREAMED</LoadType>
-			<bIsCompressed>1</bIsCompressed>
-			<bInGeneric>1</bInGeneric>
-		</SoundData>
-		<SoundData>
-			<SoundID>DIPLO_NUBIA_MIDDLE</SoundID>
-			<Filename>Sounds/Diplomacy/nubia_middle</Filename>
-			<LoadType>STREAMED</LoadType>
-			<bIsCompressed>1</bIsCompressed>
-			<bInGeneric>1</bInGeneric>
-		</SoundData>
-		<SoundData>
-			<SoundID>DIPLO_NUBIA_LATE</SoundID>
-			<Filename>Sounds/Diplomacy/nubia_late</Filename>
-			<LoadType>STREAMED</LoadType>
-			<bIsCompressed>1</bIsCompressed>
-			<bInGeneric>1</bInGeneric>
-		</SoundData>
-		<SoundData>
 			<SoundID>DIPLO_POLAND_EARLY</SoundID>
 			<Filename>Sounds/Diplomacy/poland_early</Filename>
 			<LoadType>STREAMED</LoadType>
@@ -12075,27 +11963,6 @@
 			<bInGeneric>1</bInGeneric>
 		</SoundData>
 		<SoundData>
-			<SoundID>DIPLO_THAILAND_EARLY</SoundID>
-			<Filename>Sounds/Diplomacy/thailand_early</Filename>
-			<LoadType>STREAMED</LoadType>
-			<bIsCompressed>1</bIsCompressed>
-			<bInGeneric>1</bInGeneric>
-		</SoundData>
-		<SoundData>
-			<SoundID>DIPLO_THAILAND_MIDDLE</SoundID>
-			<Filename>Sounds/Diplomacy/thailand_middle</Filename>
-			<LoadType>STREAMED</LoadType>
-			<bIsCompressed>1</bIsCompressed>
-			<bInGeneric>1</bInGeneric>
-		</SoundData>
-		<SoundData>
-			<SoundID>DIPLO_THAILAND_LATE</SoundID>
-			<Filename>Sounds/Diplomacy/thailand_late</Filename>
-			<LoadType>STREAMED</LoadType>
-			<bIsCompressed>1</bIsCompressed>
-			<bInGeneric>1</bInGeneric>
-		</SoundData>
-		<SoundData>
 			<SoundID>DIPLO_TIBET_EARLY</SoundID>
 			<Filename>Sounds/Diplomacy/tibet_early</Filename>
 			<LoadType>STREAMED</LoadType>
@@ -12112,27 +11979,6 @@
 		<SoundData>
 			<SoundID>DIPLO_TIBET_LATE</SoundID>
 			<Filename>Sounds/Diplomacy/tibet_late</Filename>
-			<LoadType>STREAMED</LoadType>
-			<bIsCompressed>1</bIsCompressed>
-			<bInGeneric>1</bInGeneric>
-		</SoundData>
-		<SoundData>
-			<SoundID>DIPLO_VIETNAM_EARLY</SoundID>
-			<Filename>Sounds/Diplomacy/vietnam_early</Filename>
-			<LoadType>STREAMED</LoadType>
-			<bIsCompressed>1</bIsCompressed>
-			<bInGeneric>1</bInGeneric>
-		</SoundData>
-		<SoundData>
-			<SoundID>DIPLO_VIETNAM_MIDDLE</SoundID>
-			<Filename>Sounds/Diplomacy/vietnam_middle</Filename>
-			<LoadType>STREAMED</LoadType>
-			<bIsCompressed>1</bIsCompressed>
-			<bInGeneric>1</bInGeneric>
-		</SoundData>
-		<SoundData>
-			<SoundID>DIPLO_VIETNAM_LATE</SoundID>
-			<Filename>Sounds/Diplomacy/vietnam_late</Filename>
 			<LoadType>STREAMED</LoadType>
 			<bIsCompressed>1</bIsCompressed>
 			<bInGeneric>1</bInGeneric>
