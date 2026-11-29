@@ -4349,7 +4349,6 @@ name_translations = {
 	},
 	"Chandanavati": {
 		iEnglish: "Baroda",
-		iHarappan: found("Lothal"),
 		iIndian: (
 			translate("Vadodara", iAfter=iMedieval),
 			_,
@@ -15817,6 +15816,7 @@ name_translations = {
 		iSpanish: _,
 	},
 	"Punvaranogadh": {
+		iHarappan: found("Surkotada"),
 		iIndian: (
 			relocate("Bhuj", iAfter=iRenaissance),
 			_,
@@ -20470,7 +20470,7 @@ name_translations = {
 		iRussian: "Billings",
 	},
 	"Vallabhipur": {
-		iHarappan: found("Surkotada"),
+		iHarappan: found("Lothal"),
 		iIndian: (
 			relocate("Rajkot", iAfter=iRenaissance),
 			relocate("Janagadh", iAfter=iMedieval),
