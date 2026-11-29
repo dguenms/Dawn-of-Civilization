@@ -1011,7 +1011,7 @@ iReplaceableParts, iHydraulics, iPhysics, iGeology, iMeasurement, iSociology, iS
 iMachineTools, iThermodynamics, iMetallurgy, iChemistry, iBiology, iRepresentation, iNationalism,
 iBallistics, iEngine, iRailroad, iElectricity, iRefrigeration, iCollectivism, iJournalism,
 iPneumatics, iAssemblyLine, iRefining, iFilm, iMicrobiology, iConsumerism, iCivilRights,
-iInfrastructure, iFlight, iSynthetics, iRadio, iPsychology, iMacroeconomics, iSocialServices,
+iInfrastructure, iPropulsion, iSynthetics, iRadio, iPsychology, iMacroeconomics, iSocialServices,
 iAviation, iRocketry, iFission, iElectronics, iTelevision, iPowerProjection, iGeopolitics,
 iRadar, iSpaceflight, iNuclearPower, iLaser, iComputers, iTourism, iEcology,
 iAerodynamics, iSatellites, iSuperconductors, iRobotics, iTelecommunications, iRenewableEnergy, iGenetics,

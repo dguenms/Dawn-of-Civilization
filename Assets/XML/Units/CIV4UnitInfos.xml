@@ -17579,7 +17579,7 @@
 					<bUnitAI>1</bUnitAI>
 				</UnitAI>
 			</UnitAIs>
-			<PrereqTech>TECH_FLIGHT</PrereqTech>
+			<PrereqTech>TECH_PROPULSION</PrereqTech>
 			<BonusType>BONUS_IRON</BonusType>
 			<iCost>200</iCost>
 			<iAdvancedStartCost>100</iAdvancedStartCost>
@@ -20855,7 +20855,7 @@
 			</UnitAIs>
 			<PrereqTech>TECH_POWER_PROJECTION</PrereqTech>
 			<TechTypes>
-				<PrereqTech>TECH_FLIGHT</PrereqTech>
+				<PrereqTech>TECH_PROPULSION</PrereqTech>
 			</TechTypes>
 			<PrereqBonuses>
 				<BonusType>BONUS_OIL</BonusType>
@@ -20912,7 +20912,7 @@
 			</UnitAIs>
 			<PrereqTech>TECH_POWER_PROJECTION</PrereqTech>
 			<TechTypes>
-				<PrereqTech>TECH_FLIGHT</PrereqTech>
+				<PrereqTech>TECH_PROPULSION</PrereqTech>
 			</TechTypes>
 			<PrereqBonuses>
 				<BonusType>BONUS_URANIUM</BonusType>
@@ -20987,7 +20987,7 @@
 					<bUnitAI>1</bUnitAI>
 				</UnitAI>
 			</UnitAIs>
-			<PrereqTech>TECH_FLIGHT</PrereqTech>
+			<PrereqTech>TECH_PROPULSION</PrereqTech>
 			<BonusType>BONUS_OIL</BonusType>
 			<iCost>120</iCost>
 			<iAdvancedStartCost>100</iAdvancedStartCost>

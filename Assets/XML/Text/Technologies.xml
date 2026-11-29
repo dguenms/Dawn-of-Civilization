@@ -1922,19 +1922,15 @@
 
 
 	<TEXT>
-		<Tag>TXT_KEY_TECH_FLIGHT</Tag>
-		<English>Flight</English>
-		<French>
-			<Text>Vol</Text>
-			<Gender>Male</Gender>
-			<Plural>0</Plural>
-		</French>
-		<German>Flight</German>
-		<Italian>Flight</Italian>
-		<Spanish>Flight</Spanish>
+		<Tag>TXT_KEY_TECH_PROPULSION</Tag>
+		<English>Propulsion</English>
+		<French>Propulsion</French>
+		<German>Propulsion</German>
+		<Italian>Propulsion</Italian>
+		<Spanish>Propulsion</Spanish>
 	</TEXT>
 	<TEXT>
-		<Tag>TXT_KEY_TECH_FLIGHT_QUOTE</Tag>
+		<Tag>TXT_KEY_TECH_PROPULSION_QUOTE</Tag>
 		<English>"For once you have tasted flight you will walk the earth with your eyes turned skywards, for there you have been and there you will long to return."[PARAGRAPH:2]- Leonardo Da Vinci</English>
 		<French>"Car lorsque vous aurez go&#251;t&#233; aux beaut&#233;s du vol, vous parcourrez la Terre les yeux tourn&#233;s vers le ciel, car vous y serez all&#233; et qu'il vous tardera d'y revenir."[PARAGRAPH:2]- L&#233;onard de Vinci</French>
 		<German>"Wenn du einmal das Fliegen empfunden hast, wirst du f&#252;r immer auf der Erde wandeln mit deinen Augen himmelw&#228;rts gerichtet, denn dort bist du gewesen und dort wird es dich immer wieder hinziehen."[PARAGRAPH:2]- Leonardo Da Vinci</German>

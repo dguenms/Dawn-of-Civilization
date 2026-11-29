@@ -2610,7 +2610,7 @@ enum TechTypes						// Exposed to Python
 	CIVIL_RIGHTS,
 
 	INFRASTRUCTURE,
-	FLIGHT,
+	PROPULSION,
 	SYNTHETICS,
 	RADIO,
 	PSYCHOLOGY,

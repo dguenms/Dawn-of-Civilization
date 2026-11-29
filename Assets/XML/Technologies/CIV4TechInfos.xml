@@ -4064,9 +4064,9 @@
 		</TechInfo>
 
 		<TechInfo>
-			<Type>TECH_FLIGHT</Type>
-			<Description>TXT_KEY_TECH_FLIGHT</Description>
-			<Civilopedia>TXT_KEY_TECH_FLIGHT_PEDIA</Civilopedia>
+			<Type>TECH_PROPULSION</Type>
+			<Description>TXT_KEY_TECH_PROPULSION</Description>
+			<Civilopedia>TXT_KEY_TECH_PROPULSION_PEDIA</Civilopedia>
 			<Advisor>ADVISOR_SCIENCE</Advisor>
 			<iCost>6500</iCost>
 			<iAdvancedStartCost>100</iAdvancedStartCost>
@@ -4097,10 +4097,10 @@
 			<AndPreReqs>
 				<PrereqTech>TECH_ASSEMBLY_LINE</PrereqTech>
 			</AndPreReqs>
-			<Quote>TXT_KEY_TECH_FLIGHT_QUOTE</Quote>
+			<Quote>TXT_KEY_TECH_PROPULSION_QUOTE</Quote>
 			<Sound>AS2D_TECH_GENERIC</Sound>
 			<SoundMP>AS2D_TECH_GENERIC</SoundMP>
-			<Button>Art/Interface/Buttons/TechTree/Flight.dds</Button>
+			<Button>Art/Interface/Buttons/TechTree/Propulsion.dds</Button>
 		</TechInfo>
 
 		<TechInfo>
@@ -4342,7 +4342,7 @@
 			</Flavors>
 			<AndPreReqs>
 				<PrereqTech>TECH_INFRASTRUCTURE</PrereqTech>
-				<PrereqTech>TECH_FLIGHT</PrereqTech>
+				<PrereqTech>TECH_PROPULSION</PrereqTech>
 			</AndPreReqs>
 			<Quote>TXT_KEY_TECH_AVIATION_QUOTE</Quote>
 			<Sound>AS2D_TECH_GENERIC</Sound>
@@ -4379,7 +4379,7 @@
 				</Flavor>
 			</Flavors>
 			<AndPreReqs>
-				<PrereqTech>TECH_FLIGHT</PrereqTech>
+				<PrereqTech>TECH_PROPULSION</PrereqTech>
 				<PrereqTech>TECH_SYNTHETICS</PrereqTech>
 			</AndPreReqs>
 			<Quote>TXT_KEY_TECH_ROCKETRY_QUOTE</Quote>
