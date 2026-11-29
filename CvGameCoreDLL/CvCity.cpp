@@ -12962,6 +12962,8 @@ int CvCity::getNumBonuses(BonusTypes eIndex) const
 
 bool CvCity::hasBonus(BonusTypes eIndex) const
 {
+	if (plot()->isMinorBonusAvailable(getOwnerINLINE(), eIndex)) return true;
+
 	return (getNumBonuses(eIndex) > 0);
 }
 

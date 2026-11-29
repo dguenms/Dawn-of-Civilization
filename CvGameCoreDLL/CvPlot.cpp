@@ -1452,8 +1452,26 @@ int CvPlot::getPlotGroupConnectedBonus(PlayerTypes ePlayer, BonusTypes eBonus) c
 }
 
 
+bool CvPlot::isMinorBonusAvailable(PlayerTypes ePlayer, BonusTypes eBonus) const
+{
+	if (getOwnerINLINE() != ePlayer) return false;
+	if (!GET_PLAYER(ePlayer).isMinorCiv()) return false;
+
+	if (eBonus == BONUS_IRON || eBonus == BONUS_COPPER)
+	{
+		if (GET_PLAYER(ePlayer).getCurrentEra() >= ERA_RENAISSANCE) return true;
+		if (getOverseasGroup() != OVERSEAS_GROUP_AMERICAS && getOverseasGroup() != OVERSEAS_GROUP_OCEANIA) return true;
+		return false;
+	}
+	
+	return (eBonus != BONUS_IVORY && eBonus != BONUS_CAMEL);
+}
+
+
 bool CvPlot::isPlotGroupConnectedBonus(PlayerTypes ePlayer, BonusTypes eBonus) const
 {
+	if (isMinorBonusAvailable(ePlayer, eBonus)) return true;
+
 	return (getPlotGroupConnectedBonus(ePlayer, eBonus) > 0);
 }
 
