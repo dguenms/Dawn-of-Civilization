@@ -2248,7 +2248,7 @@ dGreatPeople = {
 			u"Gøtrik", # 9th Danish
 			iRenaissance,
 			"Hercules von Oberberg", # 16th danish
-			"Hans van Steenwinckel" # 17th Danish
+			"Hans van Steenwinckel", # 17th Danish
 			"Caspar Frederik Harsdorff", # 18th Danish
 			iIndustrial,
 			"fSophy Adolfine Christensen", # 19th Danish
