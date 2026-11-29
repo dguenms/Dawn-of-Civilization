@@ -2560,10 +2560,10 @@ def specificTitle(iPlayer, lPreviousOwners=[]):
 			return "TXT_KEY_CIV_MOORS_TAIFAS"
 			
 		if iReligion == iIslam:
-			if bEmpire and capital in plots.region(rIberia):
-				return "TXT_KEY_CALIPHATE_OF"
+			if bEmpire:
+				if capital in plots.region(rIberia):
+					return "TXT_KEY_CALIPHATE_OF"
 			
-			if bTheocracy:
 				return "TXT_KEY_CALIPHATE_ADJECTIVE"
 			
 			if iEra >= iGlobal:
