@@ -356,6 +356,7 @@ void CvUnit::reset(int iID, UnitTypes eUnit, PlayerTypes eOwner, bool bConstruct
 	m_iHillsDoubleMoveCount = 0;
 	m_iImmuneToFirstStrikesCount = 0;
 	m_iNoUpgradeCount = 0; // Leoreth
+	m_iNoCargoCount = 0; // Leoreth
 	m_iExtraVisibilityRange = 0;
 	m_iExtraMoves = 0;
 	m_iExtraMoveDiscount = 0;
@@ -3553,6 +3554,11 @@ bool CvUnit::canLoadUnit(const CvUnit* pUnit, const CvPlot* pPlot) const
 /************************************************************************************************/
 
 	if (getCargo() > 0)
+	{
+		return false;
+	}
+
+	if (isNoCargo())
 	{
 		return false;
 	}
@@ -11470,6 +11476,22 @@ bool CvUnit::isNoUpgrade() const
 }
 
 
+// Leoreth
+int CvUnit::getNoCargoCount() const
+{
+	return m_iNoCargoCount;
+}
+
+void CvUnit::changeNoCargoCount(int iChange)
+{
+	m_iNoCargoCount += iChange;
+}
+
+bool CvUnit::isNoCargo() const
+{
+	return getNoCargoCount() > 0;
+}
+
 int CvUnit::getExtraVisibilityRange() const
 {
 	return m_iExtraVisibilityRange;
@@ -12769,6 +12791,7 @@ void CvUnit::setHasPromotion(PromotionTypes eIndex, bool bNewValue)
 		changeHillsDoubleMoveCount((GC.getPromotionInfo(eIndex).isHillsDoubleMove()) ? iChange : 0);
 		changeImmuneToFirstStrikesCount((GC.getPromotionInfo(eIndex).isImmuneToFirstStrikes()) ? iChange : 0);
 		changeNoUpgradeCount((GC.getPromotionInfo(eIndex).isNoUpgrade()) ? iChange : 0);
+		changeNoCargoCount((GC.getPromotionInfo(eIndex).isNoCargo()) ? iChange : 0);
 
 		changeExtraVisibilityRange(GC.getPromotionInfo(eIndex).getVisibilityChange() * iChange);
 		changeExtraMoves(GC.getPromotionInfo(eIndex).getMovesChange() * iChange);
@@ -12927,6 +12950,7 @@ void CvUnit::read(FDataStreamBase* pStream)
 	pStream->Read(&m_iHillsDoubleMoveCount);
 	pStream->Read(&m_iImmuneToFirstStrikesCount);
 	pStream->Read(&m_iNoUpgradeCount); // Leoreth
+	pStream->Read(&m_iNoCargoCount); // Leoreth
 	pStream->Read(&m_iExtraVisibilityRange);
 	pStream->Read(&m_iExtraMoves);
 	pStream->Read(&m_iExtraMoveDiscount);
@@ -13037,6 +13061,7 @@ void CvUnit::write(FDataStreamBase* pStream)
 	pStream->Write(m_iHillsDoubleMoveCount);
 	pStream->Write(m_iImmuneToFirstStrikesCount);
 	pStream->Write(m_iNoUpgradeCount); // Leoreth
+	pStream->Write(m_iNoCargoCount); // Leoreth
 	pStream->Write(m_iExtraVisibilityRange);
 	pStream->Write(m_iExtraMoves);
 	pStream->Write(m_iExtraMoveDiscount);

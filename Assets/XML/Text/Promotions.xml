@@ -182,6 +182,14 @@
 		<Spanish>Volunteer</Spanish>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_PROMOTION_EXPEDITION</Tag>
+		<English>Expedition</English>
+		<French>Expedition</French>
+		<German>Expedition</German>
+		<Italian>Expedition</Italian>
+		<Spanish>Expedition</Spanish>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_PROMOTION_RECONNAISSANCE</Tag>
 		<English>Reconnaissance</English>
 		<French>Reconnaissance</French>

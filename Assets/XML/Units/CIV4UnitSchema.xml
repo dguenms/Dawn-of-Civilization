@@ -806,6 +806,7 @@
 	<ElementType name="bHillsDoubleMove" content="textOnly" dt:type="boolean"/>
 	<ElementType name="bImmuneToFirstStrikes" content="textOnly" dt:type="boolean"/>
 	<ElementType name="bNoUpgrade" content="textOnly" dt:type="boolean"/>
+	<ElementType name="bNoCargo" content="textOnly" dt:type="boolean"/> <!-- Leoreth -->
 	<ElementType name="iVisibilityChange" content="textOnly" dt:type="int"/>
 	<ElementType name="iMovesChange" content="textOnly" dt:type="int"/>
 	<ElementType name="iMoveDiscountChange" content="textOnly" dt:type="int"/>
@@ -870,6 +871,7 @@
 		<element type="bHillsDoubleMove" minOccurs="0"/>
 		<element type="bImmuneToFirstStrikes" minOccurs="0"/>
 		<element type="bNoUpgrade" minOccurs="0"/>
+		<element type="bNoCargo" minOccurs="0"/>
 		<element type="iVisibilityChange" minOccurs="0"/>
 		<element type="iMovesChange" minOccurs="0"/>
 		<element type="iMoveDiscountChange" minOccurs="0"/>

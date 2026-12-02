@@ -2247,6 +2247,14 @@
 			<Button>Art/Interface/Buttons/Promotions/Volunteer.dds</Button>
 		</PromotionInfo>
 		<PromotionInfo>
+			<Type>PROMOTION_EXPEDITION</Type>
+			<Description>TXT_KEY_PROMOTION_EXPEDITION</Description>
+			<Sound>AS2D_IF_LEVELUP</Sound>
+			<bNoUpgrade>1</bNoUpgrade>
+			<bNoCargo>1</bNoCargo>
+			<Button>Art/Interface/Buttons/Promotions/Expedition.dds</Button>
+		</PromotionInfo>
+		<PromotionInfo>
 			<Type>PROMOTION_RECONNAISSANCE</Type>
 			<Description>TXT_KEY_PROMOTION_RECONNAISSANCE</Description>
 			<Sound>AS2D_IF_LEVELUP</Sound>

@@ -146,6 +146,14 @@
 		<Spanish>[ICON_BULLET]Cannot Be Upgraded</Spanish>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_PROMOTION_NO_CARGO</Tag>
+		<English>[ICON_BULLET]Cannot Be Transported</English>
+		<French>[ICON_BULLET]Cannot Be Transported</French>
+		<German>[ICON_BULLET]Kann nicht transportiert werden</German>
+		<Italian>[ICON_BULLET]Cannot Be Transported</Italian>
+		<Spanish>[ICON_BULLET]Cannot Be Transported</Spanish>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_TRADE_ROUTE_MOD_CAPITAL_ROUTE</Tag>
 		<English>%D1_Mod%%: for trading through Capital</English>
 		<French>%D1_Mod%% : commerce passant par la capitale</French>

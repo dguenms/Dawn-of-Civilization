@@ -511,6 +511,7 @@ public:
 	bool isHillsDoubleMove() const;				// Exposed to Python
 	bool isImmuneToFirstStrikes() const;				// Exposed to Python
 	bool isNoUpgrade() const; // Leoreth
+	bool isNoCargo() const; // Leoreth
 
 	const TCHAR* getSound() const;				// Exposed to Python
 	void setSound(const TCHAR* szVal);
@@ -588,6 +589,7 @@ protected:
 	bool m_bHillsDoubleMove;
 	bool m_bImmuneToFirstStrikes;
 	bool m_bNoUpgrade; // Leoreth
+	bool m_bNoCargo; // Leoreth
 
 	CvString m_szSound;
 

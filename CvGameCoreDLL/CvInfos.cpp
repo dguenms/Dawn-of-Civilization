@@ -1884,6 +1884,7 @@ m_bAlwaysHeal(false),
 m_bHillsDoubleMove(false),
 m_bImmuneToFirstStrikes(false),
 m_bNoUpgrade(false), // Leoreth
+m_bNoCargo(false), // Leoreth
 m_piTerrainAttackPercent(NULL),
 m_piTerrainDefensePercent(NULL),
 m_piFeatureAttackPercent(NULL),
@@ -2181,6 +2182,12 @@ bool CvPromotionInfo::isNoUpgrade() const
 	return m_bNoUpgrade;
 }
 
+// Leoreth
+bool CvPromotionInfo::isNoCargo() const
+{
+	return m_bNoCargo;
+}
+
 const TCHAR* CvPromotionInfo::getSound() const
 {
 	return m_szSound;
@@ -2313,6 +2320,7 @@ void CvPromotionInfo::read(FDataStreamBase* stream)
 	stream->Read(&m_bHillsDoubleMove);
 	stream->Read(&m_bImmuneToFirstStrikes);
 	stream->Read(&m_bNoUpgrade); // Leoreth
+	stream->Read(&m_bNoCargo); // Leoreth
 
 	stream->ReadString(m_szSound);
 
@@ -2412,6 +2420,7 @@ void CvPromotionInfo::write(FDataStreamBase* stream)
 	stream->Write(m_bHillsDoubleMove);
 	stream->Write(m_bImmuneToFirstStrikes);
 	stream->Write(m_bNoUpgrade); // Leoreth
+	stream->Write(m_bNoCargo); // Leoreth
 
 	stream->WriteString(m_szSound);
 
@@ -2461,6 +2470,7 @@ bool CvPromotionInfo::read(CvXMLLoadUtility* pXML)
 	pXML->GetChildXmlValByName(&m_bHillsDoubleMove, "bHillsDoubleMove");
 	pXML->GetChildXmlValByName(&m_bImmuneToFirstStrikes, "bImmuneToFirstStrikes");
 	pXML->GetChildXmlValByName(&m_bNoUpgrade, "bNoUpgrade"); // Leoreth
+	pXML->GetChildXmlValByName(&m_bNoCargo, "bNoCargo"); // Leoreth
 	pXML->GetChildXmlValByName(&m_iVisibilityChange, "iVisibilityChange");
 	pXML->GetChildXmlValByName(&m_iMovesChange, "iMovesChange");
 	pXML->GetChildXmlValByName(&m_iMoveDiscountChange, "iMoveDiscountChange");

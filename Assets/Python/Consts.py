@@ -1073,6 +1073,7 @@ iMercenary = 81
 iDesertAdaptation = 82
 iSteppeAdaptation = 83
 iVolunteer = 84
+iExpedition = 85
 
 
 iNumBonuses = 54

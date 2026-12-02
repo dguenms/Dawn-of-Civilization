@@ -572,6 +572,11 @@ public:
 	bool isNoUpgrade() const;
 	void changeNoUpgradeCount(int iChange);
 
+	// Leoreth
+	int getNoCargoCount() const;
+	bool isNoCargo() const;
+	void changeNoCargoCount(int iChange);
+
 	int getExtraVisibilityRange() const;																						// Exposed to Python					
 	void changeExtraVisibilityRange(int iChange);
 
@@ -882,6 +887,7 @@ protected:
 	int m_iHillsDoubleMoveCount;
 	int m_iImmuneToFirstStrikesCount;
 	int m_iNoUpgradeCount; // Leoreth
+	int m_iNoCargoCount; // Leoreth
 	int m_iExtraVisibilityRange;
 	int m_iExtraMoves;
 	int m_iExtraMoveDiscount;

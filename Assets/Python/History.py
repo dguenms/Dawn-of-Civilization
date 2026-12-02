@@ -421,7 +421,7 @@ def conquistadors(iOldWorldPlayer, iNewWorldPlayer, newWorldPlots):
 		iCitySiege: 2 + iModifier1 + iModifier2,
 		iShockCity: 1 + iModifier1,
 	}
-	createRoleUnits(iOldWorldPlayer, arrivalPlot, dConquerorUnits.items()).promotion(iMercenary)
+	createRoleUnits(iOldWorldPlayer, arrivalPlot, dConquerorUnits.items()).promotion(iExpedition)
 	createRoleUnit(iOldWorldPlayer, arrivalPlot, iWork, min(iTargetCities-1, 4))
 	
 	iStateReligion = player(iOldWorldPlayer).getStateReligion()
