@@ -1457,7 +1457,7 @@ bool CvPlot::isMinorBonusAvailable(PlayerTypes ePlayer, BonusTypes eBonus) const
 	if (getOwnerINLINE() != ePlayer) return false;
 	if (!GET_PLAYER(ePlayer).isMinorCiv()) return false;
 
-	if (eBonus == BONUS_IRON || eBonus == BONUS_COPPER)
+	if (eBonus == BONUS_IRON || eBonus == BONUS_COPPER || eBonus == BONUS_HORSE)
 	{
 		if (GET_PLAYER(ePlayer).getCurrentEra() >= ERA_RENAISSANCE) return true;
 		if (getOverseasGroup() != OVERSEAS_GROUP_AMERICAS && getOverseasGroup() != OVERSEAS_GROUP_OCEANIA) return true;
