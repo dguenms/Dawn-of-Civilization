@@ -1724,7 +1724,10 @@ def createSpecificUnits(iPlayer, tile):
 			makeUnits(iPlayer, iHuscarl, tile, 2)
 	elif iCiv == iMoors:
 		if civ() in [iSpain, iMoors]:
-			makeUnit(iPlayer, iCrossbowman, tile)
+			makeUnit(iPlayer, iCrossbowman, tile, iUnitAI = UnitAITypes.UNITAI_CITY_DEFENSE)
+		if civ() == iSpain:
+			makeUnit(iPlayer, iCrossbowman, tile, iUnitAI = UnitAITypes.UNITAI_CITY_DEFENSE)
+			makeUnit(iPlayer, iHeavySpearman, tile, iUnitAI = UnitAITypes.UNITAI_CITY_DEFENSE)
 	elif iCiv == iJava:
 		makeUnit(iPlayer, iBuddhistMissionary, tile)
 	elif iCiv == iSpain:

@@ -79,6 +79,16 @@ def createHejazRoad(city):
 
 
 @handler("firstCity")
+def createIberianDefenses(city):
+	if civ(city) == iSpain and player(iMoors).isExisting():
+		if civ() == iSpain:
+			capital(iMoors).setHasRealBuilding(iWalls, True)
+		
+		if civ() == iMoors:
+			city.setHasRealBuilding(iWalls, True)
+
+
+@handler("firstCity")
 def createAdditionalPolishSettler(city):
 	iPlayer = city.getOwner()
 	if city.isCapital() and civ(iPlayer) == iPoland and not player(iPlayer).isHuman():
