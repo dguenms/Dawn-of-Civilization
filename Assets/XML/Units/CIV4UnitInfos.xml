@@ -13895,7 +13895,7 @@
 			</NotUnitAIs>
 			<PrereqTech>TECH_EXPLORATION</PrereqTech>
 			<TechTypes>
-				<PrereqTech>TECH_FIREARMS</PrereqTech>
+				<PrereqTech>TECH_GUNPOWDER</PrereqTech>
 			</TechTypes>
 			<BonusType>BONUS_HORSE</BonusType>
 			<PrereqBonuses>
