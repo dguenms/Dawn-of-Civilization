@@ -14903,7 +14903,7 @@ bool CvUnit::persecute(ReligionTypes eReligion)
 
 		if (GC.getGame().getSorenRandNum(100, "Persecution chance") < iChance)
 		{
-			int iLootModifier = 1 + pCity->getPopulation() / pCity->getReligionCount();
+			int iLootModifier = 1 + pCity->getPopulation();
 			int iLoot = 1 + iLootModifier;
 
 			for (int iI = 0; iI < GC.getNumBuildingInfos(); iI++)
@@ -14919,7 +14919,7 @@ bool CvUnit::persecute(ReligionTypes eReligion)
 				pCity->changePopulation(-pCity->getPopulation() / 5);
 			}
 
-			iLoot += getTurns(GC.getGame().getSorenRandNum(iLoot, "Random loot"));
+			iLoot = getTurns(GC.getGame().getSorenRandNum(iLoot, "Random loot") + GC.getGame().getSorenRandNum(iLoot, "Random loot 2"));
 			GET_PLAYER(getOwner()).changeGold(iLoot);
 
 			for (int iI = 0; iI < MAX_CIV_PLAYERS; iI++)
