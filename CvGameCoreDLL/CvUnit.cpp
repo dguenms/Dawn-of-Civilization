@@ -14858,7 +14858,8 @@ bool CvUnit::canPersecute(const CvPlot* pPlot) const
 
 	CvCity* pCity = pPlot->getPlotCity();
 
-	if (pCity->getOwner() != getOwner()) return false;
+	//if (pCity->getOwner() != getOwner()) return false;
+	if (GET_PLAYER(pCity->getOwner()).getStateReligion() != GET_PLAYER(getOwner()).getStateReligion()) return false;
 
 	ReligionTypes eStateReligion = GET_PLAYER(getOwner()).getStateReligion();
 	for (int iI = 0; iI < GC.getNumReligionInfos(); iI++)
