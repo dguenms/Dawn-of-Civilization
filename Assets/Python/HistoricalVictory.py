@@ -610,12 +610,17 @@ dGoals = {
 		BuildingCount(iIslamicCathedral, 3, by=1500),
 	),
 	iSpain: (
-		FirstSettle(plots.regions(*lAmerica).named(AMERICAS), allowed=dCivGroups[iCivGroupAmerica]),
-		ControlledResourceCount(sum(iSilver, iGold), 12, subject=VASSALS, by=1650),
 		All(
-			ReligionSpreadPercent(iCatholicism, 30),
+			FirstSettle(plots.regions(*lAmerica).named(AMERICAS), allowed=dCivGroups[iCivGroupAmerica]),
+			RevealedPercent(plots.regions(*lAmerica).named(AMERICAS), 75),
+			Circumnavigate(),
+			by=1550,
+		),
+		ControlledResourceCount(sum(iSilver, iGold), 12, subject=VASSALS, by=1600),
+		All(
+			OnlyReligionPopulationCount(iCatholicism, 400, subject=WORLD),
 			AreaNoStateReligion(plots.regions(*lEuropeProper).named(EUROPE), iProtestantism),
-			at=1650,
+			at=1700,
 		),
 	),
 	iEngland: (

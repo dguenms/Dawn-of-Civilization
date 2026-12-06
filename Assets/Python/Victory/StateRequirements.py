@@ -2,6 +2,28 @@ from Core import *
 from BaseRequirements import *
 
 
+# First Spanish UHV goal
+class Circumnavigate(StateRequirement):
+	
+	GOAL_DESC_KEY = "TXT_KEY_VICTORY_DESC_CIRCUMNAVIGATE"
+	
+	PROGR_KEY = "TXT_KEY_VICTORY_PROGR_CIRCUMNAVIGATE"
+	
+	def __init__(self, **options):
+		StateRequirement.__init__(self, **options)
+		
+		self.handle("circumnavigated", self.succeed_circumnavigated)
+		self.expire("circumnavigated", self.expire_circumnavigated)
+	
+	def succeed_circumnavigated(self, goal):
+		self.succeed()
+		goal.check()
+	
+	def expire_circumnavigated(self, goal):
+		self.fail()
+		goal.expire()
+
+
 # Third Mayan UHV goal
 class ContactBeforeRevealed(StateRequirement):
 

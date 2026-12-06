@@ -601,6 +601,11 @@ void CvEventReporter::goldGranted(PlayerTypes eFrom, PlayerTypes eTo, int iGold)
 	m_kPythonEventMgr.reportGoldGranted(eFrom, eTo, iGold);
 }
 
+void CvEventReporter::circumnavigated(TeamTypes eTeam)
+{
+	m_kPythonEventMgr.reportCircumnavigated(eTeam);
+}
+
 void CvEventReporter::preSave()
 {
 	m_kPythonEventMgr.preSave();

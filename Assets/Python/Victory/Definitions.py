@@ -57,6 +57,7 @@ FreeSpecialistCity = GoalDefinition(req.FreeSpecialistCity)
 HappyCityPopulation = GoalDefinition(req.HappyCityPopulation)
 ImprovementCount = GoalDefinition(req.ImprovementCount)
 LandTradeRouteCount = GoalDefinition(req.LandTradeRouteCount)
+OnlyReligionPopulationCount = GoalDefinition(req.OnlyReligionPopulationCount)
 OpenBorderCount = GoalDefinition(req.OpenBorderCount)
 PeakCount = GoalDefinition(req.PeakCount)
 PopulationCity = GoalDefinition(req.PopulationCity)
@@ -123,6 +124,7 @@ Wonder = Wonders = GoalDefinition(req.Wonder)
 
 ### STATE REQUIREMENTS ###
 
+Circumnavigate = GoalDefinition(req.Circumnavigate)
 ContactBeforeRevealed = GoalDefinition(req.ContactBeforeRevealed)
 ConvertAfterFounding = GoalDefinition(req.ConvertAfterFounding)
 Discover = GoalDefinition(req.Discover)

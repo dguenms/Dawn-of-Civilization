@@ -754,9 +754,9 @@ CIVILISATIONS
 	* Unique Building: Citadel (Castle): -25% maintenance
 	* Unique Power: Discovery: +2 movement for naval units
 	* Unique Historical Victory:
-		* Be the first to found a city in America
-		* Control twelve Silver and Gold resources directly or by vassal by 1650 AD
-		* Spread Catholicism to 30% of the world's population and allow no Protestant civilizations in Europe in 1650 AD
+		* Be the first to found a city in the Americas, reveal 75% of the Americas and circumnavigate the globe by 1550 AD
+		* Control twelve gold and silver resources directly or by vassal by 1600 AD
+		* Make sure there is a population of 400 in purely Catholic cities in the world and allow no Protestant civilizations in Europe in 1700 AD
 * England
 	* Birth: 820 AD
 	* Coat of Arms: Three Lions, red/yellow

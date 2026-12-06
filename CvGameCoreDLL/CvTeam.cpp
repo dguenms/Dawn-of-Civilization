@@ -6255,6 +6255,8 @@ void CvTeam::testCircumnavigated()
 
 	GC.getGameINLINE().makeCircumnavigated();
 
+	CvEventReporter::getInstance().circumnavigated(getID());
+
 	if (GC.getGameINLINE().getElapsedGameTurns() > 0)
 	{
 		if (GC.getDefineINT("CIRCUMNAVIGATE_FREE_MOVES") != 0)

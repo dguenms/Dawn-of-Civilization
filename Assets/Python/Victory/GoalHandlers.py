@@ -97,6 +97,13 @@ class EventHandlerRegistry(object):
 				func(goal, iTeam, iOtherTeam, bWar, bFromDefensivePact)
 		
 		return changeWar
+		
+	def circumnavigated(self, goal, applicable, func):
+		def circumnavigated((iTeam,)):
+			if applicable(goal, team(iTeam).getLeaderID()):
+				func(goal)
+		
+		return circumnavigate
 	
 	def cityAcquired(self, goal, applicable, func):
 		def cityAcquired((iOwner, iPlayer, city, bConquest, bTrade)):

@@ -574,6 +574,26 @@ class LandTradeRouteCount(ThresholdRequirement):
 	
 	def value(self, iPlayer):
 		return cities.owner(iPlayer).where(lambda city: not city.isCoastal(10)).sum(self.count_trade_routes)
+
+
+# Third Spanish UHV goal
+class OnlyReligionPopulationCount(ThresholdRequirement):
+	
+	TYPES = (RELIGION_ADJECTIVE, COUNT)
+	
+	SUBJECT_DESC_KEYS = {
+		WORLD: "TXT_KEY_VICTORY_DESC_MAKE_SURE_IN_THE_WORLD_SINGULAR"
+	}
+	
+	DESC_KEY = "TXT_KEY_VICTORY_DESC_ONLY_RELIGION_POPULATION"
+	PROGR_KEY = "TXT_KEY_VICTORY_PROGR_ONLY_RELIGION_POPULATION"
+	
+	def __init__(self, iReligion, iRequired, **options):
+		options["population"] = True
+		ThresholdRequirement.__init__(self, iReligion, iRequired, **options)
+	
+	def value(self, iPlayer, iReligion):
+		return cities.owner(iPlayer).where(lambda city: city.isHasReligion(iReligion) and city.getReligionCount() == 1).sum(CyCity.getPopulation)
 		
 
 # First Thai UHV goal

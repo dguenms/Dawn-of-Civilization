@@ -163,6 +163,7 @@ public:
 	void globalWarmingEffect(CvPlot* pPlot, bool bChanged, TerrainTypes ePreviousTerrain, TerrainTypes eNewTerrain, FeatureTypes ePreviousFeature); // Leoreth
 	void buildingProcessed(CvCity* pCity, BuildingTypes eBuilding, int iChange); // Leoreth
 	void goldGranted(PlayerTypes eFrom, PlayerTypes eTo, int iGold); // Leoreth
+	void circumnavigated(TeamTypes eTeam); // Leoreth
 
 	DllExport void preSave();
 

@@ -560,6 +560,14 @@
 		<Italian></Italian>
 		<Spanish></Spanish>
 	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_VICTORY_DESC_CIRCUMNAVIGATE</Tag>
+		<English>circumnavigate the globe</English>
+		<French></French>
+		<German></German>
+		<Italian></Italian>
+		<Spanish></Spanish>
+	</TEXT>
 
 <!-- REQUIREMENT DESCRIPTIONS -->
 	
@@ -662,6 +670,14 @@
 	<TEXT>
 		<Tag>TXT_KEY_VICTORY_DESC_RELIGION_POPULATION</Tag>
 		<English>a %s1 population of %s2</English>
+		<French></French>
+		<German></German>
+		<Italian></Italian>
+		<Spanish></Spanish>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_VICTORY_DESC_ONLY_RELIGION_POPULATION</Tag>
+		<English>a population of %s2 in purely %s1 cities</English>
 		<French></French>
 		<German></German>
 		<Italian></Italian>
@@ -1687,6 +1703,14 @@
 		<Spanish></Spanish>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_VICTORY_PROGR_ONLY_RELIGION_POPULATION</Tag>
+		<English>Purely %s1 Population</English>
+		<French></French>
+		<German></German>
+		<Italian></Italian>
+		<Spanish></Spanish>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_VICTORY_PROGR_GOLDEN_AGES</Tag>
 		<English>%s2</English>
 		<French></French>
@@ -2594,6 +2618,14 @@
 	<TEXT>
 		<Tag>TXT_KEY_VICTORY_PROGR_CONTROLLED_RESOURCE_COUNT</Tag>
 		<English>%s1 resources</English>
+		<French></French>
+		<German></German>
+		<Italian></Italian>
+		<Spanish></Spanish>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_VICTORY_PROGR_CIRCUMNAVIGATE</Tag>
+		<English>circumnavigated</English>
 		<French></French>
 		<German></German>
 		<Italian></Italian>

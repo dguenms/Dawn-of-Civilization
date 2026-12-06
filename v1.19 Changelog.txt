@@ -71,6 +71,11 @@ CIVILIZATIONS
 * Tibet
 	* Unique Historical Victory:
 		* First goal: Acquire seven cities by 1000 AD
+* Spain
+	* Unique Historical Victory:
+		* Be the first to found a city in the Americas, reveal 75% of the Americas and circumnavigate the globe by 1550 AD
+		* Control twelve gold and silver resources directly or by vassal by 1600 AD
+		* Make sure there is a population of 400 in purely Catholic cities in the world and allow no Protestant civilizations in Europe in 1700 AD
 * England
 	* Unique Historical Victory:
 		* Second goal: Control twelve cities in Asia and ten cities in Africa, settle six cities in Oceania and build a Railroad connection from North Africa to South Africa by 1880 AD

@@ -1650,6 +1650,19 @@ void CvDllPythonEvents::reportGoldGranted(PlayerTypes eFrom, PlayerTypes eTo, in
 	}
 }
 
+void CvDllPythonEvents::reportCircumnavigated(TeamTypes eTeam)
+{
+	if (preEvent())
+	{
+		CyArgsList eventData;
+		eventData.add("circumnavigated");
+		
+		eventData.add((int)eTeam);
+
+		postEvent(eventData);
+	}
+}
+
 void CvDllPythonEvents::reportGenericEvent(const char* szEventName, void *pyArgs)
 {
 	if (preEvent())
