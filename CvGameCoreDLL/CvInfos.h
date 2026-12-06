@@ -3411,6 +3411,8 @@ public:
 	const TCHAR* getOnUnitChangeTo() const;
 	FeatureTypes getRemovalFeatureType() const;
 
+	bool isRiverYieldChange() const;
+
 	const TCHAR* getArtDefineTag() const;
 	void setArtDefineTag(const TCHAR* szTag);
 

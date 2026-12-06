@@ -14910,6 +14910,16 @@ int CvFeatureInfo::getNumVarieties() const
 	return getArtInfo()->getNumVarieties();
 }
 
+bool CvFeatureInfo::isRiverYieldChange() const
+{
+	for (int iI = 0; iI < NUM_YIELD_TYPES; iI++)
+	{
+		if (getYieldChange(iI) != 0) return true;
+	}
+	
+	return false;
+}
+
 const TCHAR* CvFeatureInfo::getButton() const
 {
 	const CvArtInfoFeature * pFeatureArtInfo;
