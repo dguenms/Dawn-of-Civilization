@@ -151,7 +151,7 @@
 			<bIsTwoPhases>1</bIsTwoPhases>
 			<bTargetsCity>1</bTargetsCity>
 			<iDifficultyMod>100</iDifficultyMod>
-			<iSwitchCivicCostFactor>200000</iSwitchCivicCostFactor> <!-- Default: 60000 -->
+			<iSwitchCivicCostFactor>500000</iSwitchCivicCostFactor> <!-- Default: 60000 -->
 			<iBaseExperience>3</iBaseExperience>
 		</EspionageMissionInfo>
 		<EspionageMissionInfo>
@@ -160,7 +160,7 @@
 			<bIsTwoPhases>1</bIsTwoPhases>
 			<bTargetsCity>1</bTargetsCity>
 			<iDifficultyMod>100</iDifficultyMod>
-			<iSwitchReligionCostFactor>250000</iSwitchReligionCostFactor> <!-- Default: 60000 -->
+			<iSwitchReligionCostFactor>600000</iSwitchReligionCostFactor> <!-- Default: 60000 -->
 			<iBaseExperience>3</iBaseExperience>
 		</EspionageMissionInfo>
 		<EspionageMissionInfo>
