@@ -1207,6 +1207,22 @@
 		<Spanish>Your persecutor in %s1_city was unsuccessful.</Spanish>
 	</TEXT>
 	<TEXT>
+		<Tag>TXT_KEY_MESSAGE_PERSECUTION_OTHER</Tag>
+		<English>Your persecutor has successfully purged %s2_religion from %s1_city and confiscated %d3_gold[ICON_GOLD] for its owner.</English>
+		<French>Your persecutor has successfully purged %s2_religion from %s1_city and confiscated %d3_gold[ICON_GOLD] for its owner.</French>
+		<German>Your persecutor has successfully purged %s2_religion from %s1_city and confiscated %d3_gold[ICON_GOLD] for its owner.</German>
+		<Italian>Your persecutor has successfully purged %s2_religion from %s1_city and confiscated %d3_gold[ICON_GOLD] for its owner.</Italian>
+		<Spanish>Your persecutor has successfully purged %s2_religion from %s1_city and confiscated %d3_gold[ICON_GOLD] for its owner.</Spanish>
+	</TEXT>
+	<TEXT>
+		<Tag>TXT_KEY_MESSAGE_PERSECUTION_OUR</Tag>
+		<English>The %s1 persecutor has successfully purged %s3_religion from %s2_city and provided %d4_gold[ICON_GOLD] confiscated from the victims.</English>
+		<French>The %s1 persecutor has successfully purged %s3_religion from %s2_city and provided %d4_gold[ICON_GOLD] confiscated from the victims.</French>
+		<German>The %s1 persecutor has successfully purged %s3_religion from %s2_city and provided %d4_gold[ICON_GOLD] confiscated from the victims.</German>
+		<Italian>The %s1 persecutor has successfully purged %s3_religion from %s2_city and provided %d4_gold[ICON_GOLD] confiscated from the victims.</Italian>
+		<Spanish>The %s1 persecutor has successfully purged %s3_religion from %s2_city and provided %d4_gold[ICON_GOLD] confiscated from the victims.</Spanish>
+	</TEXT>
+	<TEXT>
 		<Tag>TXT_KEY_MEZQUITA_FREE_GP</Tag>
 		<English>A %s1 has been born after the construction of La Mezquita in %s2!</English>
 		<French>Un %s1 est n&#233; &#224; la suite de la construction de La Mezquita &#224; %s2 !</French>

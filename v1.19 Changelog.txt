@@ -72,6 +72,7 @@ CIVILIZATIONS
 	* Unique Historical Victory:
 		* First goal: Acquire seven cities by 1000 AD
 * Spain
+	* Unique Power: Jesuits: Can use persecutors in cities with shared state religion and +2 production from state religion monasteries
 	* Unique Historical Victory:
 		* Be the first to found a city in the Americas, reveal 75% of the Americas and circumnavigate the globe by 1550 AD
 		* Control twelve gold and silver resources directly or by vassal by 1600 AD

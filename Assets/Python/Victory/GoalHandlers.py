@@ -103,7 +103,7 @@ class EventHandlerRegistry(object):
 			if applicable(goal, team(iTeam).getLeaderID()):
 				func(goal)
 		
-		return circumnavigate
+		return circumnavigated
 	
 	def cityAcquired(self, goal, applicable, func):
 		def cityAcquired((iOwner, iPlayer, city, bConquest, bTrade)):

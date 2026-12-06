@@ -232,16 +232,6 @@ void CvUnit::init(int iID, UnitTypes eUnit, UnitAITypes eUnitAI, PlayerTypes eOw
 		}
 	}
 
-	// Spanish UP
-	if (getCivilizationType() == SPAIN)
-	{
-		if (getUnitCombatType() == UNITCOMBAT_NAVAL) //naval
-		{
-			setHasPromotion(PROMOTION_NAVIGATION1, true);
-			setHasPromotion(PROMOTION_NAVIGATION2, true);
-		}
-	}
-
 	// Steppe civilizations
 	if (getCivilizationType() == TURKS || getCivilizationType() == MONGOLS || getCivilizationType() == TATARS)
 	{
@@ -14858,8 +14848,15 @@ bool CvUnit::canPersecute(const CvPlot* pPlot) const
 
 	CvCity* pCity = pPlot->getPlotCity();
 
-	//if (pCity->getOwner() != getOwner()) return false;
-	if (GET_PLAYER(pCity->getOwner()).getStateReligion() != GET_PLAYER(getOwner()).getStateReligion()) return false;
+	// Spanish UP: can persecute with shared state religion
+	if (getCivilizationType() == SPAIN)
+	{
+		if (GET_PLAYER(pCity->getOwner()).getStateReligion() != GET_PLAYER(getOwner()).getStateReligion()) return false;
+	}
+	else
+	{
+		if (pCity->getOwner() != getOwner()) return false;
+	}
 
 	ReligionTypes eStateReligion = GET_PLAYER(getOwner()).getStateReligion();
 	for (int iI = 0; iI < GC.getNumReligionInfos(); iI++)
@@ -14921,7 +14918,7 @@ bool CvUnit::persecute(ReligionTypes eReligion)
 			}
 
 			iLoot = getTurns(GC.getGame().getSorenRandNum(iLoot, "Random loot") + GC.getGame().getSorenRandNum(iLoot, "Random loot 2"));
-			GET_PLAYER(getOwner()).changeGold(iLoot);
+			GET_PLAYER(pCity->getOwner()).changeGold(iLoot);
 
 			for (int iI = 0; iI < MAX_CIV_PLAYERS; iI++)
 			{
@@ -14947,7 +14944,15 @@ bool CvUnit::persecute(ReligionTypes eReligion)
 			pCity->changeCultureUpdateTimer(1);
 			pCity->changeOccupationTimer(1);
 
-			gDLL->getInterfaceIFace()->addMessage(getOwner(), false, GC.getEVENT_MESSAGE_TIME(), gDLL->getText("TXT_KEY_MESSAGE_PERSECUTION", pCity->getName().c_str(), GC.getReligionInfo(eReligion).getDescription(), iLoot), "AS2D_PLAGUE", MESSAGE_TYPE_INFO, getButton(), (ColorTypes)GC.getInfoTypeForString("COLOR_GREEN"), getX_INLINE(), getY_INLINE(), true, true);
+			if (getOwner() == pCity->getOwner())
+			{
+				gDLL->getInterfaceIFace()->addMessage(getOwner(), false, GC.getEVENT_MESSAGE_TIME(), gDLL->getText("TXT_KEY_MESSAGE_PERSECUTION", pCity->getName().c_str(), GC.getReligionInfo(eReligion).getDescription(), iLoot), "AS2D_PLAGUE", MESSAGE_TYPE_INFO, getButton(), (ColorTypes)GC.getInfoTypeForString("COLOR_GREEN"), getX_INLINE(), getY_INLINE(), true, true);
+			}
+			else
+			{
+				gDLL->getInterfaceIFace()->addMessage(getOwner(), false, GC.getEVENT_MESSAGE_TIME(), gDLL->getText("TXT_KEY_MESSAGE_PERSECUTION_OTHER", pCity->getName().c_str(), GC.getReligionInfo(eReligion).getDescription(), iLoot), "AS2D_PLAGUE", MESSAGE_TYPE_INFO, getButton(), (ColorTypes)GC.getInfoTypeForString("COLOR_GREEN"), getX_INLINE(), getY_INLINE(), true, true);
+				gDLL->getInterfaceIFace()->addMessage(pCity->getOwner(), false, GC.getEVENT_MESSAGE_TIME(), gDLL->getText("TXT_KEY_MESSAGE_PERSECUTION_OUR", GET_PLAYER(getOwnerINLINE()).getCivilizationAdjective(), pCity->getName().c_str(), GC.getReligionInfo(eReligion).getDescription(), iLoot), "AS2D_PLAGUE", MESSAGE_TYPE_INFO, getButton(), (ColorTypes)GC.getInfoTypeForString("COLOR_GREEN"), getX_INLINE(), getY_INLINE(), true, true);
+			}
 		}
 		else
 		{

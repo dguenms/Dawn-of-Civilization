@@ -1035,19 +1035,19 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_UP_SPA_TITLE</Tag>
-		<English>The Power of Discovery:</English>
-		<French>Le pouvoir de la d&#233;couverte :</French>
-		<German>Die Macht der Entdeckungen:</German>
-		<Italian>Il potere della scoperta:</Italian>
-		<Spanish>El poder del descubrimiento:</Spanish>
+		<English>The Power of Jesuits:</English>
+		<French>The Power of Jesuits:</French>
+		<German>The Power of Jesuits:</German>
+		<Italian>The Power of Jesuits:</Italian>
+		<Spanish>The Power of Jesuits:</Spanish>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_UP_SPA</Tag>
-		<English>Naval units receive +2 movement points</English>
-		<French>Les unit&#233;s navales re&#231;oivent +2 points de mouvement</French>
-		<German>2 zus&#228;tzliche Fortbewegungspunkte f&#252;r Marineeinheiten</German>
-		<Italian>Le unit&#224; navali ricevono +2 punti di movimento</Italian>
-		<Spanish>Las unidades navales nuevas reciben +2 puntos de movimiento</Spanish>
+		<English>Can use persecutors in cities with shared state religion and +2 [ICON_PRODUCTION] from state religion monasteries</English>
+		<French>Can use persecutors in cities with shared state religion and +2 [ICON_PRODUCTION] from state religion monasteries</French>
+		<German>Can use persecutors in cities with shared state religion and +2 [ICON_PRODUCTION] from state religion monasteries</German>
+		<Italian>Can use persecutors in cities with shared state religion and +2 [ICON_PRODUCTION] from state religion monasteries</Italian>
+		<Spanish>Can use persecutors in cities with shared state religion and +2 [ICON_PRODUCTION] from state religion monasteries</Spanish>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_UP_SWA_TITLE</Tag>

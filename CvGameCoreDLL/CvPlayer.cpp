@@ -12583,7 +12583,7 @@ void CvPlayer::setLastStateReligion(ReligionTypes eNewValue)
 {
 	ReligionTypes eOldReligion;
 	CvWString szBuffer;
-	int iI;
+	int iI, iLoop;
 
 	if (getLastStateReligion() != eNewValue)
 	{
@@ -12610,6 +12610,27 @@ void CvPlayer::setLastStateReligion(ReligionTypes eNewValue)
 		if (eNewValue != NO_RELIGION)
 		{
 			changeReligionEffectModifier(eNewValue, getStateReligionEffectModifier());
+		}
+
+		// Spanish UP: +2 production from state religion monasteries
+		if (getCivilizationType() == SPAIN)
+		{
+			for (iI = 0; iI < GC.getNumBuildingClassInfos(); iI++)
+			{
+				BuildingTypes eBuilding = (BuildingTypes)GC.getCivilizationInfo(getCivilizationType()).getCivilizationBuildings(iI);
+				if (eBuilding != NO_BUILDING && GC.getBuildingInfo(eBuilding).getSpecialBuildingType() == SPECIALBUILDING_MONASTERY)
+				{
+					if (eOldReligion != NO_RELIGION && GC.getBuildingInfo(eBuilding).getReligionType() == eOldReligion)
+					{
+						changeBuildingYieldChange((BuildingClassTypes)iI, YIELD_PRODUCTION, -2);
+					}
+
+					if (eNewValue != NO_RELIGION && GC.getBuildingInfo(eBuilding).getReligionType() == eNewValue)
+					{
+						changeBuildingYieldChange((BuildingClassTypes)iI, YIELD_PRODUCTION, 2);
+					}
+				}
+			}
 		}
 
 		updateMaintenance();
@@ -26052,4 +26073,13 @@ void CvPlayer::setReligionEffectModifier(ReligionTypes eReligion, int iNewValue)
 void CvPlayer::changeReligionEffectModifier(ReligionTypes eReligion, int iChange)
 {
 	m_paiReligionEffectModifier[eReligion] += iChange;
+}
+
+void CvPlayer::changeBuildingYieldChange(BuildingClassTypes eBuildingClass, YieldTypes eYield, int iChange)
+{
+	int iLoop;
+	for (CvCity* pCity = firstCity(&iLoop); pCity != NULL; pCity = nextCity(&iLoop))
+	{
+		pCity->changeBuildingYieldChange(eBuildingClass, eYield, iChange);
+	}
 }

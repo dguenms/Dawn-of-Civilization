@@ -981,6 +981,8 @@ public:
 	void changeReligionYieldChange(YieldTypes eYield, int iChange);
 	void updateReligionYieldChange(ReligionTypes eReligion, YieldTypes eYield, int iChange);
 
+	void changeBuildingYieldChange(BuildingClassTypes eBuildingClass, YieldTypes eYield, int iChange);
+
 	void updateGroupCycle(CvUnit* pUnit);
 	void removeGroupCycle(int iID);
 	CLLNode<int>* deleteGroupCycleNode(CLLNode<int>* pNode);

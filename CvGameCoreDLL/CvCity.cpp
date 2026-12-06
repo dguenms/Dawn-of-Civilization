@@ -342,6 +342,19 @@ void CvCity::init(int iID, PlayerTypes eOwner, int iX, int iY, bool bBumpUnits, 
 		}
 	}
 
+	// Leoreth: Spanish UP: +2 production for state religion monastery
+	if (getCivilizationType() == SPAIN)
+	{
+		for (iI = 0; iI < GC.getNumBuildingClassInfos(); iI++)
+		{
+			BuildingTypes eBuilding = (BuildingTypes)GC.getCivilizationInfo(getCivilizationType()).getCivilizationBuildings(iI);
+			if (eBuilding != NO_BUILDING && GC.getBuildingInfo(eBuilding).getSpecialBuildingType() == SPECIALBUILDING_MONASTERY && GC.getBuildingInfo(eBuilding).getReligionType() == GET_PLAYER(eOwner).getStateReligion())
+			{
+				changeBuildingYieldChange(eBuilding, YIELD_PRODUCTION, 2);
+			}
+		}
+	}
+
 	// Leoreth: wonder effects applying to all cities of the owner
 	processPlayerBuildingEffects(1);
 
