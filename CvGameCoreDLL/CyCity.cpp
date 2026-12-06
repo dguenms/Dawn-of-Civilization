@@ -2913,3 +2913,8 @@ int CyCity::getNumActiveNationalWonders()
 {
 	return m_pCity ? m_pCity->getNumActiveNationalWonders() : -1;
 }
+
+bool CyCity::canSpread(int eReligion)
+{
+	return m_pCity ? m_pCity->canSpread((ReligionTypes)eReligion) : false;
+}

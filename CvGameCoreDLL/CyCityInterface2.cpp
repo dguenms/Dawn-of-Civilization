@@ -176,5 +176,6 @@ void CyCityPythonInterface2(python::class_<CyCity>& x)
 		.def("getConscriptPercentAnger", &CyCity::getConscriptPercentAnger, "int ()")
 		.def("canBeSelected", &CyCity::canBeSelected, "bool ()")
 		.def("getNumActiveNationalWonders", &CyCity::getNumActiveNationalWonders, "int ()")
+		.def("canSpread", &CyCity::canSpread, "bool (int eReligion)")
 		;
 }

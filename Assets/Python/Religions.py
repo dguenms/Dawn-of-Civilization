@@ -154,7 +154,7 @@ def spreadHinduismSoutheastAsia():
 		return
 	
 	southEastAsiaCities = cities.regions(rIndochina, rIndonesia)
-	potentialCities = southEastAsiaCities.where(lambda city: not city.isHasReligion(iHinduism))
+	potentialCities = southEastAsiaCities.where(lambda city: city.canSpread(iHinduism))
 	
 	iMaxCitiesMultiplier = 2
 	if len(potentialCities) * iMaxCitiesMultiplier >= len(southEastAsiaCities):
@@ -194,7 +194,7 @@ def spreadReligionByContact(iReligion, rRegion, lCivilizations):
 		return
 		
 	regionCities = cities.region(rRegion)
-	potentialCities = regionCities.where(lambda c: not c.isHasReligion(iReligion))
+	potentialCities = regionCities.where(lambda c: c.canSpread(iReligion))
 	
 	iMaxCitiesMultiplier = 2
 	if any(player(iCiv).getStateReligion() == iReligion for iCiv in lCivilizations): iMaxCitiesMultiplier = 5
@@ -304,7 +304,7 @@ def spreadReligionToRegion(iReligion, lRegions, iStartDate, iInterval):
 	religionCities = regionCities.religion(iReligion)
 	
 	if 2 * len(religionCities) < len(regionCities):
-		spreadCity = regionCities.where(lambda city: not city.isHasReligion(iReligion) and player(city.getOwner()).getSpreadType(plot(city), iReligion) > ReligionSpreadTypes.RELIGION_SPREAD_NONE).random()
+		spreadCity = regionCities.where(lambda city: city.canSpread(iReligion)).random()
 		if spreadCity:
 			spreadCity.spreadReligion(iReligion)
 

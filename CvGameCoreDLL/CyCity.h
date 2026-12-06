@@ -616,6 +616,7 @@ public:
 	int getConscriptPercentAnger();
 	bool canBeSelected();
 	int getNumActiveNationalWonders();
+	bool canSpread(int eReligion);
 
 private:
 	CvCity* m_pCity;
