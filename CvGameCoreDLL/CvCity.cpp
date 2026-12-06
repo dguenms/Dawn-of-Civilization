@@ -20156,6 +20156,12 @@ void CvCity::sack(PlayerTypes eHighestCulturePlayer, int iCaptureGold)
 		iSackGold += iCaptureGold + iSackGold;
 	}
 
+	// Leoreth: increased for colonies
+	if (isColony())
+	{
+		iSackGold += iCaptureGold;
+	}
+
 	GET_PLAYER(getOwnerINLINE()).changeGold(iSackGold);
 
 	for (int iI = 0; iI < GC.getNumBuildingInfos(); iI++)
