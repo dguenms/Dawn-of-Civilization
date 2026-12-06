@@ -86,7 +86,7 @@ lCivilizations = [
 		iRajputs,
 		iGold=100,
 		iStateReligion=iHinduism,
-		lCivics=[iMonarchy, iVassalage, iCasteSystem, iMerchantTrade, iClergy],
+		lCivics=[iMonarchy, iCasteSystem, iMerchantTrade, iClergy],
 		techs=techs.column(5).including(iNobility, iSteel, iArchitecture, iArtisanry),
 	),
 	Civilization(

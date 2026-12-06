@@ -353,7 +353,7 @@ lCivilizations = [
 		iGold=150,
 		iAdvancedStartPoints=100,
 		iStateReligion=iHinduism,
-		lCivics=[iMonarchy, iVassalage, iCasteSystem, iRedistribution, iClergy, iHegemony],
+		lCivics=[iMonarchy, iCasteSystem, iRedistribution, iClergy, iHegemony],
 		techs=techs.column(5).including(iNobility, iSteel, iArtisanry)
 	),
 	Civilization(
