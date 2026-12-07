@@ -972,14 +972,20 @@
 			<iAnarchyLength>1</iAnarchyLength>
 			<Upkeep>UPKEEP_MEDIUM</Upkeep>
 			<bStateReligion>1</bStateReligion>
-			<iNonStateReligionHappiness>-1</iNonStateReligionHappiness>
+			<iNonStateReligionHappiness>-2</iNonStateReligionHappiness>
 			<iStateReligionFreeExperience>2</iStateReligionFreeExperience>
-			<iReligiousBuildingCommerceModifier>100</iReligiousBuildingCommerceModifier>
 			<bNoNonStateReligionSpread>1</bNoNonStateReligionSpread>
 			<bNoReligiousBuildingExpiration>1</bNoReligiousBuildingExpiration>
 			<SpecialistTypeExtraYields>
 				<SpecialistTypeExtraYield>
 					<SpecialistType>SPECIALIST_PRIEST</SpecialistType>
+					<YieldChanges>
+						<iYield>0</iYield>
+						<iYield>1</iYield>
+					</YieldChanges>
+				</SpecialistTypeExtraYield>
+				<SpecialistTypeExtraYield>
+					<SpecialistType>SPECIALIST_GREAT_PRIEST</SpecialistType>
 					<YieldChanges>
 						<iYield>0</iYield>
 						<iYield>1</iYield>
