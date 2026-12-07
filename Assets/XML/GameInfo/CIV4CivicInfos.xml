@@ -311,7 +311,9 @@
 			<Button>,Art/Interface/Buttons/Civics/Theocracy.dds</Button>
 			<iAnarchyLength>1</iAnarchyLength>
 			<Upkeep>UPKEEP_MEDIUM</Upkeep>
-			<iStateReligionEffectModifier>100</iStateReligionEffectModifier>
+			<iStateReligionHappiness>1</iStateReligionHappiness>
+			<iNonStateReligionHappiness>-1</iNonStateReligionHappiness>
+			<iStateReligionEffectModifier>50</iStateReligionEffectModifier>
 			<SpecialistTypeExtraYields>
 				<SpecialistTypeExtraYield>
 					<SpecialistType>SPECIALIST_PRIEST</SpecialistType>
