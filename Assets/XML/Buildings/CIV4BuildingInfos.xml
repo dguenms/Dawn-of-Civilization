@@ -6836,7 +6836,7 @@
 			<iConquestProb>100</iConquestProb>
 			<iAsset>6</iAsset>
 			<iReligionTradeRouteModifier>50</iReligionTradeRouteModifier>
-			<iStateReligionEffectModifier>100</iStateReligionEffectModifier>
+			<iStateReligionEffectModifier>50</iStateReligionEffectModifier>
 			<fVisibilityPriority>1.0</fVisibilityPriority>
 			<ObsoleteSafeCommerceChanges>
 				<iCommerce>0</iCommerce>
@@ -7196,7 +7196,7 @@
 			<iConquestProb>100</iConquestProb>
 			<iAsset>6</iAsset>
 			<iReligionTradeRouteModifier>50</iReligionTradeRouteModifier>
-			<iStateReligionEffectModifier>100</iStateReligionEffectModifier>
+			<iStateReligionEffectModifier>50</iStateReligionEffectModifier>
 			<fVisibilityPriority>1.0</fVisibilityPriority>
 			<ObsoleteSafeCommerceChanges>
 				<iCommerce>0</iCommerce>
@@ -7550,7 +7550,7 @@
 			<iConquestProb>100</iConquestProb>
 			<iAsset>6</iAsset>
 			<iReligionTradeRouteModifier>50</iReligionTradeRouteModifier>
-			<iStateReligionEffectModifier>100</iStateReligionEffectModifier>
+			<iStateReligionEffectModifier>50</iStateReligionEffectModifier>
 			<fVisibilityPriority>1.0</fVisibilityPriority>
 			<ObsoleteSafeCommerceChanges>
 				<iCommerce>0</iCommerce>
@@ -7906,7 +7906,7 @@
 			<iConquestProb>100</iConquestProb>
 			<iAsset>6</iAsset>
 			<iReligionTradeRouteModifier>50</iReligionTradeRouteModifier>
-			<iStateReligionEffectModifier>100</iStateReligionEffectModifier>
+			<iStateReligionEffectModifier>50</iStateReligionEffectModifier>
 			<fVisibilityPriority>1.0</fVisibilityPriority>
 			<ObsoleteSafeCommerceChanges>
 				<iCommerce>0</iCommerce>
@@ -8260,7 +8260,7 @@
 			<iConquestProb>100</iConquestProb>
 			<iAsset>6</iAsset>
 			<iReligionTradeRouteModifier>50</iReligionTradeRouteModifier>
-			<iStateReligionEffectModifier>100</iStateReligionEffectModifier>
+			<iStateReligionEffectModifier>50</iStateReligionEffectModifier>
 			<fVisibilityPriority>1.0</fVisibilityPriority>
 			<ObsoleteSafeCommerceChanges>
 				<iCommerce>0</iCommerce>
@@ -8614,7 +8614,7 @@
 			<iConquestProb>100</iConquestProb>
 			<iAsset>6</iAsset>
 			<iReligionTradeRouteModifier>50</iReligionTradeRouteModifier>
-			<iStateReligionEffectModifier>100</iStateReligionEffectModifier>
+			<iStateReligionEffectModifier>50</iStateReligionEffectModifier>
 			<fVisibilityPriority>1.0</fVisibilityPriority>
 			<ObsoleteSafeCommerceChanges>
 				<iCommerce>0</iCommerce>
@@ -8968,7 +8968,7 @@
 			<iConquestProb>100</iConquestProb>
 			<iAsset>6</iAsset>
 			<iReligionTradeRouteModifier>50</iReligionTradeRouteModifier>
-			<iStateReligionEffectModifier>100</iStateReligionEffectModifier>
+			<iStateReligionEffectModifier>50</iStateReligionEffectModifier>
 			<fVisibilityPriority>1.0</fVisibilityPriority>
 			<ObsoleteSafeCommerceChanges>
 				<iCommerce>0</iCommerce>
@@ -9321,7 +9321,7 @@
 			<iConquestProb>100</iConquestProb>
 			<iAsset>6</iAsset>
 			<iReligionTradeRouteModifier>50</iReligionTradeRouteModifier>
-			<iStateReligionEffectModifier>100</iStateReligionEffectModifier>
+			<iStateReligionEffectModifier>50</iStateReligionEffectModifier>
 			<fVisibilityPriority>1.0</fVisibilityPriority>
 			<ObsoleteSafeCommerceChanges>
 				<iCommerce>0</iCommerce>
@@ -9675,7 +9675,7 @@
 			<iConquestProb>100</iConquestProb>
 			<iAsset>6</iAsset>
 			<iReligionTradeRouteModifier>50</iReligionTradeRouteModifier>
-			<iStateReligionEffectModifier>100</iStateReligionEffectModifier>
+			<iStateReligionEffectModifier>50</iStateReligionEffectModifier>
 			<fVisibilityPriority>1.0</fVisibilityPriority>
 			<ObsoleteSafeCommerceChanges>
 				<iCommerce>0</iCommerce>
@@ -10029,7 +10029,7 @@
 			<iConquestProb>100</iConquestProb>
 			<iAsset>6</iAsset>
 			<iReligionTradeRouteModifier>50</iReligionTradeRouteModifier>
-			<iStateReligionEffectModifier>100</iStateReligionEffectModifier>
+			<iStateReligionEffectModifier>50</iStateReligionEffectModifier>
 			<fVisibilityPriority>1.0</fVisibilityPriority>
 			<ObsoleteSafeCommerceChanges>
 				<iCommerce>0</iCommerce>
@@ -10383,7 +10383,7 @@
 			<iConquestProb>100</iConquestProb>
 			<iAsset>6</iAsset>
 			<iReligionTradeRouteModifier>50</iReligionTradeRouteModifier>
-			<iStateReligionEffectModifier>100</iStateReligionEffectModifier>
+			<iStateReligionEffectModifier>50</iStateReligionEffectModifier>
 			<fVisibilityPriority>1.0</fVisibilityPriority>
 			<ObsoleteSafeCommerceChanges>
 				<iCommerce>0</iCommerce>
