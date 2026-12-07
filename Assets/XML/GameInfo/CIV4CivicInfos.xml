@@ -520,6 +520,13 @@
 						<iYield>1</iYield>
 					</YieldChanges>
 				</SpecialistTypeExtraYield>
+				<SpecialistTypeExtraYield>
+					<SpecialistType>SPECIALIST_ARTIST</SpecialistType>
+					<YieldChanges>
+						<iYield>0</iYield>
+						<iYield>1</iYield>
+					</YieldChanges>
+				</SpecialistTypeExtraYield>
 			</SpecialistTypeExtraYields>
 		</CivicInfo>
 		<CivicInfo>
