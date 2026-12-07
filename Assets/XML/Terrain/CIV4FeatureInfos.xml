@@ -1784,11 +1784,7 @@
 			<Civilopedia>TXT_KEY_FEATURE_SHRUBLAND_PEDIA</Civilopedia>
 			<ArtDefineTag>ART_DEF_FEATURE_SHRUBLAND</ArtDefineTag>
 			<YieldChanges/>
-			<RiverYieldChange>
-				<iYieldChange>0</iYieldChange>
-				<iYieldChange>0</iYieldChange>
-				<iYieldChange>1</iYieldChange>
-			</RiverYieldChange>
+			<RiverYieldChange/>
 			<HillsYieldChange/>
 			<iMovement>1</iMovement>
 			<iSeeThrough>0</iSeeThrough>
