@@ -235,6 +235,7 @@ def doResurrection(iCiv, lCityList, bAskFlip=True, bDisplay=False):
 	
 	for city in resurrectionCities:
 		iOwner = city.getOwner()
+		iPreviousCiv = city.getPreviousCiv()
 		pOwner = player(iOwner)
 		
 		x = city.getX()
@@ -251,6 +252,7 @@ def doResurrection(iCiv, lCityList, bAskFlip=True, bDisplay=False):
 		flipOrCreateDefenders(iPlayer, lFlippedUnits, (x, y), iNumDefenders)
 			
 		newCity = city_(x, y)
+		events.fireEvent("cityLiberated", newCity, iOwner, iPreviousCiv)
 		
 		# Leoreth: rebuild some city infrastructure
 		for iBuilding in range(iNumBuildings):
