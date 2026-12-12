@@ -22285,7 +22285,9 @@
 				<iRangedWaveSize>1</iRangedWaveSize>
 				<UnitMeshGroup>
 					<iRequired>1</iRequired>
-					<EarlyArtDefineTag>ART_DEF_UNIT_GREAT_STATESMAN</EarlyArtDefineTag>
+					<EarlyArtDefineTag>ART_DEF_UNIT_GREAT_STATESMAN_EARLY</EarlyArtDefineTag>
+					<MiddleArtDefineTag>ART_DEF_UNIT_GREAT_STATESMAN</MiddleArtDefineTag>
+					<LateArtDefineTag>ART_DEF_UNIT_GREAT_STATESMAN_MODERN</LateArtDefineTag>
 				</UnitMeshGroup>
 			</UnitMeshGroups>
 			<FormationType>FORMATION_TYPE_DEFAULT</FormationType>
@@ -23178,7 +23180,9 @@
 				<iRangedWaveSize>1</iRangedWaveSize>
 				<UnitMeshGroup>
 					<iRequired>1</iRequired>
-					<EarlyArtDefineTag>ART_DEF_UNIT_FEMALE_GREAT_STATESMAN</EarlyArtDefineTag>
+					<EarlyArtDefineTag>ART_DEF_UNIT_FEMALE_GREAT_STATESMAN_EARLY</EarlyArtDefineTag>
+					<MiddleArtDefineTag>ART_DEF_UNIT_FEMALE_GREAT_STATESMAN</MiddleArtDefineTag>
+					<LateArtDefineTag>ART_DEF_UNIT_FEMALE_GREAT_STATESMAN</LateArtDefineTag>
 				</UnitMeshGroup>
 			</UnitMeshGroups>
 			<FormationType>FORMATION_TYPE_DEFAULT</FormationType>
