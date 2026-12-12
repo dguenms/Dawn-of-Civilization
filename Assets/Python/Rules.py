@@ -193,6 +193,9 @@ def manchuBannermanAbility(winningUnit, losingUnit):
 		
 		if is_minor(iLoser):
 			return
+			
+		if not player(winningUnit).canTrain(unique_unit(winningUnit.getOwer(), losingUnit.getUnitType()), False, False):
+			return
 		
 		if player(iWinner).getPower() < player(iLoser).getPower():
 			losingUnit.setDamage(losingUnit.maxHitPoints() * 8 / 10, iWinner)
