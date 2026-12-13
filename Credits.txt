@@ -70,6 +70,8 @@ UNITS
 * embryodead: Gallowglass
 * Realism Invictus (Walter Hawkwood): Lantaka, Druzhina, Carolean, Hakkapeliitta, Atlatl, Rattan Archer, Digger, Light Horse, Chasseur, Bannerman, Ikhwan, Chambul
 * Sword of Islam (embryodead): Mamluk
+* eggs2121: Modern Female Great Statesman
+* mardonius: Early Great Statesman
 
 BUILDINGS:
 * The Ancient Mediterranean mod: Menhir
