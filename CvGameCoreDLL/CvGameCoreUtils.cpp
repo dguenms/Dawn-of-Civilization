@@ -298,20 +298,6 @@ bool atWar(TeamTypes eTeamA, TeamTypes eTeamB)
 	return GET_TEAM(eOurTeam).AI_mayAttack(eTheirTeam);
 }*/
 
-// TODO: removed by advciv find new location
-int getWorldSizeMaxConscript(CivicTypes eCivic)
-{
-	int iMaxConscript;
-
-	iMaxConscript = GC.getCivicInfo(eCivic).getMaxConscript();
-
-	/* Leoreth: better control it manually
-	iMaxConscript *= std::max(0, (GC.getWorldInfo(GC.getMapINLINE().getWorldSize()).getMaxConscriptModifier() + 100));
-	iMaxConscript /= 100;*/
-
-	return iMaxConscript;
-}
-
 // K-Mod: (advc - Where do we move this? Should not be global.)
 int estimateCollateralWeight(CvPlot const* pPlot, TeamTypes eAttackTeam,
 	TeamTypes eDefenseTeam)
@@ -390,22 +376,6 @@ void setListHelp(CvWString& szBuffer, wchar const* szStart, wchar const* szItem,
 	else szBuffer += szSeparator;
 	szBuffer += szItem;
 	bFirst = false; // advc: And deleted this line from every call location
-}
-
-// TODO: removed by advciv, find new location
-int getDiscoverResearch(UnitTypes eUnit, PlayerTypes ePlayer, TechTypes eTech)
-{
-	int iResearch;
-	CvUnitInfo& kUnitInfo = GC.getUnitInfo(eUnit);
-	CvPlayer& kPlayer = GET_PLAYER(ePlayer);
-
-	// Leoreth: slight base discover scaling
-	iResearch = (kUnitInfo.getBaseDiscover() + (std::max(0, kPlayer.getCurrentEra()-1) * kUnitInfo.getBaseDiscover() / 2) + (kUnitInfo.getDiscoverMultiplier() * GET_TEAM(kPlayer.getTeam()).getTotalPopulation()));
-
-	iResearch *= GC.getGameSpeedInfo(GC.getGame().getGameSpeedType()).getUnitDiscoverPercent();
-	iResearch /= 100;
-
-	return std::max(0, iResearch);
 }
 
 void setListHelp(CvWStringBuffer& szBuffer, wchar const* szStart, wchar const* szItem,
@@ -588,7 +558,6 @@ bool PUF_isEnemyCityAttacker(CvUnit const* pUnit, int iPlayer, int iAssumePeaceT
 }
 
 // doc
-// TODO: make sure this is used where appropriate
 bool PUF_canDefendAgainst(const CvUnit* pUnit, int iData1, int iData2)
 {
 	// doc: Turkic UP
@@ -970,6 +939,12 @@ int getGameTurnForMonth(int iTurnMonth, int iStartYear, CalendarTypes eCalendar,
 	return iTurnCount;
 }
 
+// doc
+bool isBefore(int iYear, int iOffsetTurns)
+{
+	return GC.getGame().getGameTurn() < getTurnForYear(iYear) + getTurns(iOffsetTurns);
+}
+
 // doc: active scenario
 ScenarioTypes getScenario()
 {
@@ -1232,6 +1207,11 @@ void getUnitAIString(CvWString& szString, UnitAITypes eUnitAI)
 
 	default: szString = CvWString::format(L"unknown(%d)", eUnitAI); break;
 	}
+}
+
+bool isHumanAutoplay(CivilizationTypes eCivilization)
+{
+	return GC.getGame().getActiveCivilizationType() == eCivilization && isBefore(GC.getInfo(eCivilization).getStartingYear(), 5);
 }
 
 bool isHumanVictoryWonder(BuildingTypes eBuilding, BuildingTypes eWonder, CivilizationTypes eCivilization)

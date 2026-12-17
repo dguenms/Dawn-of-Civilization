@@ -128,6 +128,7 @@ public:
 	/*int AI_getOurPlotStrength(CvPlot* pPlot, int iRange, bool bDefensiveBonuses, bool bTestMoves) const;
 	int AI_getEnemyPlotStrength(CvPlot* pPlot, int iRange, bool bDefensiveBonuses, bool bTestMoves) const;*/ // BtS
 	bool AI_isEasyCulture(bool* pbFromTrait = NULL) const; // advc
+	bool AI_canFound(CvPlot const& kPlot) const; // doc
 
 	bool AI_isAreaAlone(CvArea const& kArea) const;
 	bool AI_isCapitalAreaAlone() const;
@@ -474,6 +475,7 @@ public:
 
 	CivicTypes AI_bestCivic(CivicOptionTypes eCivicOption, int* iBestValue = 0) const;
 	int AI_civicValue(CivicTypes eCivic) const;						// Exposed to Python
+	void AI_historicalCivicValue(CivicTypes eCivic, int* iValue) const;
 
 	ReligionTypes AI_bestReligion() const;
 	int AI_religionValue(ReligionTypes eReligion) const;
@@ -663,7 +665,7 @@ public:
 	bool AI_advancedStartPlaceExploreUnits(bool bLand);
 	void AI_advancedStartRevealRadius(CvPlot* pPlot, int iRadius);
 	bool AI_advancedStartPlaceCity(CvPlot* pPlot);
-	bool AI_advancedStartImproveCity(CvCity* pCity); // doc?? // TODO: check if this is used
+	bool AI_advancedStartImproveCity(CvCity& kCity); // doc
 	bool AI_advancedStartDoRoute(CvPlot* pFromPlot, CvPlot* pToPlot);
 	void AI_advancedStartRouteTerritory();
 	void AI_doAdvancedStart(bool bNoExit = false);
@@ -770,9 +772,10 @@ public:
     int AI_slaveTradeVal(CvUnit const& kUnit) const; // doc (edead)
     int AI_getPersecutionValue(ReligionTypes eReligion) const; // doc
     int AI_neededPersecutors(CvArea const& kArea) const; // doc
-    bool AI_enablesUnitWonder(UnitClassTypes eUnitClass, int iPathLength) const; // doc // TODO: used?
     bool AI_willUseNukes(PlayerTypes eTarget, bool bOffensive) const; // doc // TODO: used?
     int AI_getEnemyPower(bool bIncludeMinors = false) const; // doc
+	bool AI_canConstruct(BuildingTypes eBuilding) const; // doc
+	DenialTypes AI_slaveTrade(PlayerTypes ePlayer) const; // edead (from Advanced Diplomacy by Afforess)
 
 	// for serialization
 	void read(FDataStreamBase* pStream);

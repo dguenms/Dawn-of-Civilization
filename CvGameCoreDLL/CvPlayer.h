@@ -91,7 +91,7 @@ public:
 			int iOccupationTimer = 0); // advc.ctr
 	void acquireCity(CvCity* pCity, bool bConquest, bool bTrade, bool bUpdatePlotGroups,							// Exposed to Python
 			bool bPeaceDeal = false, bool bForFree = false); // advc.ctr
-	void keepCity(CvCity& kCity); // advc
+	void keepCity(CvCity& kCity, int iCaptureGold = 0, bool bChooseProduction = true); // advc
 	void killCities();																								// Exposed to Python
 	CvWString getNewCityName() const;																				// Exposed to Python
 	void getCivilizationCityName(CvWString& szBuffer, CivilizationTypes eCivilization) const;
@@ -336,6 +336,8 @@ public:
 			BuildTypes* peBestBuild = NULL) const; // advc.121
 	int getImprovementUpgradeRate() const;																			// Exposed to Python
 
+	bool canRemoveFeature(CvPlot const& kPlot) const;
+
 	int calculateTotalYield(YieldTypes eYield,																		// Exposed to Python
 			bool bExcludeCitiesInDisorder = false) const; // advc.001
 	int calculateTotalExports(YieldTypes eYield) const;																// Exposed to Python
@@ -444,10 +446,8 @@ public:
 			CvArea const* pArea = 0) const; // K-Mod
 	void foundCorporation(CorporationTypes eCorporation);															// Exposed to Python
 
-	int getCivicAnarchyLength(CivicMap const& kNewCivics,															// Exposed to Python
-			bool bIgnoreGoldenAge = false) const; // advc.132
-	int getReligionAnarchyLength(																					// Exposed to Python
-			bool bIgnoreGoldenAge = false) const; // advc.132
+	int getCivicAnarchyLength(CivicMap const& kNewCivics) const;													// Exposed to Python
+	int getReligionAnarchyLength() const;																			// Exposed to Python
 	int unitsRequiredForGoldenAge() const;																			// Exposed to Python
 	int unitsGoldenAgeCapable() const;																				// Exposed to Python
 	int unitsGoldenAgeReady() const;																				// Exposed to Python
@@ -690,7 +690,7 @@ public:
 	int getHighestUnitLevel() const { return m_iHighestUnitLevel; }													// Exposed to Python
 	void setHighestUnitLevel(int iNewValue);
 
-    int getHighestNavalUnitLevel() const; // doc
+	int getHighestNavalUnitLevel() const { return m_iHighestNavalUnitLevel; } // doc
     void setHighestNavalUnitLevel(int iNewValue); // doc
 
 	int getConscriptCount() const { return m_iConscriptCount; }														// Exposed to Python
@@ -730,13 +730,13 @@ public:
 	int getCorporationMaintenanceModifier() const { return m_iCorporationMaintenanceModifier; }						// Exposed to Python
 	void changeCorporationMaintenanceModifier(int iChange);
 
-    int getCorporationCommerceModifier() const; // doc
+	int getCorporationCommerceModifier() const { return m_iCorporationCommerceModifier; } // doc
     void changeCorporationCommerceModifier(int iChange); // doc
 
-    int getCorporationUnhappinessModifier() const; // doc
+	int getCorporationUnhappinessModifier() const { return m_iCorporationUnhappinessModifier; } // doc
     void changeCorporationUnhappinessModifier(int iChange); // doc
 
-    int getProcessModifier() const; // doc
+	int getProcessModifier() const { return m_iProcessModifier; } // doc
     void changeProcessModifier(int iChange); // doc
     void updateProductionToCommerceModifier(); // doc
 
@@ -786,8 +786,8 @@ public:
 	bool isNoForeignTrade() const { return (getNoForeignTradeCount() > 0); }										// Exposed to Python
 	void changeNoForeignTradeCount(int iChange);
 
-    int getNoForeignTradeModifierCount() const; // doc
-    bool isNoForeignTradeModifier() const; // doc
+	int getNoForeignTradeModifierCount() const { return m_iNoForeignTradeModifierCount; } // doc
+	bool isNoForeignTradeModifier() const { return getNoForeignTradeModifierCount() > 0; } // doc
     void changeNoForeignTradeModifierCount(int iChange); // doc
 
 	int getNoCorporationsCount() const { return m_iNoCorporationsCount; }
@@ -804,19 +804,19 @@ public:
 	int getTradeRoutes() const { return m_iTradeRoutes; }															// Exposed to Python
 	void changeTradeRoutes(int iChange);																			// Exposed to Python
 
-    bool isSlavery() const; // doc
+	bool isSlavery() const { return m_iSlaveryCount > 0; } // doc
     void changeSlaveryCount(int iChange); // doc
 
-    bool isNoSlavery() const; // doc
+	bool isNoSlavery() const { return m_iNoSlaveryCount > 0; } // doc
     void changeNoSlaveryCount(int iChange); // doc
 
-    bool isColonialSlavery() const; // doc
+	bool isColonialSlavery() const { return m_iColonialSlaveryCount > 0; } // doc
     void changeColonialSlaveryCount(int iChange); // doc
 
-    int getDefensivePactTradeModifier() const; // doc
+	int getDefensivePactTradeModifier() const { return m_iDefensivePactTradeModifier; } // doc
     void changeDefensivePactTradeModifier(int iChange); // doc
 
-    int getVassalTradeModifier() const; // doc
+	int getVassalTradeModifier() const { return m_iVassalTradeModifier; } // doc
     void changeVassalTradeModifier(int iChange); // doc
 
     int getWorkerCount() const; // doc
@@ -853,10 +853,10 @@ public:
 	int getStateReligionFreeExperience() const { return m_iStateReligionFreeExperience; }							// Exposed to Python
     void changeStateReligionFreeExperience(int iChange);
 
-    int getCulturedCityFreeSpecialists() const; // doc
+	int getCulturedCityFreeSpecialists() const { return m_iCulturedCityFreeSpecialists; } // doc
     void changeCulturedCityFreeSpecialists(int iChange); // doc
 
-    int getCapitalBuildingProductionModifier() const; // doc
+	int getCapitalBuildingProductionModifier() const { return m_iCapitalBuildingProductionModifier; } // doc
     void changeCapitalBuildingProductionModifier(int iChange); // doc
 
     void checkCapitalCity(); // doc
@@ -907,9 +907,12 @@ public:
 	void setCombatExperience(int iExperience);																		// Exposed to Python
 	void changeCombatExperience(int iChange) { setCombatExperience(getCombatExperience() + iChange); }				// Exposed to Python
 
-    int getEspionageExperience() const; // doc
+	int getEspionageExperience() const { return m_iEspionageExperience; } // doc
     void setEspionageExperience(int iExperience); // doc
     void changeEspionageExperience(int iChange); // doc
+
+	void checkGreatSpy(); // doc
+	CvUnit* findBestSpy() const; // doc
 
 	bool isConnected() const;
 	DllExport int getNetID() const;
@@ -969,7 +972,7 @@ public:
 	}
 	// <advc.003u>
 	void setCivilization(CivilizationTypes eCivilization);
-    void setCivilizationType(CivilizationTypes eCivilization); // doc (edead) // TODO: redundant?
+    void setCivilizationType(CivilizationTypes eCivilization); // doc (edead)
     void applyCivilization(CivilizationTypes eCivilization, int iChange); // doc
 	CvCivilization const& getCivilization() const
 	{
@@ -1062,7 +1065,7 @@ public:
 	}
 	void changeCapitalCommerceRateModifier(CommerceTypes eCommerce, int iChange);
 
-	int getStateReligionBuildingCommerce(CommerceTypes eCommerce) const;											// Exposed to Python
+	int getStateReligionBuildingCommerce(CommerceTypes eCommerce) const { return m_aiStateReligionBuildingCommerce.get(eCommerce); }	// Exposed to Python
 	void changeStateReligionBuildingCommerce(CommerceTypes eCommerce, int iChange);
 
 	int getSpecialistExtraCommerce(CommerceTypes eCommerce) const													// Exposed to Python
@@ -1260,25 +1263,25 @@ public:
 	int getUnimprovedTileYield(YieldTypes eYield) const { return m_aiUnimprovedTileYield.get(eYield); } // doc
     void changeUnimprovedTileYield(YieldTypes eYield, int iChange); // doc
 
-    int getCaptureGoldModifier() const; // doc
+	int getCaptureGoldModifier() const { return m_iCaptureGoldModifier; } // doc
     void changeCaptureGoldModifier(int iChange); // doc
 
     bool isNoResistance() const; // doc
-    int getNoResistanceCount() const; // doc
+	int getNoResistanceCount() const { return m_iNoResistanceCount; } // doc
     void changeNoResistanceCount(int iChange); // doc
 
     bool isFreeImprovementUpgrade() const; // doc
-    int getFreeImprovementUpgradeCount() const; // doc
+	int getFreeImprovementUpgradeCount() const { return m_iFreeImprovementUpgradeCount; } // doc
     void changeFreeImprovementUpgradeCount(int iChange); // doc
 
-    int getShrineIncomeLimitChange() const; // doc
+	int getShrineIncomeLimitChange() const { return m_iShrineIncomeLimitChange; } // doc
     void changeShrineIncomeLimitChange(int iChange); // doc
 
     bool isNoStateReligionAnarchy() const; // doc
-    int getNoStateReligionAnarchyCount() const; // doc
+	int getNoStateReligionAnarchyCount() const { return m_iNoStateReligionAnarchyCount; } // doc
     void changeNoStateReligionAnarchyCount(int iChange); // doc
 
-    int getOccupationTimeChange() const; // doc
+	int getOccupationTimeChange() const { return m_iOccupationTimeChange; } // doc
     void changeOccupationTimeChange(int iChange); // doc
 
 	int getImprovementYieldChange(ImprovementTypes eImprov, YieldTypes eYield) const								// Exposed to Python
@@ -1287,7 +1290,7 @@ public:
 	}
 	void changeImprovementYieldChange(ImprovementTypes eImprov, YieldTypes eYield, int iChange);
 
-    int getReligionYieldChange(YieldTypes eYield) const; // doc
+	int getReligionYieldChange(YieldTypes eYield) const { return m_aiReligionYieldChange[eYield]; } // doc
     void setReligionYieldChange(YieldTypes eYield, int iNewValue); // doc
     void changeReligionYieldChange(YieldTypes eYield, int iChange); // doc
     void updateReligionYieldChange(ReligionTypes eReligion, YieldTypes eYield, int iChange); // doc
@@ -1414,7 +1417,6 @@ public:
 	}
 	CvSelectionGroup* addSelectionGroup();
 	void deleteSelectionGroup(int iID);
-	void separateAttackCitySelectionGroups();
 
 	// pending triggers iteration (advc.003j - unused)
 	EventTriggeredData* firstEventTriggered(int *pIterIdx, bool bRev=false) const;
@@ -1589,17 +1591,15 @@ public:
 	} // </advc.003u>
     TeamTypes getWorstEnemy() const; // doc
 
-	void setFlag(CvWString s); // rfc
-	void setLeader(int i); // rfc
-	void setLeaderName(CvWString name);
+	void setFlag(CvWString const szFlagDecal); // rfc
+	void setLeader(LeaderHeadTypes eLeader); // rfc
+	void setLeaderName(CvWString szLeaderName);
 	LeaderHeadTypes getLeader(); // rfc
-	void reinit( PlayerTypes eID, LeaderHeadTypes prevLeader, bool doReset );  // rfc
-	DenialTypes AI_slaveTrade(PlayerTypes ePlayer) const; // edead (from Advanced Diplomacy by Afforess)
 
 	bool isHasBuilding(BuildingTypes eIndex) const; // doc
 	bool isHasBuildingEffect(BuildingTypes eIndex) const; // doc
 
-	EraTypes getStartingEra() const;
+	EraTypes getStartingEra() const { return m_eStartingEra; }
 	void setStartingEra(EraTypes eNewValue);
 
 	// doc
@@ -1612,8 +1612,8 @@ public:
 	void resetTechPreferences();
 
 	// doc
-	int getBuildingClassPreference(BuildingClassTypes eBuildingClass) const;
-	int getBuildingClassPreference(BuildingTypes eBuilding) const;
+	int getBuildingClassPreference(BuildingClassTypes eBuildingClass) const { return m_aiBuildingClassPreference.get(eBuildingClass); }
+	int getBuildingClassPreference(BuildingTypes eBuilding) const { return getBuildingClassPreference(GC.getInfo(eBuilding).getBuildingClassType()); }
 	void setBuildingClassPreference(BuildingClassTypes eBuildingClass, int iNewValue);
 	void resetBuildingClassPreferences();
 
@@ -1621,10 +1621,10 @@ public:
 	bool isDistant(PlayerTypes ePlayer);
 	bool isNeighbor(PlayerTypes ePlayer);
 
-	int getInitialBirthTurn() const;
+	int getInitialBirthTurn() const { return m_iInitialBirthTurn; }
 	void setInitialBirthTurn(int iNewValue);
 
-	int getLastBirthTurn() const;
+	int getLastBirthTurn() const { return m_iLastBirthTurn; }
 	void setLastBirthTurn(int iNewValue);
 
 	EraTypes getSoundtrackEra();
@@ -1663,7 +1663,7 @@ public:
 	bool canRespawn() const; // doc
 	bool canEverRespawn() const; // doc
 
-	int getNoAnarchyTurns() const; // doc
+	int getNoAnarchyTurns() const { return m_iNoAnarchyTurns; } // doc
 	void setNoAnarchyTurns(int iNewValue); // doc
 	void changeNoAnarchyTurns(int iChange); // doc
 
@@ -1674,11 +1674,11 @@ public:
 
 	bool canFoundReligion(ReligionTypes eReligion, TechTypes eTechDiscovered = NO_TECH) const; // doc
 
-	int getFreeTechsOnDiscovery() const; // doc
+	int getFreeTechsOnDiscovery() const { return m_iFreeTechsOnDiscovery; } // doc
 	void setFreeTechsOnDiscovery(int iNewValue); // doc
 	void changeFreeTechsOnDiscovery(int iChange); // doc
 
-	TechTypes getFreeTechChosen() const; // doc
+	TechTypes getFreeTechChosen() const { return m_eFreeTechChosen; } // doc
 	void setFreeTechChosen(TechTypes eTech); // doc
 
 	int calculateDistanceMaintenance() const; // doc
@@ -1701,11 +1701,14 @@ public:
 
 	void verifyCommerceRates(CommerceTypes eCommerce) const; // doc
 
+	bool isTurnPlayed() const { return m_bTurnPlayed; }
+	void setTurnPlayed(bool bNewValue);
+
 	PeriodTypes getPeriod() const; // doc
 
 	bool isUnstableCivic(CivicTypes eCivic) const; // doc
 	void setBirthProtected(bool bNewValue); // doc
-	bool isBirthProtected() const; // doc
+	bool isBirthProtected() const { return m_bBirthProtected; } // doc
 
 	void setMinorCiv(bool bNewValue); // doc
 
@@ -1726,8 +1729,6 @@ public:
 
 	int getModifiedCommerceRateTimes100(CommerceTypes eCommerce) const; // doc
 	int getModifiedCommerceRate(CommerceTypes eCommerce) const; // doc
-
-	bool m_bTurnPlayed; // doc // TODO: private?
 
 protected:  // <advc.210>
 	void initAlerts(bool bSilentCheck = false);
@@ -1874,6 +1875,7 @@ protected:  // <advc.210>
 	bool m_bStrike;
 	bool m_bHuman;
     bool m_bBirthProtected; // doc
+	bool m_bTurnPlayed; // doc
 	// AI_AUTO_PLAY_MOD, 09/01/07, MRGENIE: START
 	bool m_bDisableHuman;		// Set to true to disable isHuman() check
 	bool m_bAutoPlayJustEnded; // advc.127
@@ -1894,11 +1896,6 @@ protected:  // <advc.210>
     int m_iNoAnarchyTurns; // doc
     int m_iBirthYear; // doc
 
-    // TODO: check if used
-    int m_iTakenTilesThreshold; // doc
-    int m_iDistanceSubtrahend; // doc
-    int m_iDistanceFactor; // doc
-    int m_iCompactnessModifier; // doc
     int m_iTargetDistanceValueModifier; // doc
     int m_iReligiousTolerance; // doc
 
@@ -1941,7 +1938,7 @@ protected:  // <advc.210>
 	// advc.120: K-Mod had used default 1; now 0 again.
 	ArrayEnumMap<TeamTypes,int,short> m_aiEspionageSpendingWeightAgainstTeam;
     ArrayEnumMap<DomainTypes,int,char> m_aiDomainFreeExperience; // doc
-    ArrayEnumMap<ParameterTypes,int,char> m_aiStabilityParameter; // doc // TODO: ParameterTypes
+    ArrayEnumMap<ParameterTypes,int,char> m_aiStabilityParameter; // doc
     ArrayEnumMap<ModifierTypes,int,char> m_aiModifier; // doc
     ArrayEnumMap<TechTypes,int,char> m_aiTechPreference; // doc
     YieldChangeMap m_aiReligionYieldChange; // doc
@@ -1995,7 +1992,7 @@ protected:  // <advc.210>
 	int m_iNewMessages; // </advc.106b>
 	// advc.074:
 	mutable CLinkList<std::pair<PlayerTypes,BonusTypes> > m_cancelingExport;
-    std::map<BuildingClassTypes, int> m_buildingClassPreference; // doc // TODO: better type?
+	ListEnumMap<BuildingClassTypes, int, int, -MAX_INT> m_aiBuildingClassPreference; // doc
 
 	CLinkList<int> m_groupCycle;
 	CLinkList<TechTypes> m_researchQueue;

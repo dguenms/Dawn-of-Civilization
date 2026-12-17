@@ -531,7 +531,6 @@ void CvGame::reset(HandicapTypes eHandicap, bool bConstructorCall)
 	m_iInitTech = 0;
 	m_iInitWonders = 0;
 	m_iAIAutoPlay = 0;
-	m_iCircumnavigated = -1; // rfc // TODO: unused
 	m_iMedianTechValue = 0; // doc
 	m_iGlobalWarmingIndex = 0;// K-Mod
 	m_iGwEventTally = -1; // K-Mod (-1 means Gw tally has not been activated yet)
@@ -3751,13 +3750,8 @@ bool CvGame::isTeamVoteEligible(TeamTypes eTeam, VoteSourceTypes eVoteSource) co
 int CvGame::countVote(VoteTriggeredData const& kData, PlayerVoteTypes eChoice) const
 {
 	int iCount = 0;
-	for (PlayerIter<CIV_ALIVE> itPlayer; itPlayer.hasNext(); ++itPlayer)
+	for (PlayerIter<MAJOR_CIV> itPlayer; itPlayer.hasNext(); ++itPlayer)
 	{
-        // doc
-        // TODO: include in iterator
-        if (itPlayer->isMinorCiv())
-            continue;
-
 		if (getPlayerVote(itPlayer->getID(), kData.getID()) == eChoice)
 			iCount += itPlayer->getVotes(kData.kVoteOption.eVote, kData.eVoteSource);
 	}
@@ -3782,13 +3776,8 @@ TeamTypes CvGame::findHighestVoteTeam(const VoteTriggeredData& kData) const
 		return NO_TEAM;
 	TeamTypes eBestTeam = NO_TEAM;
 	int iBestCount = 0;
-	for (TeamIter<CIV_ALIVE> itTeam; itTeam.hasNext(); ++itTeam)
+	for (TeamIter<MAJOR_CIV> itTeam; itTeam.hasNext(); ++itTeam)
 	{
-        // doc
-        // TODO: filter
-        if (itTeam->isMinorCiv())
-            continue;
-
 		int iCount = countVote(kData, (PlayerVoteTypes)itTeam->getID());
 		if (iCount > iBestCount)
 		{
@@ -3815,13 +3804,8 @@ TeamTypes CvGame::getSecretaryGeneral(VoteSourceTypes eVoteSource) const
 		{
 			if (GC.getInfo(eLoopBuilding).getVoteSourceType() != eVoteSource)
 				continue;
-			for (PlayerIter<CIV_ALIVE> itPlayer; itPlayer.hasNext(); ++itPlayer)
+			for (PlayerIter<MAJOR_CIV> itPlayer; itPlayer.hasNext(); ++itPlayer)
 			{
-                // doc
-                // TODO: filter
-                if (itPlayer->isMinorCiv())
-                    continue;
-
 				if (itPlayer->getBuildingClassCount(
 					GC.getInfo(eLoopBuilding).getBuildingClassType()) > 0)
 				{
@@ -3911,12 +3895,6 @@ int CvGame::countCivPlayersAlive() const
 			iCount++;
 	}
 	return iCount;
-}
-
-// TODO: remove
-int CvGame::countMajorPlayersAlive() const
-{
-    return countCivPlayersAlive();
 }
 
 int CvGame::countCivPlayersEverAlive() const
@@ -4292,7 +4270,7 @@ void CvGame::reviveActivePlayer()
 
     // doc
     GET_PLAYER(getActivePlayer()).verifyAlive();
-    GET_PLAYER(getActivePlayer()).m_bTurnPlayed = false;
+	GET_PLAYER(getActivePlayer()).setTurnPlayed(false);
 }
 
 
@@ -4804,7 +4782,6 @@ int CvGame::calculateGlobalPollution() const
 	int iGlobalPollution = 0;
 	for (PlayerIter<ALIVE> itPlayer; itPlayer.hasNext(); ++itPlayer)
 	{
-        // TODO: exclude plague from player pollution
 		iGlobalPollution += itPlayer->calculatePollution();
 	}
 	return iGlobalPollution;
@@ -4920,22 +4897,6 @@ int CvGame::getUpdateTimer(UpdateTimerTypes eTimerType) const
 void CvGame::makeCircumnavigated()
 {
 	m_bCircumnavigated = true;
-}
-
-
-// rfc
-// TODO: needed?
-int CvGame::getCircumnavigated()
-{
-	return m_iCircumnavigated;
-}
-
-
-// rfc
-// TODO: needed?
-void CvGame::setCircumnavigated(int iNewValue)
-{
-	m_iCircumnavigated = iNewValue;
 }
 
 
@@ -6345,7 +6306,7 @@ void CvGame::doTurn()
     // rfc
     for (PlayerIter<ANY_AGENT_STATUS> it; it.hasNext(); ++it)
     {
-        it->m_bTurnPlayed = false;
+		it->setTurnPlayed(false);
     }
 
 	// END OF TURN
@@ -8999,224 +8960,6 @@ int CvGame::calculateOptionsChecksum()
 	return iValue;
 }
 
-// rfc
-// TODO: used?
-// TODO: refactor
-bool CvGame::changePlayer( int playerIdx, int newCivType, int newLeader, int teamIdx, bool bIsHuman, bool bChangeGraphics )
-{
-	bool changedCivOrLeader = false;
-	LeaderHeadTypes prevLeader = NO_LEADER;
-	CvUnit* pLoopUnit;
-	CvUnit* pNewUnit;
-	int iLoop;
-	TeamTypes prevTeam = GET_PLAYER((PlayerTypes)playerIdx).getTeam();
-
-	if (playerIdx >= NUM_CIV_PLAYER_TYPES)
-	{
-		//logMsg("Creating new player ... failed, invalid player index");
-		return false;
-	}
-	if( !GET_PLAYER((PlayerTypes)playerIdx).isEverAlive() )
-	{
-		//logMsg("Changing player ... failed, player id never alive");
-		return false;
-	}
-	if( newCivType >= GC.getNumCivilizationInfos() )
-	{
-		//logMsg("Creating new player ... failed, invalid civ type");
-		return false;
-	}
-	if( newLeader >= GC.getNumLeaderHeadInfos() )
-	{
-		//logMsg("Creating new player ... failed, invalid leader type");
-		return false;
-	}
-	if( teamIdx >= NUM_CIV_TEAM_TYPES ) //( teamIdx >= GC.getMAX_CIV_TEAMS() )
-	{
-		//logMsg("Creating new player ... failed, invalid team index");
-		return false;
-	}
-
-	//logMsg("Changing player ...");
-
-	// Change whether this player is human
-	if( bIsHuman )
-	{
-		if( GC.getInitCore().getSlotStatus( (PlayerTypes)playerIdx ) != SS_TAKEN )
-			GC.getInitCore().setSlotStatus( (PlayerTypes)playerIdx, SS_TAKEN );
-	}
-	else
-	{
-		if( GC.getInitCore().getSlotStatus( (PlayerTypes)playerIdx ) == SS_TAKEN )
-			GC.getInitCore().setSlotStatus( (PlayerTypes)playerIdx, SS_COMPUTER ); // or SS_OPEN?
-	}
-
-	// Change civ type
-	if( (CivilizationTypes)newCivType != GC.getInitCore().getCiv((PlayerTypes)playerIdx) )
-	{
-		//logMsg("Changing civType");
-
-		GC.getInitCore().setCiv((PlayerTypes)playerIdx, (CivilizationTypes)newCivType);
-
-		changedCivOrLeader = true;
-	}
-
-	// Change Leader Head
-	if( (LeaderHeadTypes)newLeader != GC.getInitCore().getLeader((PlayerTypes)playerIdx ) )
-	{
-		//logMsg("Changeing Leader");
-		prevLeader = GC.getInitCore().getLeader((PlayerTypes)playerIdx );
-
-		if( !GC.getCivilizationInfo( (CivilizationTypes)newCivType ).isLeaders( (LeaderHeadTypes)newLeader) )
-		{
-			//logMsg("WARNING: New leader not for this civ");
-		}
-
-		GC.getInitCore().setLeader((PlayerTypes)playerIdx, (LeaderHeadTypes)newLeader );
-		GC.getInitCore().setLeaderName((PlayerTypes)playerIdx, GC.getLeaderHeadInfo((LeaderHeadTypes)newLeader).getDescription(0)); //Rhye
-
-		changedCivOrLeader = true;
-	}
-
-	// Place on a different team?
-	if( teamIdx >= 0 && (TeamTypes)teamIdx != prevTeam )
-	{
-		if( GET_TEAM(prevTeam).getNumMembers() == 1 )
-		{
-			GET_TEAM( (TeamTypes)teamIdx ).addTeam(prevTeam);
-			gDLL->getInterfaceIFace()->setDirty(Fog_DIRTY_BIT, true);
-			gDLL->getEngineIFace()->SetDirty(MinimapTexture_DIRTY_BIT, true);
-			gDLL->getEngineIFace()->SetDirty(GlobeTexture_DIRTY_BIT, true);
-			gDLL->getEngineIFace()->SetDirty(GlobePartialTexture_DIRTY_BIT, true);
-			gDLL->getInterfaceIFace()->setDirty(GlobeLayer_DIRTY_BIT, true);
-			gDLL->getInterfaceIFace()->setDirty(Score_DIRTY_BIT, true);
-			gDLL->getInterfaceIFace()->setDirty(Foreign_Screen_DIRTY_BIT, true);
-		}
-		else
-		{
-			// This handles both changes to prev team and new team
-			GET_PLAYER((PlayerTypes)playerIdx).setTeam((TeamTypes)teamIdx);
-			gDLL->getInterfaceIFace()->setDirty(Fog_DIRTY_BIT, true);
-			gDLL->getEngineIFace()->SetDirty(MinimapTexture_DIRTY_BIT, true);
-			gDLL->getEngineIFace()->SetDirty(GlobeTexture_DIRTY_BIT, true);
-			gDLL->getEngineIFace()->SetDirty(GlobePartialTexture_DIRTY_BIT, true);
-			gDLL->getInterfaceIFace()->setDirty(GlobeLayer_DIRTY_BIT, true);
-			gDLL->getInterfaceIFace()->setDirty(Score_DIRTY_BIT, true);
-			gDLL->getInterfaceIFace()->setDirty(Foreign_Screen_DIRTY_BIT, true);
-		}
-	}
-
-	// Update civs colors, artstyle, border colors, leader name on the score board, etc.
-	// Current challenge is getting existing units to change their flag ...
-	if( bChangeGraphics )
-	{
-		//logMsg("Changing player graphics");
-		CivilizationTypes civType = GET_PLAYER((PlayerTypes)playerIdx).getCivilizationType();
-		GC.getInitCore().setFlagDecal( (PlayerTypes)playerIdx, (CvWString)GC.getCivilizationInfo(civType).getFlagTexture() );
-		GC.getInitCore().setColor( (PlayerTypes)playerIdx, (PlayerColorTypes)GC.getCivilizationInfo(civType).getDefaultPlayerColor() );
-		GC.getInitCore().setArtStyle( (PlayerTypes)playerIdx, (ArtStyleTypes)GC.getCivilizationInfo(civType).getArtStyleType() );
-
-		// Need to force redraw
-		gDLL->getEngineIFace()->SetDirty(CultureBorders_DIRTY_BIT, true);
-		gDLL->getEngineIFace()->SetDirty(MinimapTexture_DIRTY_BIT, true);
-		gDLL->getEngineIFace()->SetDirty(GlobeTexture_DIRTY_BIT, true);
-		gDLL->getEngineIFace()->SetDirty(GlobePartialTexture_DIRTY_BIT, true);
-
-		gDLL->getInterfaceIFace()->setDirty(ColoredPlots_DIRTY_BIT, true);
-		gDLL->getInterfaceIFace()->setDirty(HighlightPlot_DIRTY_BIT, true);
-		gDLL->getInterfaceIFace()->setDirty(CityInfo_DIRTY_BIT, true);
-		gDLL->getInterfaceIFace()->setDirty(UnitInfo_DIRTY_BIT, true);
-		gDLL->getInterfaceIFace()->setDirty(InfoPane_DIRTY_BIT, true);
-		gDLL->getInterfaceIFace()->setDirty(GlobeLayer_DIRTY_BIT, true);
-		gDLL->getInterfaceIFace()->setDirty(Flag_DIRTY_BIT, true);
-		gDLL->getInterfaceIFace()->setDirty(MinimapSection_DIRTY_BIT, true);
-		gDLL->getInterfaceIFace()->setDirty(Score_DIRTY_BIT, true);
-		gDLL->getInterfaceIFace()->setDirty(Foreign_Screen_DIRTY_BIT, true);
-		gDLL->getInterfaceIFace()->setDirty(SelectionSound_DIRTY_BIT, true);
-		gDLL->getInterfaceIFace()->setDirty(GlobeInfo_DIRTY_BIT, true);
-/*
-		//Change existing unit flags
-		newFlagSymbol = gDLL->getFlagEntityIFace()->create((PlayerTypes)playerIdx);
-		if( newFlagSymbol != NULL )
-		{
-			for(pLoopUnit = GET_PLAYER((PlayerTypes)playerIdx).firstUnit(&iLoop); pLoopUnit != NULL; pLoopUnit = GET_PLAYER((PlayerTypes)playerIdx).nextUnit(&iLoop))
-			{
-				pLoopPlot = GC.getMapINLINE().plotINLINE(pLoopUnit->getX(),pLoopUnit->getY());
-				//pLoopPlot->updateFlagSymbol();
-				//gDLL->getFlagEntityIFace()->updateUnitInfo(newFlagSymbol, pLoopPlot);
-			}
-		}
-		else
-		{
-			logMsg("New flag creation failed.");
-		}
-*/
-
-		int numUnits = GET_PLAYER((PlayerTypes)playerIdx).getNumUnits();
-		int i = 0;
-
-		// Loop through players units, converting them
-		for (pLoopUnit = GET_PLAYER((PlayerTypes)playerIdx).firstUnit(&iLoop); pLoopUnit != NULL; pLoopUnit = GET_PLAYER((PlayerTypes)playerIdx).nextUnit(&iLoop))
-		{
-			// Concept borrowed from CvUnit::gift
-			pNewUnit = GET_PLAYER((PlayerTypes)playerIdx).initUnit(pLoopUnit->getUnitType(), pLoopUnit->getX(), pLoopUnit->getY(), pLoopUnit->AI_getUnitAIType());
-			// Will kill pLoopUnit
-			pNewUnit->convert(pLoopUnit);
-
-			char cArray[99];
-			sprintf(cArray, "Converting unit type: %d", pNewUnit->getUnitType());
-			//logMsg(cArray);
-
-			// Without this, is infinite loop ...
-			i++;
-			if( i >= numUnits )
-				break;
-		}
-
-	}
-
-	// If civ or leader changed, need to update traits/personality/civ data
-	if( changedCivOrLeader )
-	{
-		GET_PLAYER((PlayerTypes)playerIdx).reinit((PlayerTypes)playerIdx, prevLeader, false);
-	}
-
-	//logMsg("Player change complete");
-
-	return true;
-}
-
-// rfc
-// TODO: used?
-// TODO: refctor
-void CvGame::convertUnits( int playerIdx )
-{
-	CvUnit* pLoopUnit;
-	CvUnit* pNewUnit;
-	int iLoop;
-	int numUnits = GET_PLAYER((PlayerTypes)playerIdx).getNumUnits();
-	int i = 0;
-
-	// Loop through players units, converting them
-	for (pLoopUnit = GET_PLAYER((PlayerTypes)playerIdx).firstUnit(&iLoop); pLoopUnit != NULL; pLoopUnit = GET_PLAYER((PlayerTypes)playerIdx).nextUnit(&iLoop))
-	{
-		// Concept borrowed from CvUnit::gift
-		pNewUnit = GET_PLAYER((PlayerTypes)playerIdx).initUnit(pLoopUnit->getUnitType(), pLoopUnit->getX(), pLoopUnit->getY(), pLoopUnit->AI_getUnitAIType());
-		// Will kill pLoopUnit
-		pNewUnit->convert(pLoopUnit);
-
-		char cArray[99];
-		sprintf(cArray, "Converting unit type: %d", pNewUnit->getUnitType());
-		//logMsg(cArray);
-
-		// Without this, is infinite loop ...
-		i++;
-		if( i >= numUnits )
-			break;
-	}
-}
-// Rhye - end (jdog)
-
 // advc.001n:
 bool CvGame::checkInSync()
 {
@@ -9452,7 +9195,6 @@ void CvGame::read(FDataStreamBase* pStream)
 	pStream->Read(&m_iInitTech);
 	pStream->Read(&m_iInitWonders);
     pStream->Read(&m_iAIAutoPlay);
-    pStream->Read(&m_iCircumnavigated); // rfc
     pStream->Read(&m_iMedianTechValue); // doc
 	// <advc.127> allGameDataRead will handle it properly
 	if (m_iAIAutoPlay != 0)
@@ -9479,7 +9221,6 @@ void CvGame::read(FDataStreamBase* pStream)
 	pStream->Read((int*)&m_eWinner);
 	pStream->Read((int*)&m_eVictory);
     pStream->Read((int*)&m_eGameState);
-    pStream->Read((int*)&m_eCityScreenOwner); // doc // TODO: needs to be saved?
     pStream->Read((int*)&m_eGreatPeopleNotifications); // doc
     pStream->Read((int*)&m_eReligionSpreadNotifications); // doc
     pStream->Read((int*)&m_eEventEffectNotifications); // doc
@@ -9732,7 +9473,6 @@ void CvGame::write(FDataStreamBase* pStream)
 	pStream->Write(m_iInitTech);
 	pStream->Write(m_iInitWonders);
     pStream->Write(m_iAIAutoPlay);
-    pStream->Write(m_iCircumnavigated); // rfc
     pStream->Write(m_iMedianTechValue); // doc
 	pStream->Write(m_iGlobalWarmingIndex); // K-Mod
 	pStream->Write(m_iGwEventTally); // K-Mod
@@ -9758,7 +9498,6 @@ void CvGame::write(FDataStreamBase* pStream)
 	pStream->Write(m_eWinner);
 	pStream->Write(m_eVictory);
     pStream->Write(m_eGameState);
-    pStream->Write(m_eCityScreenOwner); // doc // TODO: needs to be saved?
     pStream->Write(m_eGreatPeopleNotifications); // doc
     pStream->Write(m_eReligionSpreadNotifications); // doc
     pStream->Write(m_eEventEffectNotifications); // doc
@@ -11400,14 +11139,15 @@ CvCity* CvGame::getVoteSourceCity(VoteSourceTypes eVS, TeamTypes eObserver, bool
 }
 
 // advc: Used in several places and I want to make a small change
+// doc: based on current era
 bool CvGame::isFreeStartEraBuilding(BuildingTypes eBuilding) const
 {
 	CvBuildingInfo const& kBuilding = GC.getInfo(eBuilding);
 	return (kBuilding.getFreeStartEra() != NO_ERA &&
-			getStartEra() >= kBuilding.getFreeStartEra() &&
+			getCurrentEra() >= kBuilding.getFreeStartEra() &&
 			// <advc.126>
 			(kBuilding.getMaxStartEra() == NO_ERA ||
-			kBuilding.getMaxStartEra() >= getStartEra())); // </advc.126>
+			kBuilding.getMaxStartEra() >= getCurrentEra())); // </advc.126>
 }
 
 
@@ -11451,21 +11191,18 @@ std::set<int>& CvGame::getActivePlayerCycledGroups()
 }
 
 // doc
-// TODO: refactor
 bool CvGame::isNeighbors(PlayerTypes ePlayer1, PlayerTypes ePlayer2) const
 {
-    return (GET_PLAYER(ePlayer1).AI_calculateStolenCityRadiusPlots(ePlayer2) > 0 || GET_PLAYER(ePlayer2).AI_calculateStolenCityRadiusPlots(ePlayer1) > 0);
+    return GET_PLAYER(ePlayer1).AI_calculateStolenCityRadiusPlots(ePlayer2) > 0 || GET_PLAYER(ePlayer2).AI_calculateStolenCityRadiusPlots(ePlayer1) > 0;
 }
 
 // doc
-// TODO: refactor
 TeamTypes CvGame::determineWinner(TeamTypes eTeam1, TeamTypes eTeam2) const
 {
     return (GET_TEAM(eTeam1).AI_endWarVal(eTeam2) < GET_TEAM(eTeam2).AI_endWarVal(eTeam1)) ? eTeam1 : eTeam2;
 }
 
 // doc
-// TODO: refactor
 void CvGame::autosave(bool bInitial)
 {
 	gDLL->getEngineIFace()->AutoSave(bInitial);
@@ -11493,13 +11230,6 @@ void CvGame::resetCityScreenOwner()
 }
 
 // doc
-// TODO: header
-PlayerTypes CvGame::getCityScreenOwner() const
-{
-	return m_eCityScreenOwner;
-}
-
-// doc
 bool CvGame::isNotification(PlayerTypes eNotifiedPlayer, PlayerTypes eCausingPlayer, NotificationLevelTypes eNotificationLevel) const
 {
 	switch (eNotificationLevel)
@@ -11515,13 +11245,6 @@ bool CvGame::isNotification(PlayerTypes eNotifiedPlayer, PlayerTypes eCausingPla
 	}
 
 	return true;
-}
-
-// doc
-// TODO: header
-NotificationLevelTypes CvGame::getGreatPeopleNotifications() const
-{
-	return m_eGreatPeopleNotifications;
 }
 
 // doc

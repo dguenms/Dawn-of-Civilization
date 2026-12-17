@@ -9107,7 +9107,6 @@ void CvUnitAI::AI_cityAutomated()
 }
 
 // SuperSpies (TSHEEP): spy promotion value
-// TODO: header
 int CvUnitAI::AI_spyPromotionValue(PromotionTypes ePromotion)
 {
     CvPromotionInfo const& kPromo = GC.getInfo(ePromotion);
@@ -13611,35 +13610,27 @@ bool CvUnitAI::AI_exploreRange(int iRange)
 }
 
 // doc
-// TODO: refactor
 bool CvUnitAI::AI_exploreCoasts()
 {
 	if (!plot()->isAdjacentToLand())
 		return false;
 
 	int iPathLength;
-	int iSearchRange = 4;
 	int iBestValue = MAX_INT;
 	CvPlot* pBestPlot = NULL;
-
-	for (int iDX = -iSearchRange; iDX <= iSearchRange; iDX++)
+	for (SquareIter it(*this, 4, false); it.hasNext(); ++it)
 	{
-		for (int iDY = -iSearchRange; iDY <= iSearchRange; iDY++)
-		{
-			CvPlot* pLoopPlot = plotXY(getX(), getY(), iDX, iDY);
+		CvPlot& kPlot = *it;
+		if (!kPlot.isAdjacentToLand()) continue;
+		if (kPlot.isRevealed(getTeam(), false)) continue;
+		if (GET_PLAYER(getOwner()).AI_plotTargetMissionAIs(kPlot, MISSIONAI_EXPLORE, getGroup(), 3) > 0) continue;
+		if (!generatePath(kPlot, MOVE_NO_ENEMY_TERRITORY, false, &iPathLength)) continue;
 
-			if (pLoopPlot != NULL && !atPlot(pLoopPlot) && pLoopPlot->isAdjacentToLand() && !pLoopPlot->isRevealed(getTeam(), false) && generatePath(*pLoopPlot, MOVE_NO_ENEMY_TERRITORY, false, &iPathLength))
-			{
-				int iValue = 2 * iPathLength - (plot()->shareAdjacentArea(pLoopPlot) ? 1 : 0);
-				if (iValue < iBestValue)
-				{
-					if (GET_PLAYER(getOwner()).AI_plotTargetMissionAIs(*pLoopPlot, MISSIONAI_EXPLORE, getGroup(), 3) == 0)
-					{
-						iBestValue = iValue;
-						pBestPlot = pLoopPlot;
-					}
-				}
-			}
+		int iValue = 2 * iPathLength - (kPlot.shareAdjacentArea(plot()) ? 1 : 0);
+		if (iValue < iBestValue)
+		{
+			iBestValue = iValue;
+			pBestPlot = &kPlot;
 		}
 	}
 

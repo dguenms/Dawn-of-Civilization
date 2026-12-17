@@ -153,8 +153,6 @@ public:
 	void setScoreDirty(bool bNewValue);
 	bool isCircumnavigated() const;
 	void makeCircumnavigated();
-	int getCircumnavigated(); // rfc
-	void setCircumnavigated(int iNewValue); // rfc
 	bool isDiploVote(int /*VoteSourceTypes*/ eVoteSource) const;
 	void changeDiploVote(int /*VoteSourceTypes*/ eVoteSource, int iChange);
 	bool isDebugMode() const;

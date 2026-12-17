@@ -146,8 +146,6 @@ void CyGamePythonInterface()
 		.def("setScoreDirty", &CyGame::setScoreDirty)
 		.def("isCircumnavigated", &CyGame::isCircumnavigated, "bool () - is the globe circumnavigated?")
 		.def("makeCircumnavigated", &CyGame::makeCircumnavigated)
-		.def("getCircumnavigated", &CyGame::getCircumnavigated, "bool ()") // rfc
-		.def("setCircumnavigated", &CyGame::setCircumnavigated, "void (int iNewValue)") // rfc
 		.def("isDiploVote", &CyGame::isDiploVote, "bool (VoteSourceTypes)")
 		.def("changeDiploVote", &CyGame::changeDiploVote, "void (VoteSourceTypes, int)")
 		.def("isDebugMode", &CyGame::isDebugMode, "bool () - is the game in Debug Mode?")

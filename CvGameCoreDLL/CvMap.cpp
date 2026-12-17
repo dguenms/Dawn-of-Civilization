@@ -346,25 +346,12 @@ void CvMap::setAllPlotTypes(PlotTypes ePlotType)
 // XXX generalize these funcs? (macro?)
 void CvMap::doTurn()
 {
-	// doc: culture conversion
-	// TODO: move to CvPlot::doTurn
-	int iGameTurn = GC.getGame().getGameTurn();
-	int iInterval = getTurns(5);
-
 	//PROFILE("CvMap::doTurn()"); // advc.003o
 	for (int i = 0; i < numPlots(); i++)
 	{
 		CvPlot& kPlot = getPlotByIndex(i);
 
 		kPlot.doTurn();
-
-		if (iGameTurn % iInterval == 0)
-		{
-			if (kPlot.getCultureConversionCivilization() == NO_CIVILIZATION)
-				continue;
-
-			kPlot.changeCultureConversionRate(-5);
-		}
 	}
 }
 

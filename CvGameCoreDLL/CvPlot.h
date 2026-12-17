@@ -33,7 +33,6 @@ public:
 	void updateGraphicEra();
 
 	void erase();																					// Exposed to Python
-	void eraseAIDevelopment(); // rfc
 
 	DllExport float getPointX() const;
 	DllExport float getPointY() const;
@@ -465,7 +464,7 @@ public:
 	int exclusiveRadius(PlayerTypes ePlayer) const; // advc.099b
 	CivilizationTypes getCivilizationType() const;
 
-	bool isPlains() const; // doc
+	bool isOpenTerrain() const; // doc
 
 	PlotTypes getPlotType() const																	// Exposed to Python
 	{
@@ -518,7 +517,7 @@ public:
 			bool bCheckConnected = false) const;
 	void setBonusType(BonusTypes eNewValue);														// Exposed to Python
 
-	BonusTypes getBonusVarietyType(TeamTypes eTeam = NO_TEAM) const; // doc // TODO: implement
+	BonusTypes getBonusVarietyType(TeamTypes eTeam = NO_TEAM) const; // doc
 	void setBonusVarietyType(BonusTypes eNewValue); // doc
 
 	DllExport ImprovementTypes getImprovementType() const											// Exposed to Python
@@ -606,10 +605,10 @@ public:
 			bool bUpdatePlotGroups);
 	void changeCulture(PlayerTypes eIndex, int iChange, bool bUpdate);								// Exposed to Python
 
-	CivilizationTypes getCultureConversionCivilization() const; // doc
+	CivilizationTypes getCultureConversionCivilization() const { return (CivilizationTypes)m_eCultureConversionCivilization; } // doc
 	bool isCultureConversionPlayer(PlayerTypes ePlayer) const; // doc
 	bool isDifferentCultureConversionPlayer(PlayerTypes ePlayer) const; // doc
-	int getCultureConversionRate() const; // doc
+	int getCultureConversionRate() const { return m_iCultureConversionRate; } // doc
 	void changeCultureConversionRate(int iChange); // doc
 	void setCultureConversion(CivilizationTypes eCivilization, int iRate); // doc
 	void setCultureConversion(PlayerTypes ePlayer, int iRate); // doc
@@ -863,35 +862,35 @@ public:
 	// advc.003h: Adopted from We The People mod (devolution)
 	static void setMaxVisibilityRangeCache();
 
-	int getRegionID() const; // doc // TODO: implement
+	int getRegionID() const { return m_iRegionID; } // doc
 	void setRegionID(int iNewValue); // doc
 	CvWString getRegionName() const; // doc
 
-	bool isCore(CivilizationTypes eCivilization) const; // doc // TODO: implement
+	bool isCore(CivilizationTypes eCivilization) const { return m_abCore.get(eCivilization); } // doc
 	bool isCore(PlayerTypes ePlayer) const; // doc
 	bool isCore() const; // doc
 	void setCore(CivilizationTypes eCivilization, bool bNewValue); // doc
 
 	int getSettlerValue() const { return getSettlerValue(getOwner()); };
-	int getSettlerValue(CivilizationTypes eCivilization) const; // doc // TODO: implement
+	int getSettlerValue(CivilizationTypes eCivilization) const { return m_aiSettlerValue.get(eCivilization); } // doc
 	int getSettlerValue(PlayerTypes ePlayer) const; // doc
 	void setSettlerValue(CivilizationTypes eCivilization, int iNewValue); // doc
 
 	int getWarValue() const { return getWarValue(getOwner()); }
-	int getWarValue(CivilizationTypes eCivilization) const; // doc // TODO: implement
+	int getWarValue(CivilizationTypes eCivilization) const { return m_aiWarValue.get(eCivilization); } // doc
 	int getWarValue(PlayerTypes ePlayer) const; // doc
 	void setWarValue(CivilizationTypes eCivilization, int iNewValue); // doc
 
-	int getSpreadFactor(ReligionTypes eReligion) const; // doc // TODO: implement
+	int getSpreadFactor(ReligionTypes eReligion) const; // doc
 	void setSpreadFactor(ReligionTypes eReligion, int iNewValue); // doc
 
-	bool isWithinGreatWall() const; // doc // TODO: implement
+	bool isWithinGreatWall() const { return m_bWithinGreatWall; } // doc
 	void setWithinGreatWall(bool bNewValue); // doc
 	void cameraLookAt(); // doc
 	bool canUseSlave(PlayerTypes ePlayer) const; // doc
 	int calculateCultureCost() const; // doc
 
-	int getReligionInfluence(ReligionTypes eReligion) const; // doc // TODO: implement
+	int getReligionInfluence(ReligionTypes eReligion) const { return m_aiReligionInfluence.get(eReligion); } // doc
 	void setReligionInfluence(ReligionTypes eReligion, int iNewValue); // doc
 	void changeReligionInfluence(ReligionTypes eReligion, int iChange); // doc
 
@@ -901,17 +900,17 @@ public:
 
 	void setBirthProtected(PlayerTypes ePlayer); // doc
 	void resetBirthProtected(); // doc
-	PlayerTypes getBirthProtected() const; // doc // TODO: implement
-	bool isBirthProtected() const; // doc // TODO: implement
+	PlayerTypes getBirthProtected() const { return (PlayerTypes)m_eBirthProtected; } // doc
+	bool isBirthProtected() const; // doc
 
 	void setExpansion(PlayerTypes ePlayer); // doc
 	void resetExpansion(); // doc
-	PlayerTypes getExpansion() const; // doc // TODO: implement
-	bool isExpansion() const; // doc // TODO: implement
+	PlayerTypes getExpansion() const { return (PlayerTypes)m_eExpansion; } // doc
+	bool isExpansion() const; // doc 
 	bool isExpansionEffect(PlayerTypes ePlayer) const; // doc
 
 	int getContinentID() const; // doc
-	int getRegionGroup() const; // doc
+	int getRegionGroup() const { return getRegionGroupForRegion(getRegionID()); } // doc
 	bool isNewWorld() const; // doc
 
 	static int getRegionGroupForRegion(int iRegion); // doc

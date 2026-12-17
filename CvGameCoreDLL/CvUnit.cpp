@@ -307,16 +307,7 @@ void CvUnit::finalizeInit() // advc.003u: Body cut from init
 				setHasPromotion(eLoopPromotion, true);
 		}
 	}
-    // doc: Spanish UP
-    // TODO: setFreePromotion for player
-    if (getCivilizationType() == SPAIN)
-    {
-        if (getUnitCombatType() == UNITCOMBAT_NAVAL)
-        {
-            setHasPromotion(PROMOTION_NAVIGATION1, true);
-            setHasPromotion(PROMOTION_NAVIGATION2, true);
-        }
-    }
+
 	if (getDomainType() == DOMAIN_LAND && baseCombatStr() > 0)
 	{
 		if (kGame.getBestLandUnit() == NO_UNIT || baseCombatStr() >
@@ -1757,11 +1748,10 @@ void CvUnit::updateCombat(bool bQuick, /* <advc.004c> */ bool* pbIntercepted,
 		// to the square that they came from, before advancing.
 		getGroup()->clearMissionQueue();
 	}
-    // TODO: use addWithdrawalMessage
 	else if (GET_PLAYER(pDefender->getOwner()).isHasBuildingEffect(KRAK_DES_CHEVALIERS) && pDefender->plot()->isCity() && pDefender->getDomainType() == DOMAIN_LAND && pDefender->maxHitPoints() - pDefender->getDamage() < maxHitPoints() - getDamage())
 	{
 		CvWString szBuffer = gDLL->getText("TXT_KEY_MISC_ENEMY_UNIT_WITHDRAW", pDefender->getNameKey(), getNameKey());
-		gDLL->getInterfaceIFace()->addMessage(getOwner(), true, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_OUR_WITHDRAWL", MESSAGE_TYPE_INFO, NULL, (ColorTypes)GC.getInfoTypeForString("COLOR_GREEN"), pPlot->getX(), pPlot->getY());
+		gDLL->getInterfaceIFace()->addMessage(getOwner(), true, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_OUR_WITHDRAWL", MESSAGE_TYPE_INFO, NULL, GC.getColorType("GREEN"), pPlot->getX(), pPlot->getY());
 
 		bool bAdvance = canAdvance(pPlot, ((pDefender->canDefendAgainst(this)) ? 1 : 0));
 
@@ -1769,14 +1759,14 @@ void CvUnit::updateCombat(bool bQuick, /* <advc.004c> */ bool* pbIntercepted,
 		if (pCapital != NULL && !pDefender->atPlot(pCapital->plot()))
 		{
 			szBuffer = gDLL->getText("TXT_KEY_MISC_YOU_DEFENDER_UNIT_WITHDRAW", pDefender->getNameKey(), getNameKey(), pCapital->getName().c_str());
-			gDLL->getInterfaceIFace()->addMessage(pDefender->getOwner(), true, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_THEIR_WITHDRAWL", MESSAGE_TYPE_INFO, pDefender->getButton(), (ColorTypes)GC.getInfoTypeForString("COLOR_RED"), pCapital->getX(), pCapital->getY());
+			gDLL->getInterfaceIFace()->addMessage(pDefender->getOwner(), true, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_THEIR_WITHDRAWL", MESSAGE_TYPE_INFO, pDefender->getButton(), GC.getColorType("RED"), pCapital->getX(), pCapital->getY());
 
 			pDefender->setXY(pCapital->getX(), pCapital->getY());
 		}
 		else
 		{
 			szBuffer = gDLL->getText("TXT_KEY_MISC_YOU_UNIT_WITHDRAW", pDefender->getNameKey(), getNameKey());
-			gDLL->getInterfaceIFace()->addMessage(pDefender->getOwner(), true, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_THEIR_WITHDRAWL", MESSAGE_TYPE_INFO, NULL, (ColorTypes)GC.getInfoTypeForString("COLOR_RED"), pPlot->getX(), pPlot->getY());
+			gDLL->getInterfaceIFace()->addMessage(pDefender->getOwner(), true, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_THEIR_WITHDRAWL", MESSAGE_TYPE_INFO, NULL, GC.getColorType("RED"), pPlot->getX(), pPlot->getY());
 		}
 
 		if (!bAdvance)
@@ -6141,8 +6131,10 @@ TechTypes CvUnit::getDiscoveryTech(TechTypes eIgnoreTech) const
 
 int CvUnit::getDiscoverResearch(TechTypes eTech) const
 {
-    // TODO: compare with ::getDiscoverResearch
-	int iResearch = (m_pUnitInfo->getBaseDiscover() + (m_pUnitInfo->getDiscoverMultiplier() * GET_TEAM(getTeam()).getTotalPopulation()));
+	int iResearch = m_pUnitInfo->getBaseDiscover();
+	iResearch += std::max(0, GET_PLAYER(getOwner()).getCurrentEra() - 1) * m_pUnitInfo->getBaseDiscover() / 2; // doc: slight era scaling
+	iResearch += m_pUnitInfo->getDiscoverMultiplier() * GET_TEAM(getTeam()).getTotalPopulation();
+
 	iResearch *= GC.getInfo(GC.getGame().getGameSpeedType()).getUnitDiscoverPercent();
 	iResearch /= 100;
 	if (eTech != NO_TECH)
@@ -7932,13 +7924,13 @@ int CvUnit::maxCombatStr(CvPlot const* pPlot, CvUnit const* pAttacker,
 			if (pCombatDetails != NULL)
 				pCombatDetails->iHillsDefenseModifier = iExtraModifier;
 		}
-	    if (pPlot->isPlains()) // doc
+	    if (pPlot->isOpenTerrain()) // doc
 	    {
-	        iExtraModifier = plainsDefenseModifier();
+	        iExtraModifier = openTerrainDefenseModifier();
 	        iModifier += iExtraModifier;
 	        if (pCombatDetails != NULL)
 	        {
-	            pCombatDetails->iPlainsDefenseModifier = iExtraModifier;
+	            pCombatDetails->iOpenTerrainDefenseModifier = iExtraModifier;
 	        }
 	    }
 		if (pPlot->isFeature())
@@ -7995,13 +7987,13 @@ int CvUnit::maxCombatStr(CvPlot const* pPlot, CvUnit const* pAttacker,
 			if (pCombatDetails != NULL)
 				pCombatDetails->iHillsAttackModifier = iExtraModifier;
 		}
-	    if (pAttackedPlot->isPlains()) // doc
+	    if (pAttackedPlot->isOpenTerrain()) // doc
 	    {
-	        iExtraModifier = -pAttacker->plainsAttackModifier();
+	        iExtraModifier = -pAttacker->openTerrainAttackModifier();
 	        iTempModifier += iExtraModifier;
 	        if (pCombatDetails != NULL)
 	        {
-	            pCombatDetails->iPlainsAttackModifier = iExtraModifier;
+	            pCombatDetails->iOpenTerrainAttackModifier = iExtraModifier;
 	        }
 	    }
 	    // doc: river attack modifier
@@ -8066,13 +8058,13 @@ int CvUnit::maxCombatStr(CvPlot const* pPlot, CvUnit const* pAttacker,
 					pCombatDetails->iHillsDefenseModifier = iExtraModifier;
 				}
 			}
-			if (pAttacker->plot()->isPlains()) // doc
+			if (pAttacker->plot()->isOpenTerrain()) // doc
 			{
-				iExtraModifier = -pAttacker->plainsDefenseModifier();
+				iExtraModifier = -pAttacker->openTerrainDefenseModifier();
 				iTempModifier += iExtraModifier;
 				if (pCombatDetails != NULL)
 				{
-					pCombatDetails->iPlainsDefenseModifier = iExtraModifier;
+					pCombatDetails->iOpenTerrainDefenseModifier = iExtraModifier;
 				}
 			}
 			if (pAttacker->plot()->isFeature())
@@ -8955,14 +8947,14 @@ int CvUnit::hillsDefenseModifier() const
 
 
 // doc
-int CvUnit::plainsAttackModifier() const
+int CvUnit::openTerrainAttackModifier() const
 {
 	return m_pUnitInfo->getPlainsAttackModifier() + getExtraPlainsAttackPercent();
 }
 
 
 // doc
-int CvUnit::plainsDefenseModifier() const
+int CvUnit::openTerrainDefenseModifier() const
 {
 	return m_pUnitInfo->getPlainsDefenseModifier() + getExtraPlainsDefensePercent();
 }
@@ -10101,7 +10093,6 @@ void CvUnit::changeEnemyRouteCount(int iChange)
 	FAssert(getEnemyRouteCount() >= 0);
 }
 
-// TODO: header conflict
 bool CvUnit::isAlwaysHeal() const
 {
 	// doc: recently spawned can always heal in their territory, or in expansion territory
@@ -10319,13 +10310,6 @@ void CvUnit::changeExtraHillsDefensePercent(int iChange)
 }
 
 // doc
-// TODO: header
-int CvUnit::getExtraPlainsAttackPercent() const
-{
-	return m_iExtraPlainsAttackPercent;
-}
-
-// doc
 void CvUnit::changeExtraPlainsAttackPercent(int iChange)
 {
 	if (iChange != 0)
@@ -10336,13 +10320,6 @@ void CvUnit::changeExtraPlainsAttackPercent(int iChange)
 }
 
 // doc
-// TODO: header
-int CvUnit::getExtraPlainsDefensePercent() const
-{
-	return m_iExtraPlainsDefensePercent;
-}
-
-// doc
 void CvUnit::changeExtraPlainsDefensePercent(int iChange)
 {
 	if (iChange != 0)
@@ -10350,13 +10327,6 @@ void CvUnit::changeExtraPlainsDefensePercent(int iChange)
 		m_iExtraPlainsDefensePercent += iChange;
 		setInfoBarDirty(true);
 	}
-}
-
-// doc
-// TODO: header
-int CvUnit::getExtraRiverAttackPercent() const
-{
-	return m_iExtraRiverAttackPercent;
 }
 
 // doc
@@ -10451,13 +10421,6 @@ void CvUnit::changeKamikazePercent(int iChange)
 		m_iKamikazePercent += iChange;
 		setInfoBarDirty(true);
 	}
-}
-
-// doc
-// TODO: header
-int CvUnit::getExtraUpkeep() const
-{
-	return m_iExtraUpkeep;
 }
 
 // doc

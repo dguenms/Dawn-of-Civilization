@@ -1221,6 +1221,7 @@ ENUM_START(Task, TASK)
 ENUM_END(Task, TASK)
 
 ENUM_START(Building, BUILDING)
+	BUILDING_PALACE = 0,
 	FIRST_NATIONAL_WONDER = 188, // increment if normal building (i.e. not national or great wonder) is added
 
 	TRADING_COMPANY = FIRST_NATIONAL_WONDER,

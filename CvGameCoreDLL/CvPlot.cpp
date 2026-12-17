@@ -290,50 +290,6 @@ void CvPlot::erase()
 	setRiverID(-1);
 }
 
-// rfc
-// TODO: used?
-// TODO: refactor
-void CvPlot::eraseAIDevelopment()
-{
-	CLLNode<IDInfo>* pUnitNode;
-	CvCity* pCity;
-	CvUnit* pLoopUnit;
-	CLinkList<IDInfo> oldUnits;
-
-	// kill units
-	oldUnits.clear();
-
-	pUnitNode = headUnitNode();
-
-	while (pUnitNode != NULL)
-	{
-		oldUnits.insertAtEnd(pUnitNode->m_data);
-		pUnitNode = nextUnitNode(pUnitNode);
-	}
-
-	pUnitNode = oldUnits.head();
-
-	while (pUnitNode != NULL)
-	{
-		pLoopUnit = ::getUnit(pUnitNode->m_data);
-		pUnitNode = oldUnits.next(pUnitNode);
-
-		if (pLoopUnit != NULL)
-		{
-			pLoopUnit->kill(false);
-		}
-	}
-
-	// kill cities
-	pCity = getPlotCity();
-	if (pCity != NULL)
-	{
-		pCity->kill(false);
-	}
-
-	setImprovementType(NO_IMPROVEMENT);
-}
-
 
 float CvPlot::getPointX() const
 {
@@ -419,6 +375,15 @@ void CvPlot::doTurn()
             }
         }
     }
+
+	// doc: culture conversion
+	if (GC.getGame().getGameTurn() % getTurns(5) == 0)
+	{
+		if (getCultureConversionCivilization() != NO_CIVILIZATION)
+		{
+			changeCultureConversionRate(-5);
+		}
+	}
 
 	/*if (!isOwned())
 		doImprovementUpgrade();*/ // advc (comment): Was already commented out in BtS
@@ -3976,7 +3941,6 @@ int CvPlot::getUpgradeTimeLeft(ImprovementTypes eImprovement, PlayerTypes ePlaye
 			GET_PLAYER(ePlayer).getImprovementUpgradeRate());
 
     // doc: free improvement upgrade effect
-    // TODO: is this right?
     if (isBeingWorked() && ePlayer == getOwner() && GET_PLAYER(ePlayer).isFreeImprovementUpgrade())
         iUpgradeRate *= 2;
 
@@ -4423,8 +4387,11 @@ void CvPlot::setOwner(PlayerTypes eNewValue, bool bCheckUnits, bool bUpdatePlotG
 	            {
                     FOR_EACH_ENUM(Improvement)
 	                {
-	                    if (GC.getInfo(eLoopImprovement).isImprovementBonusTrade(eBonus) && !GC.getInfo(eLoopImprovement).isActsAsCity() &&
-                            eLoopImprovement != IMPROVEMENT_SLAVE_PLANTATION && eLoopImprovement != IMPROVEMENT_SLAVE_MINE)
+						if (GC.getInfo(eLoopImprovement).isActsAsCity()) continue;
+						if (eLoopImprovement == IMPROVEMENT_SLAVE_MINE) continue;
+						if (eLoopImprovement == IMPROVEMENT_SLAVE_PLANTATION) continue;
+
+	                    if (GC.getInfo(eLoopImprovement).isImprovementBonusTrade(eBonus))
 	                    {
 	                        setImprovementType(eLoopImprovement);
 	                        setRouteType(ROUTE_ROAD, true);
@@ -5092,7 +5059,6 @@ void CvPlot::setBonusType(BonusTypes eNewValue)
 
 
 // doc
-// TODO: header
 BonusTypes CvPlot::getBonusVarietyType(TeamTypes eTeam) const
 {
     if (getBonusType(eTeam) == NO_BONUS)
@@ -6004,25 +5970,19 @@ int CvPlot::calculateCityPlotYieldChange(YieldTypes eYield, int iYield,
         BonusTypes eBonus = getBonusType(GET_PLAYER(ePlayer).getTeam());
         if (eBonus != NO_BONUS && eYield != YIELD_FOOD)
         {
-            FOR_EACH_ENUM(Improvement)
-            {
-                if (GC.getInfo(eLoopImprovement).isImprovementBonusMakesValid(eBonus))
-                {
-                    // TODO: better way?
-                    FOR_EACH_ENUM(Build)
-                    {
-                        if (GC.getInfo(eLoopBuild).getImprovement() == eLoopImprovement && GET_TEAM(ePlayer).isHasTech(GC.getInfo(eLoopBuild).getTechPrereq()))
-                        {
-                            if (!GC.getInfo(eLoopBuild).isKill())
-                            {
-                                iYield += calculateImprovementYieldChange(eLoopImprovement, eYield, ePlayer);
-                                break;
-                                break;
-                            }
-                        }
-                    }
-                }
-            }
+			FOR_EACH_ENUM(Build)
+			{
+				CvBuildInfo const& kBuild = GC.getInfo(eLoopBuild);
+				if (kBuild.getImprovement() == NO_IMPROVEMENT) continue;
+				if (kBuild.isKill()) continue;
+				if (!GET_TEAM(ePlayer).isHasTech(kBuild.getTechPrereq())) continue;
+
+				if (GC.getInfo(kBuild.getImprovement()).isImprovementBonusMakesValid(eBonus))
+				{
+					iYield += calculateImprovementYieldChange(kBuild.getImprovement(), eYield, ePlayer);
+					break;
+				}
+			}
         }
     }
 
@@ -6346,8 +6306,14 @@ bool CvPlot::canFound(bool bTestVisible,
 	if (eTeam != NO_TEAM && !isRevealed(eTeam))
 		return false; // </advc.181>
 
+	// (advc.opt: Moved down)
 	if (isFeature() && GC.getInfo(getFeatureType()).isNoCity())
-		return false; // (advc.opt: Moved down)
+	{
+		if (getCivilizationType() != CONGO && // doc: Congolese UP
+			getArea().getNumTiles() > 1 && // doc: can always found on one tile islands
+			!GET_PLAYER(GET_TEAM(eTeam).getLeaderID()).canRemoveFeature(*this)) // doc: can found if able to remove the feature
+			return false;
+	}
 
 	if (bTestVisible)
 		return true;
@@ -9110,34 +9076,15 @@ wchar const* CvPlot::debugStr() const
 }
 
 // doc
-// TODO: header
-int CvPlot::getRegionID() const
-{
-	return m_iRegionID;
-}
-
-// doc
 void CvPlot::setRegionID(int iNewValue)
 {
 	m_iRegionID = iNewValue;
 }
 
 // doc
-// TODO: refactor
 CvWString CvPlot::getRegionName() const
 {
-	char szBuffer[20];
-	CvWString szResult;
-	sprintf(szBuffer, "TXT_KEY_REGION_%d", getRegionID());
-	szResult = gDLL->getText(szBuffer);
-	return gDLL->getText(szResult);
-}
-
-// doc
-// TODO: header
-bool CvPlot::isCore(CivilizationTypes eCivilization) const
-{
-	return m_abCore.get(eCivilization);
+	return gDLL->getText(CvWString::format(L"TXT_KEY_REGION_%d", getRegionID()));
 }
 
 // doc
@@ -9165,14 +9112,6 @@ void CvPlot::setCore(CivilizationTypes eCivilization, bool bNewValue)
 
 
 // doc
-// TODO: header
-int CvPlot::getSettlerValue(CivilizationTypes eCivilization) const
-{
-	return m_aiSettlerValue.get(eCivilization);
-}
-
-
-// doc
 int CvPlot::getSettlerValue(PlayerTypes ePlayer) const
 {
 	CivilizationTypes eCivilization = GET_PLAYER(ePlayer).getCivilizationType();
@@ -9186,14 +9125,6 @@ int CvPlot::getSettlerValue(PlayerTypes ePlayer) const
 void CvPlot::setSettlerValue(CivilizationTypes eCivilization, int iNewValue)
 {
 	m_aiSettlerValue.set(eCivilization, iNewValue);
-}
-
-
-// doc
-// TODO: header
-int CvPlot::getWarValue(CivilizationTypes eCivilization) const
-{
-	return m_aiWarValue.get(eCivilization);
 }
 
 
@@ -9259,13 +9190,6 @@ void CvPlot::setSpreadFactor(ReligionTypes eReligion, int iNewValue)
 }
 
 // doc
-// TODO: header
-bool CvPlot::isWithinGreatWall() const
-{
-	return m_bWithinGreatWall;
-}
-
-// doc
 void CvPlot::setWithinGreatWall(bool bNewValue)
 {
 	m_bWithinGreatWall = bNewValue;
@@ -9323,20 +9247,12 @@ bool CvPlot::canUseSlave(PlayerTypes ePlayer) const
 }
 
 // doc
-// TODO: header
-int CvPlot::getReligionInfluence(ReligionTypes eReligion) const
-{
-	return m_aiReligionInfluence.get(eReligion);
-}
-
-// doc
 void CvPlot::setReligionInfluence(ReligionTypes eReligion, int iNewValue)
 {
 	m_aiReligionInfluence.set(eReligion, iNewValue);
 }
 
 // doc
-// TODO: refactor
 void CvPlot::changeReligionInfluence(ReligionTypes eReligion, int iChange)
 {
 	setReligionInfluence(eReligion, getReligionInfluence(eReligion) + iChange);
@@ -9349,20 +9265,12 @@ bool CvPlot::canSpread(ReligionTypes eReligion) const
 }
 
 // doc
-// TODO: rename
-bool CvPlot::isPlains() const
+bool CvPlot::isOpenTerrain() const
 {
 	return isFlatlands() &&
         (!isFeature() || GC.getInfo(getFeatureType()).getDefenseModifier() <= 0) &&
 		(!isImproved() || GC.getInfo(getImprovementType()).getDefenseModifier() <= 0) &&
         !isCity();
-}
-
-// doc
-// TODO: header
-CivilizationTypes CvPlot::getCultureConversionCivilization() const
-{
-	return (CivilizationTypes)m_eCultureConversionCivilization;
 }
 
 // doc
@@ -9385,13 +9293,6 @@ bool CvPlot::isDifferentCultureConversionPlayer(PlayerTypes ePlayer) const
 		return false;
 
 	return GET_PLAYER(ePlayer).getCivilizationType() != getCultureConversionCivilization();
-}
-
-// doc
-// TODO: header
-int CvPlot::getCultureConversionRate() const
-{
-	return m_iCultureConversionRate;
 }
 
 // doc
@@ -9445,13 +9346,6 @@ void CvPlot::resetBirthProtected()
 }
 
 // doc
-// TODO: header
-PlayerTypes CvPlot::getBirthProtected() const
-{
-	return (PlayerTypes)m_eBirthProtected;
-}
-
-// doc
 bool CvPlot::isBirthProtected() const
 {
 	return getBirthProtected() != NO_PLAYER;
@@ -9467,12 +9361,6 @@ void CvPlot::setExpansion(PlayerTypes ePlayer)
 void CvPlot::resetExpansion()
 {
 	setExpansion(NO_PLAYER);
-}
-
-// doc
-PlayerTypes CvPlot::getExpansion() const
-{
-	return (PlayerTypes)m_eExpansion;
 }
 
 // doc
@@ -9512,13 +9400,6 @@ int CvPlot::getContinentID() const
 	}
 
 	return -1;
-}
-
-// doc
-// TODO: header
-int CvPlot::getRegionGroup() const
-{
-	return getRegionGroupForRegion(getRegionID());
 }
 
 // doc

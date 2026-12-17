@@ -1481,7 +1481,6 @@ void CvDllPythonEvents::reportGlobalWarmingEffect(CvPlot* pPlot, bool bChanged, 
 }
 
 // doc: building processed event
-// TODO: used?
 void CvDllPythonEvents::reportBuildingProcessed(CvCity* pCity, BuildingTypes eBuilding, int iChange)
 {
 	if (preEvent())

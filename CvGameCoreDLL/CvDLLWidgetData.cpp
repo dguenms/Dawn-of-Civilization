@@ -3686,24 +3686,6 @@ void CvDLLWidgetData::parseContactCivHelp(CvWidgetDataStruct &widgetDataStruct, 
 		return;
 	}*/
 
-    // rfc: show stability and victory info
-    // TODO: refactor
-    if (eActivePlayer == ePlayer)
-    {
-        parseCompleteStabilityInfo(widgetDataStruct, szBuffer);
-        szBuffer.append(gDLL->getText("TXT_KEY_STABILITY_CHECKF2"));
-        szBuffer.append(NEWLINE);
-
-        parseHistoricalVictoryInfo(widgetDataStruct, szBuffer);
-        szBuffer.append(gDLL->getText("TXT_KEY_VICTORY_CHECKF8"));
-        szBuffer.append(NEWLINE);
-        szBuffer.append(gDLL->getText("------------------------"));
-        szBuffer.append(NEWLINE);
-
-        parseScoreHelp(widgetDataStruct, szBuffer);
-        return;
-    }
-
     // rfc
     szBuffer.assign(gDLL->getText("TXT_KEY_MISC_CONTACT_LEADER", GET_PLAYER(ePlayer).getNameKey(), GET_PLAYER(ePlayer).getCivilizationDescription()));
 
@@ -5348,7 +5330,7 @@ void CvDLLWidgetData::parseNationalityHelp(CvWidgetDataStruct &widgetDataStruct,
 
     // doc: stability effects of cultural control
     int iOwnCulturePercent = c.calculateCulturePercent(c.getOwner());
-    if (c.getCivilizationType() != PERSIA) // doc: not with Persian UP // TODO: still true?
+    if (c.getCivilizationType() != PERSIA) // doc: not with Persian UP
     {
         if (iOwnCulturePercent < 20)
         {

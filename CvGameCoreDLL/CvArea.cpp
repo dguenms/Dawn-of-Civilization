@@ -158,36 +158,20 @@ int CvArea::countHasReligion(ReligionTypes eReligion, PlayerTypes eOwner) const
 	return iCount;
 }
 
-// TODO: refactor
 int CvArea::countCanSpread(ReligionTypes eReligion, PlayerTypes eOwner, bool bMissionary) const
 {
-	CvCity* pLoopCity;
-	int iCount;
-	int iLoop;
-	int iI;
-
-	iCount = 0;
-
-	for (iI = 0; iI < MAX_PLAYERS; iI++)
+	int iCount = 0;
+	for (PlayerIter<ALIVE> it; it.hasNext(); ++it)
 	{
-		if (GET_PLAYER((PlayerTypes)iI).isAlive())
+		if (it->getID() == eOwner || eOwner == NO_PLAYER)
 		{
-			if ((eOwner == NO_PLAYER) || (iI == eOwner))
+			FOR_EACH_CITY(pLoopCity, *it)
 			{
-				for (pLoopCity = GET_PLAYER((PlayerTypes)iI).firstCity(&iLoop); pLoopCity != NULL; pLoopCity = GET_PLAYER((PlayerTypes)iI).nextCity(&iLoop))
-				{
-					if (pLoopCity->area()->getID() == getID())
-					{
-						if (pLoopCity->canSpread(eReligion, bMissionary))
-						{
-							iCount++;
-						}
-					}
-				}
+				if (pLoopCity->area() == this && pLoopCity->canSpread(eReligion, bMissionary))
+					iCount++;
 			}
 		}
 	}
-
 	return iCount;
 }
 
@@ -664,22 +648,18 @@ CvArea* CvArea::findClosestArea(int iMinSize) const
 }
 
 
-// TODO: refactor
 int CvArea::getEnemyPower(PlayerTypes ePlayer, bool bIncludeMinors) const
 {
 	int iPower = 0;
-
-	for (int iI = 0; iI < MAX_PLAYERS; iI++)
+	for (PlayerIter<ALIVE> it; it.hasNext(); ++it)
 	{
-		CvPlayer& kPlayer = GET_PLAYER((PlayerTypes)iI);
-		if (bIncludeMinors || !kPlayer.isMinorCiv())
+		if (it->isMinorCiv() && !bIncludeMinors) continue;
+
+		if (GET_TEAM(it->getTeam()).isAtWar(GET_PLAYER(ePlayer).getTeam()))
 		{
-			if (GET_TEAM(kPlayer.getTeam()).isAtWar(GET_PLAYER(ePlayer).getTeam()))
+			if (getCitiesPerPlayer(it->getID()))
 			{
-				if (getCitiesPerPlayer((PlayerTypes)iI) > 0)
-				{
-					iPower += kPlayer.getPower();
-				}
+				iPower += it->getPower();
 			}
 		}
 	}

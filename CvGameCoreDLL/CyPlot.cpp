@@ -22,14 +22,6 @@ void CyPlot::erase()
 		m_pPlot->erase();
 }
 
-//Rhye - start
-void CyPlot::eraseAIDevelopment()
-{
-	if (m_pPlot)
-		m_pPlot->eraseAIDevelopment();
-}
-//Rhye - end
-
 NiPoint3 CyPlot::getPoint()
 {
 	return m_pPlot ? m_pPlot->getPoint() : NiPoint3(0,0,0);

@@ -155,7 +155,6 @@ bool PUF_cannotDefend(CvUnit const* pUnit, int iDummy1 = -1, int iDummy2 = -1);
 bool PUF_canDefendGroupHead(CvUnit const* pUnit, int iDummy1 = -1, int iDummy2 = -1);
 bool PUF_canDefendPotentialEnemy(CvUnit const* pUnit, int iPlayer, BOOL iAlwaysHostile = false);
 bool PUF_canDefendEnemy(CvUnit const* pUnit, int iPlayer, BOOL iAlwaysHostile = false);
-bool PUF_canDefendAgainstEnemy( const CvUnit* pUnit, int iData1, int iData2 = 1); // doc // TODO: needed?
 bool PUF_isPotentialEnemy(CvUnit const* pUnit, int iPlayer, BOOL iAlwaysHostile = false);
 bool PUF_isEnemy(CvUnit const* pUnit, int iPlayer, BOOL iAlwaysHostile = false);
 bool PUF_canDeclareWar(CvUnit const* pUnit, int iPlayer, BOOL iAlwaysHostile = false);
@@ -232,6 +231,8 @@ int getGameTurnForYear(int iTurnYear, int iStartYear, CalendarTypes eCalendar, G
 int getGameTurnForMonth(int iTurnMonth, int iStartYear, CalendarTypes eCalendar, GameSpeedTypes eSpeed); // doc (edead)
 int getTurns(int iTurns); // doc (edead)
 
+bool isBefore(int iYear, int iOffsetTurns = 0);
+
 ScenarioTypes getScenario(); // doc
 int getScenarioStartYear(ScenarioTypes eScenario = NO_SCENARIO); // doc
 int getScenarioStartTurn(); // doc
@@ -250,6 +251,7 @@ void log(CvString logfile, CvString message);
 bool isCivAlive(CivilizationTypes eCivilization); // doc
 bool validatePeriodConstant(PeriodTypes ePeriod); // doc
 
+bool isHumanAutoplay(CivilizationTypes eCivilization);
 bool isHumanVictoryWonder(BuildingTypes eBuilding, BuildingTypes eWonder, CivilizationTypes eCivilization);
 
 void getDirectionTypeString(CvWString& szString, DirectionTypes eDirectionType);

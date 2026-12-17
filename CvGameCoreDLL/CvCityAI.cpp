@@ -4201,6 +4201,11 @@ int CvCityAI::AI_buildingValue(BuildingTypes eBuilding, int iFocusFlags,
 	// advc.004c: bRemove && !bObsolete is OK; that means spy attack.
 	FAssert(!bObsolete || bRemove);
 
+	// doc: specific building weight
+	int iBuildingWeight = AI_buildingWeight(eBuilding);
+	if (iBuildingWeight == -MAX_INT)
+		return 0;
+
 	/*	Veto checks: return zero if the building is not suitable.
 		Note: these checks are essentially the same as in the original code,
 		they've just been moved. */
@@ -4303,9 +4308,8 @@ int CvCityAI::AI_buildingValue(BuildingTypes eBuilding, int iFocusFlags,
 			CvCity* pTradeCity = getTradeCity(i);
 			if (pTradeCity == NULL)
 				continue;
-            // TODO: use continent area
 			if (TEAMID(pTradeCity->getOwner()) != getTeam() ||
-				!sameArea(*pTradeCity))
+				!sameContinentArea(*pTradeCity))
 			{
 				bForeignTrade = true;
 				break;
@@ -4362,11 +4366,6 @@ int CvCityAI::AI_buildingValue(BuildingTypes eBuilding, int iFocusFlags,
 			int iGood=0, iBad=0;
 			int iBuildingActualHappiness = getAdditionalHappinessByBuilding(
 					eBuilding,iGood,iBad);
-
-            // doc: Gardens by the By
-            // TODO: move to getAdditionalHappinessByBuilding?
-            if (eBuilding == GARDENS_BY_THE_BAY)
-                iBuildingActualHappiness += getBuildingGoodHealth() > 0 ? 1 : 0;
 
 			// K-Mod
 			int iAngerDelta = std::max(0, -iHappinessLevel + iBuildingActualHappiness)
@@ -5616,11 +5615,10 @@ int CvCityAI::AI_buildingValue(BuildingTypes eBuilding, int iFocusFlags,
                             4 * (eLoopYield == YIELD_FOOD ? 5 : 1) * (eLoopYield == YIELD_COMMERCE ? 2 : 1);
 				}
                 // doc: flat river plot yield change
-                // TODO: count FLAT river plots
                 if (kBuilding.getFlatRiverPlotYieldChange(eLoopYield) != 0)
                 {
                     iRawYieldValue += kBuilding.getFlatRiverPlotYieldChange(eLoopYield) *
-                            countNumRiverPlots() *
+                            countNumFlatRiverPlots() *
                             // doc: emphasize food and commerce more
                             4 * (eLoopYield == YIELD_FOOD ? 5 : 1) * (eLoopYield == YIELD_COMMERCE ? 2 : 1);
                 }
@@ -5686,10 +5684,9 @@ int CvCityAI::AI_buildingValue(BuildingTypes eBuilding, int iFocusFlags,
 							countNumRiverPlots() * 8); // doc: increased from 4 - emphasize river food
 				}
                 // doc: flat river plot yield change
-                // TODO: count FLAT river plots
                 if (kBuilding.getFlatRiverPlotYieldChange(YIELD_FOOD) != 0)
                 {
-                    iValue += kBuilding.getFlatRiverPlotYieldChange(YIELD_FOOD) * countNumRiverPlots() * 8;
+                    iValue += kBuilding.getFlatRiverPlotYieldChange(YIELD_FOOD) * countNumFlatRiverPlots() * 8;
                 }
 			}
 			if (iFocusFlags & BUILDINGFOCUS_PRODUCTION)
@@ -5715,11 +5712,10 @@ int CvCityAI::AI_buildingValue(BuildingTypes eBuilding, int iFocusFlags,
 							countNumRiverPlots() * 4);
 				}
                 // doc: flat river plot yield
-                // TODO: count FLAT river plots
                 if (kBuilding.getFlatRiverPlotYieldChange(YIELD_PRODUCTION) != 0)
                 {
                     iTempValue += kBuilding.getFlatRiverPlotYieldChange(YIELD_PRODUCTION) *
-                            countNumRiverPlots() * 4;
+                            countNumFlatRiverPlots() * 4;
                 }
 				if (bProvidesPower && !isPower())
 				{
@@ -6430,9 +6426,9 @@ int CvCityAI::AI_buildingValue(BuildingTypes eBuilding, int iFocusFlags,
 		}
 
 		// flavour factor. (original flavour code deleted)
-		if (!isHuman())
+		if (!isHuman() && iBuildingWeight >= 0)
 		{
-			iValue += kBuilding.getAIWeight();
+			iValue += iBuildingWeight;
 			if (iValue > 0 &&
 				// K-Mod. Only use flavour adjustments for constructing ordinary buildings.
 				kBuilding.getProductionCost() > 0 && !bRemove)
@@ -14530,7 +14526,6 @@ bool CvCityAI::AI_isDesirableWonder(BuildingTypes eBuilding) const
 }
 
 // Leoreth: building AI weights, civ specific preferences and special conditions for some wonders
-// TODO: used?
 int CvCityAI::AI_buildingWeight(BuildingTypes eBuilding) const
 {
 	CvBuildingInfo& kBuilding = GC.getBuildingInfo(eBuilding);

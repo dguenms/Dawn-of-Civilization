@@ -40,7 +40,7 @@ public: // advc: All the const functions are exposed to Python except those adde
 	CvTechInfo();
 	~CvTechInfo();
 
-	AdvisorTypes getAdvisorType() const { return (AdvisorTypes)m_iAdvisorType; } // TODO: refactor
+	AdvisorTypes getAdvisorType() const { return m_eAdvisorType; }
 	int getAIWeight() const { return m_iAIWeight; }
 	int getAITradeModifier() const { return m_iAITradeModifier; }
 	int getResearchCost() const { return m_iResearchCost; }
@@ -122,7 +122,7 @@ public: // advc: All the const functions are exposed to Python except those adde
 	bool readPass2(CvXMLLoadUtility* pXML);
 
 protected:
-	int m_iAdvisorType;
+	AdvisorTypes m_eAdvisorType;
 	int m_iAIWeight;
 	int m_iAITradeModifier;
 	int m_iResearchCost;

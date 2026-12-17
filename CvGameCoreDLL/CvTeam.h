@@ -384,7 +384,6 @@ public:
 	}
 	void assignVassal(TeamTypes eVassal, bool bSurrender) const;											// Exposed to Python
 	void freeVassal(TeamTypes eVassal) const;																// Exposed to Python
-    TeamTypes getMaster() const; // doc // TODO: redundant
 
 	bool isCapitulated() const // advc.130v: Exposed to Python
 	{
@@ -519,8 +518,6 @@ public:
 	}
 	void changeImprovementYieldChange(ImprovementTypes eIndex1, YieldTypes eIndex2, int iChange);		// Exposed to Python
 
-    bool isAccessibleTerritory(TeamTypes eTeam) const; // doc // TODO: lost implementation?
-
 	bool doesImprovementConnectBonus(ImprovementTypes eImprovement, BonusTypes eBonus) const; // K-Mod
 	// advc.opt:
 	bool canPeacefullyEnter(TeamTypes eTerritoryOwner) const
@@ -585,7 +582,7 @@ public:
 	DllExport int getProjectPartNumber(ProjectTypes projectType, bool bAssert) const;
 	DllExport bool hasLaunched() const;
 
-    int getTotalTechValue() const; // doc
+	int getTotalTechValue() const { return m_iTotalTechValue; } // doc
     void changeTotalTechValue(int iChange); // doc
 
     bool canFoundReligion(ReligionTypes eReligion, TechTypes eTechDiscovered = NO_TECH) const; // doc
@@ -603,7 +600,7 @@ public:
 
     bool isAllied(TeamTypes eTeam) const; // doc
     int countContacts() const; // doc
-	bool isHasBuildingEffect(BuildingTypes eBuilding) const;
+	bool isHasBuildingEffect(BuildingTypes eBuilding) const; // doc
 
 	// advc:
 	bool hasTechToClear(FeatureTypes eFeature, TechTypes eCurrentResearch = NO_TECH) const;

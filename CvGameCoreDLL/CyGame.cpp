@@ -567,18 +567,6 @@ void CyGame::makeCircumnavigated()
 	m_kGame.makeCircumnavigated();
 }
 
-// rfc
-int CyGame::getCircumnavigated()
-{
-	return m_kGame.getCircumnavigated();
-}
-
-// rfc
-void CyGame::setCircumnavigated(int iNewValue)
-{
-	m_kGame.setCircumnavigated(iNewValue);
-}
-
 bool CyGame::isDiploVote(int /*VoteSourceTypes*/ eVoteSource) const
 {
 	return m_kGame.isDiploVote((VoteSourceTypes)eVoteSource);

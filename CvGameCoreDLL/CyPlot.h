@@ -22,7 +22,6 @@ public:
 	void setPlot(CvPlot* p) { m_pPlot=p; }	// Call from C++
 	bool isNone() { return (m_pPlot==NULL); }
 	void erase();
-	void eraseAIDevelopment(); // rfc
 	DllExport NiPoint3 getPoint();
 	int getTeam();
 

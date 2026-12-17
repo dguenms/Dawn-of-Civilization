@@ -1849,7 +1849,6 @@ int CvInitCore::getAdvancedStartMinPoints() const
 
 /*	<advc> Definitions of exported setters moved from the header.
 	Easier to track external calls in the debugger this way. */
-// TODO: refactor
 void CvInitCore::setGameName(CvWString const& szGameName)
 {
 	/*	<advc.135c> Changing the game name can be a step to enable debug tools.
@@ -1862,7 +1861,7 @@ void CvInitCore::setGameName(CvWString const& szGameName)
 
 	// doc: encode mod version in game name for better save game inspection
 	static CvWString szAppliedGameName = szGameName;
-	static CvWString szModVersion = GC.getDefineSTRING("DAWN_OF_CIV_MOD_VERSION");
+	static CvWString szModVersion = GC.getDefineSTRING("DAWN_OF_CIV_MOD_VERSION"); // TODO: refactor
 	static CvWString szLeft = " (v";
 	static CvWString szRight = ")";
 

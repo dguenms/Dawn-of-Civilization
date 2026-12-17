@@ -2600,7 +2600,7 @@ void CyPlayer::setFlag(std::wstring sNewValue)
 void CyPlayer::setLeader(int eNewValue)
 {
     if (m_pPlayer)
-        m_pPlayer->setLeader(eNewValue);
+        m_pPlayer->setLeader((LeaderHeadTypes)eNewValue);
 }
 
 // rfc

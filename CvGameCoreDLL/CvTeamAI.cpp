@@ -4155,8 +4155,6 @@ int CvTeamAI::AI_defensivePactTradeVal(TeamTypes eTeam) const
 		iModifier = 160;
 
 	// discount if in a chain of alliances but not directly allied yet
-	// TODO: refactor
-	for (int iI = 0; iI < MAX_CIV_PLAYERS; iI++)
 	for (TeamIter<MAJOR_CIV,NOT_SAME_TEAM_AS> it(getID()); it.hasNext(); ++it)
 	{
 		if (it->isDefensivePact(eTeam) && it->isDefensivePact(getID()))
@@ -4202,7 +4200,6 @@ DenialTypes CvTeamAI::AI_defensivePactTrade(TeamTypes eWithTeam) const
 		return DENIAL_TOO_FAR;
 	}
 
-	// TODO: subfunctions?
 	// doc: collect all defensive pact partners and vassals in the possible coalition
 	std::set<TeamTypes> partners;
 	std::set<TeamTypes> vassals;
@@ -4242,7 +4239,6 @@ DenialTypes CvTeamAI::AI_defensivePactTrade(TeamTypes eWithTeam) const
 			iMaxVassals = iNumVassals;
 	}
 
-	// TODO: subfunction?
 	// doc: determine defensive pact limit
 	size_t iDefensivePactLimit = 2;
 	if (eMaxEra >= ERA_INDUSTRIAL)
@@ -4336,7 +4332,7 @@ void CvTeamAI::AI_updateWorstEnemy(/* advc.130p: */ bool bUpdateTradeMemory)
 
 	// doc: limit power difference between worst enemies
 	int iOurRank = GC.getGame().getTeamRank(getID());
-	int iRankDifference = std::max(GC.getGame().countCivPlayersAlive() / 2, MAX_TEAMS / 5); // TODO: max teams?
+	int iRankDifference = std::max(GC.getGame().countCivPlayersAlive() / 2, MAX_TEAMS / 5);
 
 	TeamTypes eBestTeam = NO_TEAM;
 	int iBestValue = AI_enmityValue(m_eWorstEnemy);
@@ -5922,7 +5918,7 @@ void CvTeamAI::AI_doCounter()
 		// doc: open borders, defensive pact, shared war requires contact
 		if (canContact(eOther))
 		{
-			if(isOpenBorders(eOther))
+			if (isOpenBorders(eOther))
 			{
 				scaled rProb = AI_getOpenBordersCounterIncrement(eOther) / 2;
 				int iMax = 2 * AI_getOpenBordersAttitudeDivisor() + 10;

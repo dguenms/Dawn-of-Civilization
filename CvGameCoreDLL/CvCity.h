@@ -76,6 +76,7 @@ public:
 	int countNumBonusPlots(BonusTypes eBonus = NO_BONUS) const; // 1SDAN																		// Exposed to Python
 	int countNumWaterPlots() const;																				// Exposed to Python
 	int countNumRiverPlots() const;																				// Exposed to Python
+	int countNumFlatRiverPlots() const;
 
 	int findPopulationRank() const;																				// Exposed to Python
 	int findBaseYieldRateRank(YieldTypes eYield) const;															// Exposed to Python
@@ -327,8 +328,7 @@ public:
 	int getNumActiveWorldWonders(/* advc: */ int iStopCountAt = MAX_INT,
 			PlayerTypes eOwner = NO_PLAYER) const; // advc.104d: Hypothetical owner
 
-	// TODO: doc getReligionCount has bCountLocal
-	int getReligionCount() const { return m_abHasReligion.numNonDefault(); } // advc.opt							// Exposed to Python
+	int getReligionCount(bool bIncludeLocal = true) const;
 	int getCorporationCount() const { return m_abHasCorporation.numNonDefault(); } // advc.opt					// Exposed to Python
 	static CvCity* fromIDInfo(IDInfo id); // advc
 	// <advc.inl>
@@ -366,6 +366,7 @@ public:
 	CvArea& getArea() const { return *m_pArea; }
 	bool isArea(CvArea const& kArea) const { return (area() == &kArea); }
 	bool sameArea(CvCity const& kOther) const { return (area() == kOther.area()); }
+	bool sameContinentArea(CvCity const& kOther) const { return continentArea() == kOther.continentArea(); }
 	void updateArea();
 	// </advc>
 	// BETTER_BTS_AI_MOD, 01/02/09, jdog5000: START
@@ -451,7 +452,7 @@ public:
 			PlayerTypes eOwner, int iPopulation = -1, int iExtraCities = 0);
 	static int calculateColonyMaintenanceTimes100(CvPlot const& kCityPlot,
 			PlayerTypes eOwner, int iPopulation = -1, int iExtraCities = 0);
-	static int initialPopulation();
+	static int initialPopulation(PlayerTypes eOwner);
 	// </advc.004b>
 	int calculateCorporationMaintenanceTimes100(CorporationTypes eCorporation) const;							// Exposed to Python
 	int calculateCorporationMaintenanceTimes100() const;														// Exposed to Python
@@ -655,7 +656,7 @@ public:
 	bool isDirtyPower() const;																					// Exposed to Python
 	void changePowerCount(int iChange, bool bDirty);
 
-	int getPowerConsumedCount() const;
+	int getPowerConsumedCount() const { return m_iPowerConsumedCount; }
 	void changePowerConsumedCount(int iChange);
 
 	bool isAreaBorderObstacle() const;																			// Exposed to Python
@@ -753,9 +754,9 @@ public:
 	void changeSeaPlotYield(YieldTypes eYield, int iChange);
 	int getRiverPlotYield(YieldTypes eYield) const { return m_aiRiverPlotYield.get(eYield); }					// Exposed to Python
 	void changeRiverPlotYield(YieldTypes eYield, int iChange);
-	int getFlatRiverPlotYield(YieldTypes eYield) const; // doc
+	int getFlatRiverPlotYield(YieldTypes eYield) const { return m_aiFlatRiverPlotYield[eYield]; } // doc
 	void changeFlatRiverPlotYield(YieldTypes eYield, int iChange); // doc
-	int getBonusYield(BonusTypes eBonus, YieldTypes eYield) const { return m_aeiiBonusYieldChange.get(eBonus, eYield); }; // doc
+	int getBonusYield(BonusTypes eBonus, YieldTypes eYield) const { return m_aeiiBonusYieldChange.get(eBonus, eYield); } // doc
 	void changeBonusYield(BonusTypes eBonus, YieldTypes eYield, int iChange); // doc
 
 	// BUG - Building Additional Yield - start
@@ -824,7 +825,7 @@ public:
 	void updateCommerce();
 
 	int getModifiedCultureRateTimes100() const; // doc
-	int getModifiedCultureRate() const; // doc
+	int getModifiedCultureRate() const { return getModifiedCultureRateTimes100() / 100; }; // doc
 
 	int getProductionToCommerceModifier(CommerceTypes eCommerce) const											// Exposed to Python
 	{
@@ -879,11 +880,11 @@ public:
 	int getCorporationCommerceByCorporation(CommerceTypes eCommerce, CorporationTypes eCorporation) const;		// Exposed to Python
 	int getCorporationYield(YieldTypes eYield) const { return m_aiCorporationYield.get(eYield); }				// Exposed to Python
 	int getCorporationYieldByCorporation(YieldTypes eYield, CorporationTypes eCorporation) const;				// Exposed to Python
-	int getCorporationGoodHappiness() const; // doc
-	int getCorporationBadHappiness() const; // doc
+	int getCorporationGoodHappiness() const { return m_iCorporationGoodHappiness; } // doc
+	int getCorporationBadHappiness() const { return m_iCorporationBadHappiness; } // doc
 	int getCorporationHappinessByCorporation(CorporationTypes eCorporation) const; // doc
-	int getCorporationHealth() const; // doc
-	int getCorporationUnhealth() const; // doc
+	int getCorporationHealth() const { return m_iCorporationHealth; } // doc
+	int getCorporationUnhealth() const { return m_iCorporationUnhealth; } // doc
 	int getCorporationHealthByCorporation(CorporationTypes eCorporation) const; // doc
 	void updateCorporation(/* advc.064d: */ bool bVerifyProduction = true);
 	void updateCorporationCommerce(CommerceTypes eCommerce);
@@ -898,7 +899,7 @@ public:
 	}
 	void changeCommerceRateModifier(CommerceTypes eCommerce, int iChange);
 
-	int getPowerCommerceRateModifier(CommerceTypes eCommerce) const; // doc
+	int getPowerCommerceRateModifier(CommerceTypes eCommerce) const { return m_aiPowerCommerceRateModifier[eCommerce]; } // doc
 	void changePowerCommerceRateModifier(CommerceTypes eCommerce, int iChange); // doc
 	int getCultureCommerceRateModifier(CommerceTypes eCommerce) const { return m_aiCultureCommerceRateModifier.get(eCommerce); } // doc
 	void changeCultureCommerceRateModifier(CommerceTypes eCommerce, int iChange); // doc
@@ -923,12 +924,12 @@ public:
 	}
 	void changeDomainProductionModifier(DomainTypes eDomain, int iChange);
 
-	int getCulture(CivilizationTypes eCivilization) const; // doc
+	int getCulture(CivilizationTypes eCivilization) const { return getCultureTimes100(eCivilization) / 100; } // doc
 	int getCulture(PlayerTypes ePlayer) const;																	// Exposed to Python
 	int getCultureTimes100(CivilizationTypes eCivilization) const; // doc
 	int getCultureTimes100(PlayerTypes ePlayer) const;															// Exposed to Python
 	int countTotalCultureTimes100() const;																		// Exposed to Python
-	int getActualTotalCultureTimes100() const; // doc
+	int getActualTotalCultureTimes100() const { return m_iTotalCultureTimes100; } // doc
 	PlayerTypes findHighestCulture(bool bIgnoreMinors = false) const;																		// Exposed to Python
 	// advc.101:  (advc.ctr: exposed to Python)
 	scaled revoltProbability( // <advc.023>
@@ -1003,7 +1004,6 @@ public:
 	void setName(const wchar* szNewValue, bool bFound = false,													// Exposed to Python
 			bool bInitial = false); // advc.106k
 	void doFoundMessage();
-	void doFoundReplayMessage(); // rfc
 
 	// Script data needs to be a narrow string for pickling in Python
 	std::string getScriptData() const;																			// Exposed to Python
@@ -1073,7 +1073,7 @@ public:
 	void setUnitProduction(UnitTypes eUnit, int iNewValue);														// Exposed to Python
 	void changeUnitProduction(UnitTypes eUnit, int iChange);													// Exposed to Python
 
-	HurryTypes getUnitHurry(UnitClassTypes eUnitClass) const; // doc
+	HurryTypes getUnitHurry(UnitClassTypes eUnitClass) const { return m_aeHurriedUnit.get(eUnitClass); } // doc
 	void setUnitHurry(UnitClassTypes eUnitClass, HurryTypes eHurry); // doc
 
 	int getUnitProductionTime(UnitTypes eUnit) const								// Exposed to Python (for BULL - Production Decay)
@@ -1366,12 +1366,12 @@ public:
 
 	bool isAutoRaze(/* advc: */ PlayerTypes eConqueror = NO_PLAYER) const;
 
-	int getSpecialistGoodHappiness() const; // doc
+	int getSpecialistGoodHappiness() const { return m_iSpecialistGoodHappiness; } // doc
 	int getSpecialistBadHappiness() const; // doc
 	void changeSpecialistGoodHappiness(int iChange); // doc
 	void changeSpecialistBadHappiness(int iChange); // doc
 
-	bool isMongolUP() const; // doc
+	bool isMongolUP() const { return m_bMongolUP; } // doc
 	void setMongolUP(bool bNewValue); // doc
 
 	int getGameTurnCivLost(CivilizationTypes eCivilization) { return m_aiGameTurnCivLost.get(eCivilization); } // doc
@@ -1392,17 +1392,16 @@ public:
 	void setNextCoveredPlot(CulturePlotTypes eCulturePlot, bool bUpdatePlotGroups); // doc
 	CulturePlotTypes getEffectiveNextCoveredPlot() const; // doc
 	bool isCoveredBeforeExpansion(CulturePlotTypes eCulturePlot) const; // doc
+	CulturePlotTypes getLastCoveredPlot() const { return (CulturePlotTypes)(getNextCoveredPlot() - 1); }
 
 	void updateGreatWall(); // doc
 
-	int determineArtStyleType() const; // doc
+	ArtStyleTypes determineArtStyleType() const; // doc
 	void updateArtStyleType(); // doc
 
 	int getDistanceTradeModifier(CvCity const& kOtherCity) const; // doc
 	int getDefensivePactTradeModifier(CvCity const& kOtherCity) const; // doc
 	int getVassalTradeModifier(CvCity const& kOtherCity) const; // doc
-
-	int estimateGrowth(int iTurns) const; // doc
 
 	bool canSpread(ReligionTypes eReligion, bool bMissionary = false) const; // doc
 	int getTurnsToSpread(ReligionTypes eReligion) const; // doc
@@ -1449,22 +1448,22 @@ public:
 
 	int getSpecialistGreatPeopleRateChange(SpecialistTypes eSpecialist) const; // doc
 
-	int getBuildingDamage() const; // doc
+	int getBuildingDamage() const { return m_iBuildingDamage; } // doc
 	void setBuildingDamage(int iNewValue); // doc
 	void changeBuildingDamage(int iChange); // doc
 
-	int getBuildingDamageChange() const; // doc
+	int getBuildingDamageChange() const { return m_iBuildingDamageChange; } // doc
 	void setBuildingDamageChange(int iNewValue); // doc
 	void changeBuildingDamageChange(int iChange); // doc
 
 	void applyBuildingDamage(int iDamage); // doc
 	void applyPopulationLoss(int iLoss); // doc
 
-	int getTotalPopulationLoss() const; // doc
+	int getTotalPopulationLoss() const { return m_iTotalPopulationLoss; } // doc
 	void setTotalPopulationLoss(int iNewValue); // doc
 	void changeTotalPopulationLoss(int iChange); // doc
 
-	int getPopulationLoss() const; // doc
+	int getPopulationLoss() const { return m_iPopulationLoss; } // doc
 	void setPopulationLoss(int iNewValue); // doc
 
 	void completeAcquisition(int iCaptureGold, bool bChooseProduction = true); // doc
@@ -1747,7 +1746,7 @@ protected:
 	CvArea* m_pArea;
 	CvPlot* m_pPlot; // </advc.opt>
 
-	std::vector< std::pair < UnitClassTypes, HurryTypes > > m_hurriedUnits; // doc // TODO: find correct type
+	ListEnumMap<UnitClassTypes, HurryTypes> m_aeHurriedUnit; // doc
 
 	std::vector<IDInfo> m_aTradeCities; // advc: was an array
 	mutable CLinkList<OrderData> m_orderQueue;

@@ -2495,7 +2495,7 @@ int CvTeam::getSpreadResearchModifier(TechTypes eTech) const
 	int iBackwardsBonus = (iCurrentEra > iStartingEra) ? lTechBackwardsBonus[iCurrentEra] : 0;
 
 	// doc: slow down beelining, help catch up
-	int iCivsAlive = GC.getGame().countMajorPlayersAlive();
+	int iCivsAlive = GC.getGame().countCivPlayersAlive();
 	int iCivsWithTech = 0;
 	for (TeamIter<MAJOR_CIV> it; it.hasNext(); ++it)
 	{
@@ -4278,7 +4278,7 @@ void CvTeam::changeProjectCount(ProjectTypes eProject, int iChange)
         changeSatelliteAttackCount(iChange);
 
     // doc: first enemy anarchy
-    if (bFirst && kProject.isFirstEnemyAnarchy())
+    if (bFirst && kProject.isFirstEnemyAnarchy() && GC.getGame().isFinalInitialized())
     {
 		CvWString szBuffer;
         for (TeamIter<ALIVE,NOT_SAME_TEAM_AS> team(getID()); team.hasNext(); ++team)
@@ -4287,15 +4287,11 @@ void CvTeam::changeProjectCount(ProjectTypes eProject, int iChange)
             {
                 it->changeAnarchyTurns(getTurns(1));
 
-                // TODO: refactor
-                if (GC.getGame().isFinalInitialized())
-                {
-                    szBuffer = gDLL->getText("TXT_KEY_MISC_PROJECT_ANARCHY", it->getCivilizationShortDescription(), GC.getInfo(eProject).getTextKeyWide());
-                    gDLL->getInterfaceIFace()->addMessage(it->getID(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_REVOLTSTART", MESSAGE_TYPE_MAJOR_EVENT, NULL, (ColorTypes)GC.getInfoTypeForString("COLOR_RED"));
+                szBuffer = gDLL->getText("TXT_KEY_MISC_PROJECT_ANARCHY", it->getCivilizationShortDescription(), GC.getInfo(eProject).getTextKeyWide());
+                gDLL->getInterfaceIFace()->addMessage(it->getID(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_REVOLTSTART", MESSAGE_TYPE_MAJOR_EVENT, NULL, GC.getColorType("RED"));
 
-                    szBuffer = gDLL->getText("TXT_KEY_MISC_PROJECT_ANARCHY_CAUSED", GC.getInfo(eProject).getTextKeyWide(), it->getCivilizationAdjective());
-                    gDLL->getInterfaceIFace()->addMessage(getLeaderID(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_REVOLTSTART", MESSAGE_TYPE_MAJOR_EVENT, NULL, (ColorTypes)GC.getInfoTypeForString("COLOR_HIGHLIGHT_TEXT"));
-                }
+                szBuffer = gDLL->getText("TXT_KEY_MISC_PROJECT_ANARCHY_CAUSED", GC.getInfo(eProject).getTextKeyWide(), it->getCivilizationAdjective());
+                gDLL->getInterfaceIFace()->addMessage(getLeaderID(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_REVOLTSTART", MESSAGE_TYPE_MAJOR_EVENT, NULL, GC.getColorType("HIGHLIGHT_TEXT"));
             }
         }
     }
@@ -6491,13 +6487,6 @@ bool CvTeam::hasTechToClear(FeatureTypes eFeature, TechTypes eCurrentResearch) c
 } // </advc>
 
 // doc
-// TODO: header
-int CvTeam::getTotalTechValue() const
-{
-	return m_iTotalTechValue;
-}
-
-// doc
 void CvTeam::changeTotalTechValue(int iChange)
 {
 	m_iTotalTechValue += iChange;
@@ -6561,21 +6550,6 @@ PlayerTypes CvTeam::getFoundingPlayer(ReligionTypes eReligion) const
 }
 
 // doc
-// TODO: redundant?
-TeamTypes CvTeam::getMaster() const
-{
-	for (int iI = 0; iI < MAX_TEAMS; iI++)
-	{
-		if (isVassal((TeamTypes)iI))
-		{
-			return (TeamTypes)iI;
-		}
-	}
-
-	return NO_TEAM;
-}
-
-// doc
 bool CvTeam::isAtWarWithMajorPlayer() const
 {
     for (TeamIter<MAJOR_CIV,NOT_SAME_TEAM_AS> it(getID()); it.hasNext(); ++it)
@@ -6595,11 +6569,9 @@ std::set<TeamTypes> CvTeam::determineDefensivePactPartners(std::set<TeamTypes> v
 
 	visited.insert(getID());
 
-    for (TeamIter<CIV_ALIVE,NOT_SAME_TEAM_AS> it(getID()); it.hasNext(); ++it)
+    for (TeamIter<MAJOR_CIV,NOT_SAME_TEAM_AS> it(getID()); it.hasNext(); ++it)
     {
         if (visited.count(it->getID()) != 0)
-            continue;
-        if (it->isMinorCiv()) // TODO: redundant
             continue;
         if (!isDefensivePact(it->getID()))
             continue;
@@ -6672,10 +6644,8 @@ bool CvTeam::isAllied(TeamTypes eTeam) const
 int CvTeam::countContacts() const
 {
 	int iNumContacts = 0;
-    for (TeamIter<CIV_ALIVE,NOT_SAME_TEAM_AS> it(getID()); it.hasNext(); ++it)
+    for (TeamIter<MAJOR_CIV,NOT_SAME_TEAM_AS> it(getID()); it.hasNext(); ++it)
     {
-        if (it->isMinorCiv()) // TODO: redundant?
-            continue;
         if (canContact(it->getID()))
             iNumContacts++;
     }

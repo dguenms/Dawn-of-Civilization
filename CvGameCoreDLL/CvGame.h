@@ -180,7 +180,6 @@ public:
 	void updateSecretaryGeneral();
 
 	int countCivPlayersAlive() const;																	// Exposed to Python
-	int countMajorPlayersAlive() const; // doc															// Exposed to Python
 	int countCivPlayersEverAlive() const;																// Exposed to Python
 	int countCivTeamsAlive() const;																		// Exposed to Python
 	int countCivTeamsEverAlive() const;																	// Exposed to Python
@@ -475,8 +474,6 @@ public:
 
 	bool isCircumnavigated() const { return m_bCircumnavigated; }										// Exposed to Python
 	void makeCircumnavigated();																			// Exposed to Python
-	int getCircumnavigated(); // rfc // TODO: needed?													// Exposed to Python
-	void setCircumnavigated(int i);	// rfc // TODO: needed?
 	bool circumnavigationAvailable() const;
 
 	bool isDiploVote(VoteSourceTypes eVoteSource) const													// Exposed to Python
@@ -841,9 +838,6 @@ public:
 	bool checkInSync(); // advc.001n
 	void doFPCheck(int iChecksum, PlayerTypes ePlayer); // advc.003g
 
-	bool changePlayer( int playerIdx, int newCivType, int newLeader, int teamIdx, bool bIsHuman, bool bChangeGraphics ); // rfc // TODO: needed?
-	void convertUnits( int playerIdx ); // rfc // TODO: needed?
-
 	void addReplayMessage(ReplayMessageTypes eType = NO_REPLAY_MESSAGE,
 			PlayerTypes ePlayer = NO_PLAYER, CvWString szText = L"",
 			// <advc> Move coords to the end - or to the start.
@@ -1027,11 +1021,11 @@ public:
 	bool isPlayerAutoplay(PlayerTypes ePlayer = NO_PLAYER); // doc
 	void setCityScreenOwner(PlayerTypes ePlayer); // doc
 	void resetCityScreenOwner(); // doc
-	PlayerTypes getCityScreenOwner() const; // doc
+	PlayerTypes getCityScreenOwner() const { return m_eCityScreenOwner; } // doc
 
 	bool isNotification(PlayerTypes eNotifiedPlayer, PlayerTypes eCausingPlayer, NotificationLevelTypes eNotificationLevel) const; // doc
 
-	NotificationLevelTypes getGreatPeopleNotifications() const; // doc
+	NotificationLevelTypes getGreatPeopleNotifications() const { return m_eGreatPeopleNotifications; } // doc
 	void setGreatPeopleNotifications(NotificationLevelTypes eNotificationLevel); // doc
 	bool isGreatPeopleNotification(PlayerTypes eNotifiedPlayer, PlayerTypes eCausingPlayer) const; // doc
 	NotificationLevelTypes getReligionSpreadNotifications() const; // doc
@@ -1076,7 +1070,6 @@ protected:
 	int m_iInitTech;
 	int m_iInitWonders;
 	int m_iAIAutoPlay;
-	int m_iCircumnavigated; // rfc // TODO: needed?
 	int m_iGlobalWarmingIndex;	// K-Mod
 	int m_iGwEventTally;		// K-Mod
 	int m_iTurnLoadedFromSave; // advc.044

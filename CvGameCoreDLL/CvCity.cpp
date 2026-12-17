@@ -298,29 +298,17 @@ void CvCity::init(int iID, PlayerTypes eOwner, int iX, int iY, bool bBumpUnits,
     // doc: wonder effects applying to all cities of the owner
     processPlayerBuildingEffects(1);
 
-    // TODO: move into initialPopulation()
-    int iCurrentEra = GET_PLAYER(eOwner).getCurrentEra();
-    int iExtraPopulation = iCurrentEra > 0 ? iCurrentEra : 0;
+	// advc.044b: moved into subroutine
+	int iInitialPopulation = initialPopulation(eOwner);
 
-    if (GET_TEAM(GET_PLAYER(eOwner).getTeam()).isHasTech((TechTypes)EXPLORATION))
-    {
-        if (isColony())
-        {
-            iExtraPopulation += 1;
-        }
-    }
+	if (GET_TEAM(getTeam()).isHasTech(EXPLORATION) && isColony())
+		iInitialPopulation += 1;
 
-    // Leoreth: Harappan UU (City Builder)
-    if (getCivilizationType() == HARAPPA)
-    {
-        iExtraPopulation += 1;
-    }
+	// Leoreth: Harappan UU (City Builder)
+	if (getCivilizationType() == HARAPPA)
+		iInitialPopulation += 1;
 
-    changePopulation(GC.getDefineINT("INITIAL_CITY_POPULATION") + iExtraPopulation);
-    //changePopulation(GC.getDefineINT("INITIAL_CITY_POPULATION") + iExtraPop);
-    // TODO: end
-
-	changePopulation(/* advc.004b: */ initialPopulation()); // (Moved into subroutine)
+	changePopulation(/* advc.004b: */ initialPopulation(eOwner)); // (Moved into subroutine)
 
 	changeAirUnitCapacity(GC.getDefineINT(CvGlobals::CITY_AIR_UNIT_CAPACITY));
 
@@ -697,16 +685,14 @@ void CvCity::doTurn()
 	} // </advc.004x>
 
 	// doc: ITER effect
-    // TODO: refactor
 	if (isHasBuildingEffect(ITER))
 	{
-		int iOldCommerce = getBuildingYieldChange((BuildingClassTypes)GC.getBuildingInfo((BuildingTypes)ITER).getBuildingClassType(), YIELD_COMMERCE);
+		int iOldCommerce = getBuildingYieldChange(GC.getInfo(ITER).getBuildingClassType(), YIELD_COMMERCE);
 
 		int iNewCommerce = 0;
-		for (int iI = 0; iI < MAX_PLAYERS; iI++)
+		for (PlayerIter<ALIVE> it; it.hasNext(); ++it)
 		{
-			int iLoop;
-			for (CvCity* pLoopCity = GET_PLAYER((PlayerTypes)iI).firstCity(&iLoop); pLoopCity != NULL; pLoopCity = GET_PLAYER((PlayerTypes)iI).nextCity(&iLoop))
+			FOR_EACH_CITY(pLoopCity, *it)
 			{
 				iNewCommerce += pLoopCity->getPowerConsumedCount();
 			}
@@ -714,7 +700,7 @@ void CvCity::doTurn()
 
 		iNewCommerce /= 20;
 
-		changeBuildingYieldChange((BuildingClassTypes)GC.getBuildingInfo((BuildingTypes)ITER).getBuildingClassType(), YIELD_COMMERCE, iNewCommerce - iOldCommerce);
+		changeBuildingYieldChange(GC.getInfo(ITER).getBuildingClassType(), YIELD_COMMERCE, iNewCommerce - iOldCommerce);
 	}
 
 	if (getCultureUpdateTimer() > 0)
@@ -1276,23 +1262,15 @@ int CvCity::countNumImprovedPlots(ImprovementTypes eImprovement, bool bPotential
 }
 
 // doc (1SDAN)
-// TODO: refactor
 int CvCity::countNumBonusPlots(BonusTypes eBonus) const
 {
 	int iCount = 0;
-
 	for (WorkingPlotIter it(*this); it.hasNext(); ++it)
 	{
-		if (eBonus != NO_BONUS)
-		{
-			if (it->getBonusType() == eBonus)
-				iCount++;
-		}
-		else
-		{
-			if (it->getBonusType() != NO_BONUS)
-				iCount++;
-		}
+		if (eBonus == NO_BONUS && it->getBonusType() == NO_BONUS) continue;
+		if (eBonus != NO_BONUS && it->getBonusType() != eBonus) continue;
+
+		iCount++;
 	}
 
 	return iCount;
@@ -1321,6 +1299,16 @@ int CvCity::countNumRiverPlots() const
 	return iCount;
 }
 
+int CvCity::countNumFlatRiverPlots() const
+{
+	int iCount = 0;
+	for (WorkablePlotIter it(*this); it.hasNext(); ++it)
+	{
+		if (it->isRiver() && it->isFlatlands())
+			iCount++;
+	}
+	return iCount;
+}
 
 int CvCity::findPopulationRank() const
 {
@@ -1645,11 +1633,8 @@ bool CvCity::canTrain(UnitTypes eUnit, bool bContinue, bool bTestVisible, bool b
     }
 
     // doc: cannot train slaves
-    // TODO: refactor
-    if (GC.getUnitInfo(eUnit).isSlave())
-    {
+    if (GC.getInfo(eUnit).isSlave())
         return false;
-    }
 
 	return true;
 }
@@ -3436,20 +3421,14 @@ void CvCity::processBonus(BonusTypes eBonus, int iChange)
 
 // doc
 // TODO: check overlap with existing code
-// TODO: refactor
 void CvCity::processBonusEffect(BonusTypes eBonus, int iChange)
 {
-    int iValue;
-    int iGoodValue;
-    int iBadValue;
-
-    iValue = GC.getBonusInfo(eBonus).getHealth();
-    iGoodValue = std::max(0, iValue);
-    iBadValue = std::min(0, iValue);
+    int iValue = GC.getBonusInfo(eBonus).getHealth();
+    int iGoodValue = std::max(0, iValue);
+    int iBadValue = std::min(0, iValue);
 
     changeBonusGoodHealth(iGoodValue * iChange);
     changeBonusBadHealth(iBadValue * iChange);
-
 
     iValue = GC.getBonusInfo(eBonus).getHappiness();
     iGoodValue = std::max(0, iValue);
@@ -3654,11 +3633,10 @@ void CvCity::processBuilding(BuildingTypes eBuilding, int iChange, bool bObsolet
 		updateExtraBuildingHealth();
 
 		// doc: Byzantine UP: +1 espionage in capital per 100 gold in treasury and +1 gold per 100 culture in capital
-		// TODO: refactor
-        if (getCivilizationType() == BYZANTIUM && eBuilding == 0)
+        if (getCivilizationType() == BYZANTIUM && eBuilding == BUILDING_PALACE)
 		{
-			setBuildingCommerceChange((BuildingClassTypes)0, COMMERCE_ESPIONAGE, std::max(0, iChange * GET_PLAYER(getOwner()).getGold() / 100));
-			setBuildingCommerceChange((BuildingClassTypes)0, COMMERCE_GOLD, std::max(0, iChange * getCulture(getOwner()) / 100));
+			setBuildingCommerceChange(BUILDINGCLASS_PALACE, COMMERCE_ESPIONAGE, std::max(0, iChange * GET_PLAYER(getOwner()).getGold() / 100));
+			setBuildingCommerceChange(BUILDINGCLASS_PALACE, COMMERCE_GOLD, std::max(0, iChange * getCulture(getOwner()) / 100));
 		}
 
 		// doc: special wonder effects
@@ -3984,7 +3962,6 @@ void CvCity::processBuilding(BuildingTypes eBuilding, int iChange, bool bObsolet
 }
 
 
-// TODO: refactor
 void CvCity::processPlayerBuilding(BuildingTypes eBuilding, int iChange)
 {
 	// Himeji Castle
@@ -3996,13 +3973,10 @@ void CvCity::processPlayerBuilding(BuildingTypes eBuilding, int iChange)
 	// Old Synagogue
 	else if (eBuilding == OLD_SYNAGOGUE)
 	{
-		for (int iJ = 0; iJ < GC.getNumBuildingInfos(); iJ++)
+		FOR_EACH_ENUM(Building)
 		{
-			CvBuildingInfo& kBuilding = GC.getBuildingInfo((BuildingTypes)iJ);
-			if (kBuilding.getReligionType() == JUDAISM)
-			{
-				changeBuildingCommerceChange((BuildingTypes)iJ, COMMERCE_GOLD, 2 * iChange);
-			}
+			if (GC.getBuildingInfo(eLoopBuilding).getReligionType() == JUDAISM)
+				changeBuildingCommerceChange(eLoopBuilding, COMMERCE_GOLD, 2 * iChange);
 		}
 	}
 
@@ -4143,15 +4117,12 @@ ArtStyleTypes CvCity::getArtStyleType() const
 }
 
 // doc
-// TODO: refactor
-int CvCity::determineArtStyleType() const
+ArtStyleTypes CvCity::determineArtStyleType() const
 {
 	PlayerTypes eHighestCulture = findHighestCulture(true);
 
 	if (eHighestCulture == NO_PLAYER)
-	{
 		eHighestCulture = getOwner();
-	}
 
 	CvPlayer& kHighestCulturePlayer = GET_PLAYER(eHighestCulture);
 	CivilizationTypes eHighestCultureCiv = kHighestCulturePlayer.getCivilizationType();
@@ -4167,21 +4138,15 @@ int CvCity::determineArtStyleType() const
 		case REGION_MESOAMERICA:
 		case REGION_CENTRAL_AMERICA:
 		case REGION_CARIBBEAN:
-			return GC.getCivilizationInfo(AZTECS).getArtStyleType();
+			return GC.getInfo(AZTECS).getArtStyleType();
 		}
 
 		if (eRegionGroup == REGION_GROUP_NORTH_AMERICA)
-		{
-			return GC.getCivilizationInfo(NATIVE).getArtStyleType();
-		}
-		else if (eRegionGroup == REGION_GROUP_SOUTH_AMERICA)
-		{
-			return GC.getCivilizationInfo(INCA).getArtStyleType();
-		}
-		else if (eRegionGroup == REGION_GROUP_SUB_SAHARAN_AFRICA)
-		{
-			return GC.getCivilizationInfo(CONGO).getArtStyleType();
-		}
+			return GC.getInfo(NATIVE).getArtStyleType();
+		if (eRegionGroup == REGION_GROUP_SOUTH_AMERICA)
+			return GC.getInfo(INCA).getArtStyleType();
+		if (eRegionGroup == REGION_GROUP_SUB_SAHARAN_AFRICA)
+			return GC.getInfo(CONGO).getArtStyleType();
 	}
 	else if (kHighestCulturePlayer.isIndependent() || kHighestCulturePlayer.isBarbarian() || (eHighestCultureCiv == MONGOLS && !isOriginalOwner(eHighestCulture)))
 	{
@@ -4189,202 +4154,155 @@ int CvCity::determineArtStyleType() const
 		{
 		case REGION_BRITAIN:
 		case REGION_IRELAND:
-			return GC.getCivilizationInfo(ENGLAND).getArtStyleType();
+			return GC.getInfo(ENGLAND).getArtStyleType();
 		case REGION_ARIDOAMERICA:
 		case REGION_MESOAMERICA:
 		case REGION_CARIBBEAN:
 		case REGION_CENTRAL_AMERICA:
 			if (eHighestCultureCiv == AZTECS || eHighestCultureCiv == MAYA)
 			{
-				return GC.getCivilizationInfo(eHighestCultureCiv).getArtStyleType();
+				return GC.getInfo(eHighestCultureCiv).getArtStyleType();
 			}
-			return GC.getCivilizationInfo(SPAIN).getArtStyleType();
+			return GC.getInfo(SPAIN).getArtStyleType();
 		case REGION_FRANCE:
 		case REGION_QUEBEC:
 		case REGION_LOWER_GERMANY:
 		case REGION_CENTRAL_EUROPE:
 		case REGION_POLAND:
-			return GC.getCivilizationInfo(FRANCE).getArtStyleType();
+			return GC.getInfo(FRANCE).getArtStyleType();
 		case REGION_IBERIA:
 		case REGION_CALIFORNIA:
-			return GC.getCivilizationInfo(SPAIN).getArtStyleType();
+			return GC.getInfo(SPAIN).getArtStyleType();
 		case REGION_ITALY:
 		case REGION_BALKANS:
 		case REGION_GREECE:
-			return GC.getCivilizationInfo(ROME).getArtStyleType();
+			return GC.getInfo(ROME).getArtStyleType();
 		case REGION_BALTICS:
 		case REGION_SCANDINAVIA:
-			return GC.getCivilizationInfo(NORSE).getArtStyleType();
+			return GC.getInfo(NORSE).getArtStyleType();
 		case REGION_RUSSIA:
 		case REGION_RUTHENIA:
 		case REGION_EUROPEAN_ARCTIC:
 		case REGION_VOLGA:
 		case REGION_URALS:
 		case REGION_SIBERIA:
-			return GC.getCivilizationInfo(RUSSIA).getArtStyleType();
+			return GC.getInfo(RUSSIA).getArtStyleType();
 		case REGION_MAGHREB:
 			if (isHasReligion(ISLAM))
-			{
-				return GC.getCivilizationInfo(ARABIA).getArtStyleType();
-			}
+				return GC.getInfo(ARABIA).getArtStyleType();
 			return GC.getCivilizationInfo(ROME).getArtStyleType();
 		case REGION_ANATOLIA:
 		case REGION_CAUCASUS:
 			if (isHasReligion(ISLAM))
-			{
-				return GC.getCivilizationInfo(PERSIA).getArtStyleType();
-			}
-			return GC.getCivilizationInfo(ROME).getArtStyleType();
+				return GC.getInfo(PERSIA).getArtStyleType();
+			return GC.getInfo(ROME).getArtStyleType();
 		case REGION_LEVANT:
 			if (isHasReligion(ISLAM))
-			{
-				return GC.getCivilizationInfo(ARABIA).getArtStyleType();
-			}
-			return GC.getCivilizationInfo(CARTHAGE).getArtStyleType();
+				return GC.getInfo(ARABIA).getArtStyleType();
+			return GC.getInfo(CARTHAGE).getArtStyleType();
 		case REGION_MESOPOTAMIA:
 			if (isHasReligion(ISLAM))
-			{
-				return GC.getCivilizationInfo(ARABIA).getArtStyleType();
-			}
-			return GC.getCivilizationInfo(BABYLONIA).getArtStyleType();
+				return GC.getInfo(ARABIA).getArtStyleType();
+			return GC.getInfo(BABYLONIA).getArtStyleType();
 		case REGION_ARABIA:
-			return GC.getCivilizationInfo(ARABIA).getArtStyleType();
+			return GC.getInfo(ARABIA).getArtStyleType();
 		case REGION_EGYPT:
 			if (isHasReligion(ISLAM))
-			{
-				return GC.getCivilizationInfo(ARABIA).getArtStyleType();
-			}
-			else if (GET_PLAYER(eHighestCulture).getCurrentEra() == ERA_ANCIENT)
-			{
-				return GC.getCivilizationInfo(EGYPT).getArtStyleType();
-			}
-			return GC.getCivilizationInfo(ROME).getArtStyleType();
+				return GC.getInfo(ARABIA).getArtStyleType();
+			if (GET_PLAYER(eHighestCulture).getCurrentEra() == ERA_ANCIENT)
+				return GC.getInfo(EGYPT).getArtStyleType();
+			return GC.getInfo(ROME).getArtStyleType();
 		case REGION_NUBIA:
 			if (isHasReligion(ISLAM))
-			{
-				return GC.getCivilizationInfo(ARABIA).getArtStyleType();
-			}
-			else if (GET_PLAYER(eHighestCulture).getCurrentEra() == ERA_ANCIENT)
-			{
-				return GC.getCivilizationInfo(EGYPT).getArtStyleType();
-			}
-			return GC.getCivilizationInfo(CONGO).getArtStyleType();
+				return GC.getInfo(ARABIA).getArtStyleType();
+			if (GET_PLAYER(eHighestCulture).getCurrentEra() == ERA_ANCIENT)
+				return GC.getInfo(EGYPT).getArtStyleType();
+			return GC.getInfo(CONGO).getArtStyleType();
 		case REGION_PERSIA:
 		case REGION_KHORASAN:
 		case REGION_TRANSOXIANA:
-			return GC.getCivilizationInfo(PERSIA).getArtStyleType();
+			return GC.getInfo(PERSIA).getArtStyleType();
 		case REGION_HORN_OF_AFRICA:
 		case REGION_SWAHILI_COAST:
 		case REGION_SAHEL:
 		case REGION_SAHARA:
 			if (isHasReligion(ISLAM))
-			{
-				return GC.getCivilizationInfo(ARABIA).getArtStyleType();
-			}
-			return GC.getCivilizationInfo(CONGO).getArtStyleType();
+				return GC.getInfo(ARABIA).getArtStyleType();
+			return GC.getInfo(CONGO).getArtStyleType();
 		case REGION_INDOCHINA:
 		case REGION_INDONESIA:
-			return GC.getCivilizationInfo(KHMER).getArtStyleType();
+			return GC.getInfo(KHMER).getArtStyleType();
 		case REGION_PHILIPPINES:
 			if (isHasReligion(CATHOLICISM))
-			{
-				return GC.getCivilizationInfo(SPAIN).getArtStyleType();
-			}
-			return GC.getCivilizationInfo(KHMER).getArtStyleType();
+				return GC.getInfo(SPAIN).getArtStyleType();
+			return GC.getInfo(KHMER).getArtStyleType();
 		case REGION_SOUTH_CHINA:
 		case REGION_NORTH_CHINA:
 		case REGION_TARIM_BASIN:
 		case REGION_TIBET:
 		case REGION_KOREA:
-			return GC.getCivilizationInfo(CHINA).getArtStyleType();
+			return GC.getInfo(CHINA).getArtStyleType();
 		case REGION_JAPAN:
-			return GC.getCivilizationInfo(JAPAN).getArtStyleType();
+			return GC.getInfo(JAPAN).getArtStyleType();
 		case REGION_MONGOLIA:
 		case REGION_MANCHURIA:
 		case REGION_AMUR:
 		case REGION_CENTRAL_ASIAN_STEPPE:
 		case REGION_PONTIC_STEPPE:
-			return GC.getCivilizationInfo(MONGOLS).getArtStyleType();
+			return GC.getInfo(MONGOLS).getArtStyleType();
 		}
 
 		if (eRegionGroup == REGION_GROUP_NORTH_AMERICA)
-		{
-			return GC.getCivilizationInfo(AMERICA).getArtStyleType();
-		}
-		else if (eRegionGroup == REGION_GROUP_SOUTH_AMERICA)
-		{
-			return GC.getCivilizationInfo(INCA).getArtStyleType();
-		}
-		else if (eRegionGroup == REGION_GROUP_EUROPE)
-		{
-			return GC.getCivilizationInfo(FRANCE).getArtStyleType();
-		}
-		else if (eRegionGroup == REGION_GROUP_MIDDLE_EAST)
-		{
-			return GC.getCivilizationInfo(PERSIA).getArtStyleType();
-		}
-		else if (eRegionGroup == REGION_GROUP_NORTH_AFRICA)
+			return GC.getInfo(AMERICA).getArtStyleType();
+		if (eRegionGroup == REGION_GROUP_SOUTH_AMERICA)
+			return GC.getInfo(INCA).getArtStyleType();
+		if (eRegionGroup == REGION_GROUP_EUROPE)
+			return GC.getInfo(FRANCE).getArtStyleType();
+		if (eRegionGroup == REGION_GROUP_MIDDLE_EAST)
+			return GC.getInfo(PERSIA).getArtStyleType();
+		if (eRegionGroup == REGION_GROUP_NORTH_AFRICA)
 		{
 			if (isHasReligion(ISLAM))
-			{
-				return GC.getCivilizationInfo(ARABIA).getArtStyleType();
-			}
-			return GC.getCivilizationInfo(ROME).getArtStyleType();
+				return GC.getInfo(ARABIA).getArtStyleType();
+			return GC.getInfo(ROME).getArtStyleType();
 		}
-		else if (eRegionGroup == REGION_GROUP_SUB_SAHARAN_AFRICA)
-		{
-			return GC.getCivilizationInfo(CONGO).getArtStyleType();
-		}
-		else if (eRegionGroup == REGION_GROUP_SOUTH_ASIA)
+		if (eRegionGroup == REGION_GROUP_SUB_SAHARAN_AFRICA)
+			return GC.getInfo(CONGO).getArtStyleType();
+		if (eRegionGroup == REGION_GROUP_SOUTH_ASIA)
 		{
 			if (isHasReligion(ISLAM))
-			{
-				return GC.getCivilizationInfo(PERSIA).getArtStyleType();
-			}
-			return GC.getCivilizationInfo(INDIA).getArtStyleType();
+				return GC.getInfo(PERSIA).getArtStyleType();
+			return GC.getInfo(INDIA).getArtStyleType();
 		}
-		else if (eRegionGroup == REGION_GROUP_NORTH_ASIA)
-		{
-			return GC.getCivilizationInfo(MONGOLS).getArtStyleType();
-		}
-		else if (eRegionGroup == REGION_GROUP_EAST_ASIA)
-		{
-			return GC.getCivilizationInfo(CHINA).getArtStyleType();
-		}
-		else if (eRegionGroup == REGION_GROUP_OCEANIA)
-		{
-			return GC.getCivilizationInfo(POLYNESIA).getArtStyleType();
-		}
+		if (eRegionGroup == REGION_GROUP_NORTH_ASIA)
+			return GC.getInfo(MONGOLS).getArtStyleType();
+		if (eRegionGroup == REGION_GROUP_EAST_ASIA)
+			return GC.getInfo(CHINA).getArtStyleType();
+		if (eRegionGroup == REGION_GROUP_OCEANIA)
+			return GC.getInfo(POLYNESIA).getArtStyleType();
 	}
 	else if (eHighestCultureCiv == MONGOLS)
 	{
 		if (getPopulation() >= 5)
-		{
-			return GC.getCivilizationInfo(CHINA).getArtStyleType();
-		}
+			return GC.getInfo(CHINA).getArtStyleType();
 	}
 	else if (eHighestCultureCiv == AZTECS || eHighestCultureCiv == MAYA || eHighestCultureCiv == INCA)
 	{
 		if (isHasReligion(CATHOLICISM))
-		{
-			return GC.getCivilizationInfo(SPAIN).getArtStyleType();
-		}
+			return GC.getInfo(SPAIN).getArtStyleType();
 	}
 
-	return GC.getCivilizationInfo(eHighestCultureCiv).getArtStyleType();
+	return GC.getInfo(eHighestCultureCiv).getArtStyleType();
 }
 
 // doc
-// TODO: refactor
 void CvCity::updateArtStyleType()
 {
-	ArtStyleTypes eNewArtStyle = (ArtStyleTypes)determineArtStyleType();
+	ArtStyleTypes eNewArtStyle = determineArtStyleType();
+	if (m_eArtStyle == eNewArtStyle) return;
 
-	if (m_eArtStyle != eNewArtStyle)
-	{
-		m_eArtStyle = eNewArtStyle;
-		setLayoutDirty(true);
-	}
+	m_eArtStyle = eNewArtStyle;
+	setLayoutDirty(true);
 }
 
 CitySizeTypes CvCity::getCitySizeType() const
@@ -5435,7 +5353,19 @@ int CvCity::getNumActiveBuilding(BuildingTypes eBuilding) const
 	return getNumBuilding(eBuilding);
 }
 
-// TODO: advciv implements getReligionCount in header but doc has bCountLocalReligion parameter that excludes locals
+
+int CvCity::getReligionCount(bool bIncludeLocal) const
+{
+	if (bIncludeLocal) return m_abHasReligion.numNonDefault();
+
+	int iCount = 0;
+	FOR_EACH_ENUM(Religion)
+	{
+		if (!GC.getReligionInfo(eLoopReligion).isLocal() && isHasReligion(eLoopReligion)) iCount += 1;
+	}
+	return iCount;
+}
+
 
 // UNOFFICIAL_PATCH, War tactics AI, 03/04/10, Mongoose & jdog5000:
 int CvCity::getNumActiveWorldWonders(int iStopCountAt, // advc
@@ -5782,7 +5712,6 @@ void CvCity::changeBaseGreatPeopleRate(int iChange)
 }
 
 
-// TODO: implemented in header but should contain Shwedagon Paya effect
 int CvCity::getGreatPeopleRateModifier() const
 {
 	if (isHasBuildingEffect(SHWEDAGON_PAYA))
@@ -6772,6 +6701,12 @@ int CvCity::getAdditionalHappinessByBuilding(BuildingTypes eBuilding, int& iGood
 				kOwner.getCommercePercent(eLoopCommerce) / 100, iGood, iBad);
 	}
 
+	// doc: Gardens by the By
+	if (eBuilding == GARDENS_BY_THE_BAY && getBuildingGoodHealth() > 0)
+	{
+		addGoodOrBad(1, iGood, iBad);
+	}
+
 	// War Weariness Modifier
 	if (kBuilding.getWarWearinessModifier() != 0)
 	{
@@ -7222,7 +7157,6 @@ void CvCity::changeFoodKept(int iChange)
 }
 
 
-// TODO: implemented in header but has max value
 int CvCity::getMaxFoodKeptPercent() const
 {
 	return std::min(m_iMaxFoodKeptPercent, 75);
@@ -7432,8 +7366,6 @@ void CvCity::changeNukeModifier(int iChange)
 	m_iNukeModifier += iChange;
 }
 
-
-// TODO: implemented in header but contains special effects
 int CvCity::getFreeSpecialist() const
 {
     int iTotalFreeSpecialists = m_iFreeSpecialist;
@@ -8175,14 +8107,6 @@ void CvCity::changeRiverPlotYield(YieldTypes eYield, int iChange)
 
 
 // doc
-// TODO: move to header
-int CvCity::getFlatRiverPlotYield(YieldTypes eYield) const
-{
-    return m_aiFlatRiverPlotYield[eYield];
-}
-
-
-// doc
 void CvCity::changeFlatRiverPlotYield(YieldTypes eYield, int iChange)
 {
     if (iChange != 0)
@@ -8546,8 +8470,7 @@ int CvCity::totalTradeModifier(CvCity const* pOtherCity) const
 
 	if (pOtherCity != NULL)
 	{
-        // TODO: doc code uses continentArea so sameArea should be adapted
-		if (!sameArea(*pOtherCity))
+		if (!sameContinentArea(*pOtherCity))
 			iModifier += GC.getDefineINT(CvGlobals::OVERSEAS_TRADE_MODIFIER);
 
         // doc: no foreign trade route modifier civic effect
@@ -8793,14 +8716,6 @@ int CvCity::getModifiedCultureRateTimes100() const
         return iCultureTimes100;
 
     return iCultureTimes100 * GET_PLAYER(getOwner()).getModifier(MODIFIER_CULTURE) / 100;
-}
-
-
-// doc
-// TODO: implement in header
-int CvCity::getModifiedCultureRate() const
-{
-    return getModifiedCultureRateTimes100() / 100;
 }
 
 // <advc> Now that these are needed in two places
@@ -9556,16 +9471,6 @@ void CvCity::changeCommerceRateModifier(CommerceTypes eCommerce, int iChange)
 
 
 // doc
-// TODO: refactor
-int CvCity::getPowerCommerceRateModifier(CommerceTypes eIndex) const
-{
-	FAssertMsg(eIndex >= 0, "eIndex expected to be >= 0");
-	FAssertMsg(eIndex < NUM_COMMERCE_TYPES, "eIndex expected to be < NUM_COMMERCE_TYPES");
-	return m_aiPowerCommerceRateModifier[eIndex];
-}
-
-
-// doc
 void CvCity::changePowerCommerceRateModifier(CommerceTypes eCommerce, int iChange)
 {
 	if (iChange != 0)
@@ -9639,17 +9544,6 @@ void CvCity::changeDomainFreeExperience(DomainTypes eDomain, int iChange)
 void CvCity::changeDomainProductionModifier(DomainTypes eDomain, int iChange)
 {
 	m_aiDomainProductionModifier.add(eDomain, iChange);
-}
-
-
-// doc
-// TODO: refactor
-int CvCity::getCulture(CivilizationTypes eCivilization) const
-{
-	FAssertMsg(eCivilization >= 0, "eCivilization expected to be non-negative");
-	FAssertMsg(eCivilization < NUM_TOTAL_CIVILIZATIONS, "eCivilization expected to be within maximum bounds");
-
-	return getCultureTimes100(eCivilization) / 100;
 }
 
 
@@ -9867,7 +9761,6 @@ int CvCity::calculateCulturePercent(PlayerTypes ePlayer) const
 
 
 // doc: civilization based culture
-// TODO: refactor
 int CvCity::calculateOverallCulturePercent(CivilizationTypes eCivilization) const
 {
     int iTotalCulture = 0;
@@ -9876,26 +9769,20 @@ int CvCity::calculateOverallCulturePercent(CivilizationTypes eCivilization) cons
         iTotalCulture += getCultureTimes100(eLoopCivilization);
     }
 
-    if (iTotalCulture > 0)
-    {
-		iTotalCulture /= 100;
-		return getCultureTimes100(eCivilization) / iTotalCulture;
-    }
+	if (iTotalCulture <= 0) return 0;
 
-    return 0;
+	iTotalCulture /= 100;
+	return getCultureTimes100(eCivilization) / iTotalCulture;
 }
 
 
 // doc: civilization based culture
-// TODO: refactor
 int CvCity::calculateOverallCulturePercent(PlayerTypes ePlayer) const
 {
     int iTotalCulture = calculateOverallCulturePercent(GET_PLAYER(ePlayer).getCivilizationType());
 
     if (iTotalCulture == 0 && getOwner() == ePlayer)
-    {
         return 100;
-    }
 
     return iTotalCulture;
 }
@@ -9946,7 +9833,6 @@ void CvCity::setCultureTimes100(CivilizationTypes eCivilization, int iNewValue)
             int iGoldChange = iNewValue / 20000 - iOldValue / 20000;
             if (iGoldChange != 0)
             {
-                // TODO: building class enum
                 changeBuildingCommerceChange(BUILDINGCLASS_PALACE, COMMERCE_GOLD, iGoldChange);
             }
         }
@@ -10270,17 +10156,6 @@ void CvCity::doFoundMessage()
     }
 }
 
-// TODO: used?
-// TODO: align/reuse with doFoundMessage
-void CvCity::doFoundReplayMessage()
-{
-	if (isCapital() && !GET_PLAYER(getOwner()).isBarbarian() && !GET_PLAYER(getOwner()).isMinorCiv())
-	{
-		CvWString szBuffer = gDLL->getText("TXT_KEY_MISC_CIV_IS_BORN", GET_PLAYER(getOwner()).getCivilizationShortDescription());
-		GC.getGame().addReplayMessage(getPlot(), REPLAY_MESSAGE_CITY_FOUNDED, getOwner(), szBuffer, (ColorTypes)GC.getInfoTypeForString("COLOR_ALT_HIGHLIGHT_TEXT"));
-	}
-}
-
 
 std::string CvCity::getScriptData() const
 {
@@ -10506,38 +10381,15 @@ void CvCity::changeUnitProduction(UnitTypes eUnit, int iChange)
 
 
 // doc: track hurried units
-// TODO: refactor
-HurryTypes CvCity::getUnitHurry(UnitClassTypes eUnitClass) const
-{
-    for (std::vector< std::pair < UnitClassTypes, HurryTypes > >::const_iterator it = m_hurriedUnits.begin(); it != m_hurriedUnits.end(); ++it)
-    {
-        if ((*it).first == eUnitClass)
-        {
-            return (*it).second;
-        }
-    }
-
-    return NO_HURRY;
-}
-
-
-// doc: track hurried units
-// TODO: refactor
 void CvCity::setUnitHurry(UnitClassTypes eUnitClass, HurryTypes eHurry)
 {
-    if (eHurry == NO_HURRY)
-    {
-        for (std::vector< std::pair < UnitClassTypes, HurryTypes > >::iterator it = m_hurriedUnits.begin(); it != m_hurriedUnits.end(); ++it)
-        {
-            if ((*it).first == eUnitClass)
-            {
-                m_hurriedUnits.erase(it);
-                return;
-            }
-        }
-    }
+	if (eHurry == NO_HURRY)
+	{
+		m_aeHurriedUnit.resetVal(eUnitClass);
+		return;
+	}
 
-    m_hurriedUnits.push_back(std::make_pair(eUnitClass, eHurry));
+	m_aeHurriedUnit.set(eUnitClass, eHurry);
 }
 
 
@@ -10733,7 +10585,6 @@ void CvCity::alterSpecialistCount(SpecialistTypes eSpecialist, int iChange)
 }
 
 
-// TODO: refctor
 int CvCity::getMaxSpecialistCount(SpecialistTypes eSpecialist, bool bIgnoreCivic) const
 {
 	int iMaxSpecialistCount = m_aiMaxSpecialistCount.get(eSpecialist);
@@ -10798,17 +10649,14 @@ void CvCity::changeForceSpecialistCount(SpecialistTypes eSpecialist, int iChange
 
 
 // doc
-// TODO: refactor
 int CvCity::countNoGlobalEffectsFreeSpecialists() const
 {
     int iCount = 0;
-    for (int iI = 0; iI < GC.getNumSpecialistInfos(); iI++)
-    {
-        if (GC.getSpecialistInfo((SpecialistTypes)iI).isNoGlobalEffects())
-        {
-            iCount += getFreeSpecialistCount((SpecialistTypes)iI);
-        }
-    }
+	FOR_EACH_ENUM(Specialist)
+	{
+		if (GC.getInfo(eLoopSpecialist).isNoGlobalEffects())
+			iCount += getFreeSpecialistCount(eLoopSpecialist);
+	}
 
     return iCount;
 }
@@ -10866,20 +10714,18 @@ void CvCity::changeReligionInfluence(ReligionTypes eReligion, int iChange)
 	setReligionInfluence(eReligion, getReligionInfluence(eReligion) + iChange);
 }
 
-// TODO: replace change as source of truth
+
 void CvCity::setReligionInfluence(ReligionTypes eReligion, int iNewValue)
 {
     int iOldValue = getReligionInfluence(eReligion);
+	if (iOldValue == iNewValue) return;
 
-    if (iOldValue != iNewValue)
-    {
-		m_aiReligionInfluence.set(eReligion, iNewValue);
+	m_aiReligionInfluence.set(eReligion, iNewValue);
 
-        int iExtraRange = GC.getInfo(eReligion).isProselytizing() ? 3 : 0;
+    int iExtraRange = GC.getInfo(eReligion).isProselytizing() ? 3 : 0;
 
-        spreadReligionInfluence(eReligion, iOldValue + iExtraRange, -1);
-        spreadReligionInfluence(eReligion, iNewValue + iExtraRange, 1);
-    }
+    spreadReligionInfluence(eReligion, iOldValue + iExtraRange, -1);
+    spreadReligionInfluence(eReligion, iNewValue + iExtraRange, 1);
 }
 
 
@@ -11616,16 +11462,9 @@ void CvCity::setHasCorporation(CorporationTypes eCorp, bool bNewValue, bool bAnn
 							kCorp.getButton(), NO_COLOR, getX(), getY(), bArrows, bArrows);*/
 
                     // doc (edead): add removal notification
-                    // TODO: refactor
-                    if (bNewValue) {
-				        CvWString szBuffer = gDLL->getText("TXT_KEY_MISC_CORPORATION_SPREAD", kCorp.getTextKeyWide(), getNameKey());
-				        gDLL->getInterfaceIFace()->addMessage(kObs.getID(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, kCorp.getSound(), MESSAGE_TYPE_MAJOR_EVENT, kCorp.getButton(), (ColorTypes)GC.getInfoTypeForString("COLOR_WHITE"), getX(), getY(), bArrows, bArrows);
-				    }
-				    else
-				    {
-				        CvWString szBuffer = gDLL->getText("TXT_KEY_MISC_CORPORATION_REMOVED", kCorp.getTextKeyWide(), getNameKey());
-				        gDLL->getInterfaceIFace()->addMessage(kObs.getID(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, kCorp.getSound(), MESSAGE_TYPE_MAJOR_EVENT, kCorp.getButton(), (ColorTypes)GC.getInfoTypeForString("COLOR_WHITE"), getX(), getY(), bArrows, bArrows);
-				    }
+					CvWString szKey = bNewValue ? "TXT_KEY_MISC_CORPORATION_SPREAD" : "TXT_KEY_MISC_CORPORATION_REMOVED";
+					CvWString szMessage = gDLL->getText(szKey, kCorp.getTextKeyWide(), getNameKey());
+					gDLL->getInterfaceIFace()->addMessage(kObs.getID(), false, GC.getEVENT_MESSAGE_TIME(), szMessage, kCorp.getSound(), MESSAGE_TYPE_MAJOR_EVENT, kCorp.getButton(), GC.getColorType("WHITE"), getX(), getY(), bArrows, bArrows);
 
 				} // K-Mod end
 			}
@@ -12623,22 +12462,18 @@ void CvCity::doCulture()
 	changeCultureTimes100(getOwner(), getCommerceRateTimes100(COMMERCE_CULTURE), false, true);
 
     // doc: culture of dead civilizations decays
-    // TODO: refactor
     int iTotalCultureTimes100 = countTotalCultureTimes100();
-
     bool bChanged = false;
 	FOR_EACH_ENUM(Civilization)
     {
-        if (!isCivAlive(eLoopCivilization))
-        {
-            int iChange = std::min(getActualCultureTimes100(eLoopCivilization), iTotalCultureTimes100 / 100);
+		if (isCivAlive(eLoopCivilization)) continue;
 
-            if (iChange > 0)
-            {
-                // culture of dead civilizations decreases by 1% of total city culture per turn
-                changeCultureTimes100(eLoopCivilization, -iChange);
-                bChanged = true;
-            }
+        int iChange = std::min(getActualCultureTimes100(eLoopCivilization), iTotalCultureTimes100 / 100);
+        if (iChange > 0)
+        {
+            // culture of dead civilizations decreases by 1% of total city culture per turn
+            changeCultureTimes100(eLoopCivilization, -iChange);
+            bChanged = true;
         }
     }
 
@@ -13656,19 +13491,9 @@ void CvCity::read(FDataStreamBase* pStream)
 	m_aiCommerceRank.read(pStream);
 	m_abCommerceRankValid.read(pStream);
 
-	int iNumElts=-1;
+	m_aeHurriedUnit.read(pStream);
 
-	pStream->Read(&iNumElts);
-	m_hurriedUnits.clear();
-	for (int i = 0; i < iNumElts; ++i)
-	{
-		UnitClassTypes eUnitClass;
-		HurryTypes eHurry;
-		pStream->Read((int*)&eUnitClass);
-		pStream->Read((char*)&eHurry);
-		m_hurriedUnits.push_back(std::make_pair(eUnitClass, eHurry));
-	}
-
+	int iNumElts = -1;
 	pStream->Read(&iNumElts);
 	m_aEventsOccured.clear();
 	for (int i = 0; i < iNumElts; ++i)
@@ -13922,12 +13747,7 @@ void CvCity::write(FDataStreamBase* pStream)
 	m_abCommerceRankValid.write(pStream);
 	REPRO_TEST_BEGIN_WRITE(CvString::format("City(%d,%d) pt2", getX(), getY()));
 
-    pStream->Write(m_hurriedUnits.size());
-    for (std::vector< std::pair <UnitClassTypes, HurryTypes> >::iterator it = m_hurriedUnits.begin(); it != m_hurriedUnits.end(); ++it)
-    {
-        pStream->Write((int)(*it).first);
-        pStream->Write((char)(*it).second);
-    }
+	m_aeHurriedUnit.write(pStream);
 
     pStream->Write(m_aEventsOccured.size());
 	for (std::vector<EventTypes>::iterator it = m_aEventsOccured.begin();
@@ -14766,8 +14586,6 @@ void CvCity::setBuildingCommerceChange(BuildingClassTypes eBuildingClass,
 		updateBuildingCommerce(/* advc.opt: */ eCommerce);
 }
 
-// TODO: removed doc updatebuildingcommercechange
-
 
 void CvCity::changeBuildingCommerceChange(BuildingClassTypes eBuildingClass,
 	CommerceTypes eCommerce, int iChange)
@@ -15136,10 +14954,14 @@ void CvCity::getBuildQueue(std::vector<std::string>& astrQueue) const
 }
 
 // <advc.004b> See CvCity.h
-int CvCity::initialPopulation()
+int CvCity::initialPopulation(PlayerTypes eOwner)
 {
+	CvPlayer& kPlayer = GET_PLAYER(eOwner);
+	int iExtraPopulation = kPlayer.getCurrentEra() > 0 ? kPlayer.getCurrentEra() : 0;
+
 	return GC.getDefineINT("INITIAL_CITY_POPULATION") +
-			GC.getInfo(GC.getGame().getStartEra()).getFreePopulation();
+			GC.getInfo(GC.getGame().getStartEra()).getFreePopulation() +
+			iExtraPopulation;
 }
 
 // advc.004b, advc.104: Parameters added
@@ -15147,7 +14969,7 @@ int CvCity::calculateDistanceMaintenanceTimes100(CvPlot const& kCityPlot,
 	PlayerTypes eOwner, int iPopulation, bool bNoPlayerModifiers)
 {
 	if(iPopulation < 0)
-		iPopulation = initialPopulation();
+		iPopulation = initialPopulation(eOwner);
 	/*CvCity* pLoopCity;
 	int iWorstCityMaintenance;
 	int iBestCapitalMaintenance;
@@ -15219,7 +15041,7 @@ int CvCity::calculateNumCitiesMaintenanceTimes100(
 	PlayerTypes eOwner, int iPopulation, int iExtraCities)
 {
 	if(iPopulation < 0)
-		iPopulation = initialPopulation();
+		iPopulation = initialPopulation(eOwner);
 
 	scaled rNumCitiesFactor = 1;
 
@@ -15258,8 +15080,6 @@ int CvCity::calculateNumCitiesMaintenanceTimes100(
 			// K-Mod, 04/sep/10: Reduced vassal maintenance
 			iNumVassalCities / 2;
     // doc: disable all maintenance limits
-    // TODO: disable by XML instead?
-	// K-Mod: Removed maintenance cap  // advc.exp: I've disabled it through XML instead
 	//scaled rMaxMaintenanceCities = GC.getInfo(GET_PLAYER(eOwner).getHandicapType()).
 	//		getMaxNumCitiesMaintenance();
 	// <advc.exp.1> Upper bound set through GlobalDefines
@@ -15291,7 +15111,7 @@ int CvCity::calculateColonyMaintenanceTimes100(CvPlot const& kCityPlot,
 	PlayerTypes eOwner, int iPopulation, int iExtraCities)
 {
 	if(iPopulation < 0)
-		iPopulation = initialPopulation();
+		iPopulation = initialPopulation(eOwner);
 	HandicapTypes const eOwnerHandicap = GET_PLAYER(eOwner).getHandicapType();
 	CvArea const& kCityArea = kCityPlot.getArea();
 
@@ -15493,13 +15313,6 @@ int CvCity::getRegionID() const
 }
 
 // doc
-// TODO: move to header
-int CvCity::getSpecialistGoodHappiness() const
-{
-	return m_iSpecialistGoodHappiness;
-}
-
-// doc
 int CvCity::getSpecialistBadHappiness() const
 {
 	int iSpecialistBadHappiness = m_iSpecialistBadHappiness;
@@ -15527,54 +15340,27 @@ void CvCity::changeSpecialistBadHappiness(int iChange)
 }
 
 // doc
-// TODO: move to header
-bool CvCity::isMongolUP() const
-{
-	return m_bMongolUP;
-}
-
-// doc
 void CvCity::setMongolUP(bool bNewValue)
 {
 	m_bMongolUP = bNewValue;
 }
 
 // doc
-// TODO: move to header
-int CvCity::getCorporationGoodHappiness() const
-{
-	return m_iCorporationGoodHappiness;
-}
-
-// doc
-// TODO: move to header
-int CvCity::getCorporationBadHappiness() const
-{
-	return m_iCorporationBadHappiness;
-}
-
-// doc
-// TODO: refactor
 int CvCity::getCorporationHappinessByCorporation(CorporationTypes eCorporation) const
 {
-	FAssertMsg(eCorporation >= 0, "eCorporation expected to be >= 0");
-	FAssertMsg(eCorporation < GC.getNumCorporationInfos(), "GC.getNumCorporationInfos expected to be >= 0");
+	if (isDisorder()) return 0;
+	if (!isActiveCorporation(eCorporation)) return 0;
 
-	int iNumBonuses = 0;
 	int iHappiness = 0;
-
-	if (isActiveCorporation(eCorporation) && !isDisorder())
+	for (int iPrereqBonus = 0; iPrereqBonus < GC.getDefineINT(CvGlobals::NUM_CORPORATION_PREREQ_BONUSES); iPrereqBonus++)
 	{
-		for (int i = 0; i < GC.getDefineINT("NUM_CORPORATION_PREREQ_BONUSES"); ++i)
-		{
-			BonusTypes eBonus = GC.getInfo(eCorporation).getPrereqBonus(i);
-			if (eBonus == NO_BONUS)
-				continue;
+		BonusTypes ePrereqBonus = GC.getInfo(eCorporation).getPrereqBonus(iPrereqBonus);
+		if (ePrereqBonus == NO_BONUS)
+			continue;
 
-			iNumBonuses = getNumBonuses(eBonus);
-			if (iNumBonuses > 0)
-				iHappiness += GC.getInfo(eCorporation).getHappiness() * std::min(12, iNumBonuses);
-		}
+		int iNumBonuses = getNumBonuses(ePrereqBonus);
+		if (iNumBonuses > 0)
+			iHappiness += GC.getInfo(eCorporation).getHappiness() * std::min(12, iNumBonuses);
 	}
 
 	// doc: corporation bad happiness modifier
@@ -15588,39 +15374,21 @@ int CvCity::getCorporationHappinessByCorporation(CorporationTypes eCorporation) 
 }
 
 // doc
-// TODO: move to header
-int CvCity::getCorporationHealth() const
-{
-	return m_iCorporationHealth;
-}
-
-// doc
-// TODO: move to header
-int CvCity::getCorporationUnhealth() const
-{
-	return m_iCorporationUnhealth;
-}
-
-// doc
-// TODO: refactor
 int CvCity::getCorporationHealthByCorporation(CorporationTypes eCorporation) const
 {
+	if (isDisorder()) return 0;
+	if (!isActiveCorporation(eCorporation)) return 0;
+
 	int iHealth = 0;
-
-	if (isActiveCorporation(eCorporation) && !isDisorder())
+	for (int iPrereqBonus = 0; iPrereqBonus < GC.getDefineINT(CvGlobals::NUM_CORPORATION_PREREQ_BONUSES); iPrereqBonus++)
 	{
-		for (int i = 0; i < GC.getDefineINT("NUM_CORPORATION_PREREQ_BONUSES"); ++i)
-		{
-			BonusTypes eBonus = GC.getInfo(eCorporation).getPrereqBonus(i);
-			if (eBonus == NO_BONUS)
-				continue;
+		BonusTypes ePrereqBonus = GC.getInfo(eCorporation).getPrereqBonus(iPrereqBonus);
+		if (ePrereqBonus == NO_BONUS)
+			continue;
 
-			int iNumBonuses = getNumBonuses(eBonus);
-			if (iNumBonuses > 0)
-			{
-				iHealth += GC.getInfo(eCorporation).getHealth() * std::min(12, iNumBonuses);
-			}
-		}
+		int iNumBonuses = getNumBonuses(ePrereqBonus);
+		if (iNumBonuses > 0)
+			iHealth += GC.getInfo(eCorporation).getHealth() * std::min(12, iNumBonuses);
 	}
 
 	// doc: corporation unhealth modifier
@@ -15795,7 +15563,6 @@ struct cultureCompare
 };
 
 // doc
-// TODO: use city relative index instead of global index
 void CvCity::updateCultureCosts()
 {
 	std::vector<int> plots;
@@ -15834,7 +15601,6 @@ void CvCity::updateCultureCosts()
 }
 
 // doc
-// TODO: refactor
 void CvCity::setNextCoveredPlot(CulturePlotTypes eCulturePlot, bool bUpdatePlotGroups)
 {
 	CulturePlotTypes eCurrentCulturePlot = getNextCoveredPlot();
@@ -15889,8 +15655,7 @@ void CvCity::setNextCoveredPlot(CulturePlotTypes eCulturePlot, bool bUpdatePlotG
 
 		if (GC.getGame().isFinalInitialized())
 		{
-			// TODO: introduce getLastCoveredPlot()
-			if (getNextCoveredPlot() > 0 && getCultureCost((CulturePlotTypes)(getNextCoveredPlot()-1)) > 0 && bCoveredNewPlot)
+			if (getNextCoveredPlot() > 0 && getCultureCost(getLastCoveredPlot()) > 0 && bCoveredNewPlot)
 			{
 				CvWString szBuffer = gDLL->getText("TXT_KEY_MISC_BORDERS_EXPANDED", getNameKey());
 				gDLL->getInterfaceIFace()->addMessage(getOwner(), false, GC.getEVENT_MESSAGE_TIME(), szBuffer, "AS2D_CULTUREEXPANDS", MESSAGE_TYPE_MINOR_EVENT, GC.getCommerceInfo(COMMERCE_CULTURE).getButton(), (ColorTypes)GC.getInfoTypeForString("COLOR_WHITE"), getX(), getY(), true, true);
@@ -15909,10 +15674,9 @@ void CvCity::updateCoveredPlots(bool bUpdatePlotGroups)
 
 	int iCulture = getCulture(getOwner());
 
-	// TODO: is this really the "next" covered plot?
 	FOR_EACH_ENUM(CulturePlot)
 	{
-		if (iCulture < getCultureCost((CulturePlotTypes)(eLoopCulturePlot + 1)))
+		if (iCulture < getCultureCost(eLoopCulturePlot))
 		{
 			setNextCoveredPlot(eLoopCulturePlot, bUpdatePlotGroups);
 			break;
@@ -15925,16 +15689,17 @@ CulturePlotTypes CvCity::getEffectiveNextCoveredPlot() const
 {
 	CulturePlotTypes eNextCoveredPlot = getNextCoveredPlot();
 
-	// TODO: this may have a one off error
 	FOR_EACH_ENUM(CulturePlot)
 	{
 		CvPlot const& kCulturePlot = getCulturePlot(eLoopCulturePlot);
-		int iDistance = plotDistance(plot(), &kCulturePlot);
+		if (kCulturePlot.isOwned()) continue;
 
-		if (!kCulturePlot.isOwned() && (eLoopCulturePlot >= eNextCoveredPlot || (iDistance > getCultureLevel() && iDistance > 0 && getCultureCost(eNextCoveredPlot) > getCultureThreshold((CultureLevelTypes)(iDistance - 1)))))
-		{
+		if (eLoopCulturePlot >= eNextCoveredPlot) 
 			return eLoopCulturePlot;
-		}
+
+		int iDistance = plotDistance(plot(), &kCulturePlot);
+		if (iDistance > 0 && iDistance > getCultureLevel() && getCultureCost(eNextCoveredPlot) > getCultureThreshold((CultureLevelTypes)(iDistance - 1)))
+			return eLoopCulturePlot;
 	}
 
 	return FIRST_CULTURE_PLOT;
@@ -15954,30 +15719,6 @@ void CvCity::updateGreatWall()
 {
 	gDLL->getEngineIFace()->RemoveGreatWall(this);
 	gDLL->getEngineIFace()->AddGreatWall(this);
-}
-
-// doc: estimate how many points the city will grow in the next X turns
-// TODO: used?
-int CvCity::estimateGrowth(int iTurns) const
-{
-	int iTurnsLeft = iTurns;
-	int iFoodStored = getFood();
-	int iPopulation = getPopulation();
-	int iFoodDifference = foodDifference();
-	int iGrowthThreshold = growthThreshold();
-
-	while (iFoodDifference > 0 && (iGrowthThreshold - iFoodStored) / iFoodDifference <= iTurnsLeft)
-	{
-		iPopulation++;
-		iTurnsLeft -= (iGrowthThreshold - iFoodStored) / iFoodDifference;
-
-		iGrowthThreshold = GET_PLAYER(getOwner()).getGrowthThreshold(iPopulation);
-		iFoodStored = iGrowthThreshold * getMaxFoodKeptPercent() / 100;
-
-		iFoodDifference -= (iPopulation < NUM_CITY_PLOTS) ? 1 : 2;
-	}
-
-	return iPopulation - getPopulation();
 }
 
 // doc
@@ -16018,7 +15759,6 @@ void CvCity::removeReligion(ReligionTypes eReligion)
 }
 
 // doc
-// TODO: refactor
 void CvCity::spreadReligion(ReligionTypes eReligion, bool bMissionary)
 {
 	setHasReligion(eReligion, true, true, !bMissionary);
@@ -16062,7 +15802,6 @@ struct disappearingReligionCompare
 };
 
 // doc
-// TODO: refactor
 ReligionTypes CvCity::disappearingReligion(ReligionTypes eNewReligion, bool bConquest) const
 {
 	if (!GC.getGame().isFinalInitialized())
@@ -16125,13 +15864,6 @@ ReligionTypes CvCity::disappearingReligion(ReligionTypes eNewReligion, bool bCon
 		return *min_element(religions.begin(), religions.end(), cmp);
 
 	return NO_RELIGION;
-}
-
-// doc
-// TODO: move to header
-int CvCity::getPowerConsumedCount() const
-{
-	return m_iPowerConsumedCount;
 }
 
 // doc
@@ -16255,7 +15987,6 @@ void CvCity::changeCorporationUnhealthModifier(int iChange)
 }
 
 // doc
-// TODO: refactor
 int CvCity::countSatellites() const
 {
 	int iCount = 0;
@@ -16292,52 +16023,26 @@ bool CvCity::canSatelliteJoin() const
 }
 
 // doc
-// TODO: refactor
 int CvCity::getSpecialistGreatPeopleRateChange(SpecialistTypes eSpecialist) const
 {
 	CvSpecialistInfo& kSpecialist = GC.getSpecialistInfo(eSpecialist);
 	int iGreatPeopleRate = kSpecialist.getGreatPeopleRateChange();
 
-	/*if (!kSpecialist.isNoGlobalEffects())
-	{
-		int iCultureLevelRate = kSpecialist.getCultureLevelGreatPeopleRateChange(getCultureLevel());
-		FAssert(iCultureLevelRate == 0);
-		iGreatPeopleRate += iCultureLevelRate;
-	}*/
-
 	// Pyramid of the Sun: +3 great people rate per citizen
 	if (eSpecialist == SPECIALIST_CITIZEN)
 	{
 		if (isHasBuildingEffect(PYRAMID_OF_THE_SUN))
-		{
 			iGreatPeopleRate += 3;
-		}
 	}
 
 	// International Space Station: +2 great people rate per satellite
 	if (kSpecialist.isSatellite())
 	{
-		if (GET_TEAM(getTeam()).getProjectCount(PROJECT_INTERNATIONAL_SPACE_STATION))
-		{
+		if (GET_TEAM(getTeam()).getProjectCount(PROJECT_INTERNATIONAL_SPACE_STATION) > 0)
 			iGreatPeopleRate += 2;
-		}
 	}
 
 	return iGreatPeopleRate;
-}
-
-// doc
-// TODO: move to header
-int CvCity::getActualTotalCultureTimes100() const
-{
-	return m_iTotalCultureTimes100;
-}
-
-// doc
-// TODO: move to header
-int CvCity::getBuildingDamage() const
-{
-	return m_iBuildingDamage;
 }
 
 // doc
@@ -16350,13 +16055,6 @@ void CvCity::setBuildingDamage(int iNewValue)
 void CvCity::changeBuildingDamage(int iChange)
 {
 	m_iBuildingDamage += iChange;
-}
-
-// doc
-// TODO: move to header
-int CvCity::getBuildingDamageChange() const
-{
-	return m_iBuildingDamageChange;
 }
 
 // doc
@@ -16395,50 +16093,24 @@ struct buildingDamageCompare
 };
 
 // doc
-// TODO: refactor
 void CvCity::applyBuildingDamage(int iDamage)
 {
 	int iRemainingDamage = getBuildingDamage() + iDamage;
-
 	if (iRemainingDamage == 0)
-	{
 		return;
-	}
 
-	std::vector<int> buildings;
-
-	for (int iI = 0; iI < GC.getNumBuildingInfos(); iI++)
+	std::vector<BuildingTypes> buildings;
+	FOR_EACH_ENUM(Building)
 	{
-		if (!isHasRealBuilding((BuildingTypes)iI))
-		{
-			continue;
-		}
+		if (!isHasRealBuilding(eLoopBuilding)) continue;
+		if (GC.getInfo(eLoopBuilding).getDefenseModifier() > 0) continue;
+		if (GC.getInfo(eLoopBuilding).getProductionCost() == 0) continue;
+		if (GC.getInfo(eLoopBuilding).getConquestProbability() == 100) continue;
+		if (GC.getInfo(eLoopBuilding).getConquestProbability() == 0) continue;
 
-		if (GC.getBuildingInfo((BuildingTypes)iI).getDefenseModifier() > 0)
+		for (int iI = 0; iI < getNumRealBuilding(eLoopBuilding); iI++)
 		{
-			continue;
-		}
-
-		if (GC.getBuildingInfo((BuildingTypes)iI).getProductionCost() == 0)
-		{
-			continue;
-		}
-
-		if (GC.getBuildingInfo((BuildingTypes)iI).getConquestProbability() == 100)
-		{
-			continue;
-		}
-
-		// buildings that are impossible to conquer have been removed immediately on conquest
-		// so if they are restored some other way, do not remove them again
-		if (GC.getBuildingInfo((BuildingTypes)iI).getConquestProbability() == 0)
-		{
-			continue;
-		}
-
-		for (int iJ = 0; iJ < getNumRealBuilding((BuildingTypes)iI); iJ++)
-		{
-			buildings.push_back(iI);
+			buildings.push_back(eLoopBuilding);
 		}
 	}
 
@@ -16446,13 +16118,11 @@ void CvCity::applyBuildingDamage(int iDamage)
 	cmp.city = this;
 	std::sort(buildings.begin(), buildings.end(), cmp);
 
-	BuildingTypes eBuilding;
-	int iCost;
-	for (std::vector<int>::iterator it = buildings.begin(); it != buildings.end(); ++it)
+	for (std::vector<BuildingTypes>::iterator it = buildings.begin(); it != buildings.end(); ++it)
 	{
-		eBuilding = (BuildingTypes)*it;
+		BuildingTypes eBuilding = *it;
 		CvBuildingInfo& kBuilding = GC.getBuildingInfo(eBuilding);
-		iCost = kBuilding.getProductionCost() * kBuilding.getConquestProbability() / 100;
+		int iCost = kBuilding.getProductionCost() * kBuilding.getConquestProbability() / 100;
 
 		if (iCost > iRemainingDamage) break;
 
@@ -16461,13 +16131,6 @@ void CvCity::applyBuildingDamage(int iDamage)
 	}
 
 	setBuildingDamage(getOccupationTimer() > 0 ? iRemainingDamage : 0);
-}
-
-// doc
-// TODO: move to header
-int CvCity::getTotalPopulationLoss() const
-{
-	return m_iTotalPopulationLoss;
 }
 
 // doc
@@ -16480,13 +16143,6 @@ void CvCity::setTotalPopulationLoss(int iNewValue)
 void CvCity::changeTotalPopulationLoss(int iChange)
 {
 	setTotalPopulationLoss(getTotalPopulationLoss() + iChange);
-}
-
-// doc
-// TODO: move to header
-int CvCity::getPopulationLoss() const
-{
-	return m_iPopulationLoss;
 }
 
 // doc
@@ -16631,7 +16287,7 @@ void CvCity::sack(PlayerTypes eHighestCulturePlayer, int iCaptureGold)
 		GET_PLAYER(eHighestCulturePlayer).AI_changeMemoryCount(getOwner(), MEMORY_SACKED_CITY, 1);
 	}
 
-	completeAcquisition(iCaptureGold + iSackGold);
+	GET_PLAYER(getOwner()).keepCity(*this, iCaptureGold + iSackGold);
 
 	CvEventReporter::getInstance().citySacked(this);
 }
@@ -16650,13 +16306,25 @@ void CvCity::spare(int iCaptureGold)
 	changeTotalPopulationLoss(-(1 + getTotalPopulationLoss() / 2));
 
 	GET_PLAYER(getOwner()).changeGold(-iSpareGold);
-
-	completeAcquisition(0);
+	GET_PLAYER(getOwner()).keepCity(*this);
 }
 
 // doc
 void CvCity::raze(int iCaptureGold)
 {
+	// TODO: advciv code should move to ::raze
+	if (iCaptureGold > 0)
+	{
+		CvWString szBuffer(gDLL->getText("TXT_KEY_MISC_PILLAGED_CITY",
+				iCaptureGold, getNameKey()));
+		gDLL->UI().addMessage(getOwner(), true, -1, szBuffer,
+				getPlot(), "AS2D_CITYRAZE",
+				MESSAGE_TYPE_MAJOR_EVENT_LOG_ONLY, // advc.106b
+				ARTFILEMGR.getInterfaceArtPath("WORLDBUILDER_CITY_EDIT"),
+				GC.getColorType("GREEN"));
+	}
+	doTask(TASK_RAZE);
+
 	setTotalPopulationLoss(getPopulation());
 	completeAcquisition(iCaptureGold);
 }
@@ -16727,28 +16395,22 @@ int CvCity::calculateBaseYieldRate(YieldTypes eYield) const
 }
 
 // doc
-// TODO: refactor
 int CvCity::calculateBaseGreatPeopleRate() const
 {
 	int iRate = 0;
-
-	for (int iI = 0; iI < GC.getNumBuildingInfos(); iI++)
+	FOR_EACH_ENUM(Building)
 	{
-		if (isHasRealBuilding((BuildingTypes)iI))
-		{
-			iRate += GC.getBuildingInfo((BuildingTypes)iI).getGreatPeopleRateChange();
+		if (!isHasRealBuilding(eLoopBuilding)) continue;
 
-			if (!GET_TEAM(getTeam()).isObsoleteBuilding((BuildingTypes)iI))
-			{
-				iRate += getBuildingGreatPeopleRateChange((BuildingClassTypes)GC.getBuildingInfo((BuildingTypes)iI).getBuildingClassType());
-			}
-		}
+		iRate += GC.getInfo(eLoopBuilding).getGreatPeopleRateChange();
+
+		if (!GET_TEAM(getTeam()).isObsoleteBuilding(eLoopBuilding))
+			iRate += getBuildingGreatPeopleRateChange(GC.getInfo(eLoopBuilding).getBuildingClassType());
 	}
 
-	for (int iI = 0; iI < GC.getNumSpecialistInfos(); iI++)
+	FOR_EACH_ENUM(Specialist)
 	{
-		int iChange = (getSpecialistCount((SpecialistTypes)iI) + getFreeSpecialistCount((SpecialistTypes)iI)) * getSpecialistGreatPeopleRateChange((SpecialistTypes)iI);
-		iRate += iChange;
+		iRate += (getSpecialistCount(eLoopSpecialist) + getFreeSpecialistCount(eLoopSpecialist)) * getSpecialistGreatPeopleRateChange(eLoopSpecialist);
 	}
 
 	return iRate;

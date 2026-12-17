@@ -454,10 +454,6 @@ void CvPlayerAI::AI_doTurnPost()
 	// </advc.001>
 
 	AI_doDiplo();
-    // TODO: RFC removes this, disable at new location
-	/*  UNOFFICIAL_PATCH, Bugfix, 06/16/09, jdog5000:
-		Moved per alexman's suggestion */
-	//AI_doSplit();
 
 	FOR_EACH_ENUM(Victory)
 		AI_launch(eLoopVictory);
@@ -680,7 +676,7 @@ void CvPlayerAI::AI_doTurnUnitsPost()
 
 	/*	UNOFFICIAL_PATCH, 06/16/09, jdog5000 (bugfix):
 		AI_doSplit moved here per alexman's suggestion */
-	AI_doSplit();
+	// AI_doSplit(); // rfc: disabled
 	/*	K-Mod note: the reason for moving it here is that player turn ordering
 		can get messed up if a new player is created, recycling an old player number,
 		while no one else's turn is 'active'.
@@ -3964,6 +3960,50 @@ bool CvPlayerAI::AI_isEasyCulture(bool* pbFromTrait) const
 }
 
 
+bool CvPlayerAI::AI_canFound(CvPlot const& kPlot) const
+{
+	if (isHuman())
+		return true;
+
+	if (kPlot.isBonus() && GC.getInfo(kPlot.getBonusType()).getYieldChange(YIELD_FOOD) > 0)
+		return false;
+
+	// doc: before the Canadian birth
+	if (isBefore(GC.getInfo(CANADA).getStartingYear(), 5))
+	{
+		if (getCivilizationType() == AMERICA)
+		{
+			switch (kPlot.getRegionID())
+			{
+			case REGION_MARITIMES:
+			case REGION_QUEBEC:
+			case REGION_ONTARIO:
+			case REGION_AMERICAN_ARCTIC:
+				return false;
+			}
+		}
+
+		if (getCivilizationType() == FRANCE)
+		{
+			switch (kPlot.getRegionID())
+			{
+			case REGION_ONTARIO:
+			case REGION_AMERICAN_ARCTIC:
+				return false;
+			}
+		}
+	}
+
+	if (getCivilizationType() != AUSTRALIA && isCivAlive(AUSTRALIA))
+	{
+		if (kPlot.getRegionID() == REGION_AUSTRALIA)
+			return false;
+	}
+
+	return true;
+}
+
+
 bool CvPlayerAI::AI_isAreaAlone(CvArea const& kArea) const
 {
 	// <advc.131> Don't cheat with visibility early on (hurts more than it helps)
@@ -4128,7 +4168,6 @@ int CvPlayerAI::AI_targetCityValue(CvCity const& kCity, bool bRandomize,
     else if (iSettlerMapValue >= 10)
         iValue += 2;
 
-
     // doc: more barbarian pressure against India and Rome
     if (isBarbarian() && (kCity.getCivilizationType() == INDIA || kCity.getCivilizationType() == ROME))
     {
@@ -4147,7 +4186,7 @@ int CvPlayerAI::AI_targetCityValue(CvCity const& kCity, bool bRandomize,
     }
 
     // doc: target based on war maps
-    if (kCity.isBirthProtected())
+    if (!kCity.isBirthProtected())
     {
         iValue += iWarMapValue;
 
@@ -4303,6 +4342,8 @@ int CvPlayerAI::AI_targetCityValue(CvCity const& kCity, bool bRandomize,
 	}
 
 	int iPathTurns = -1; // </advc.104d>
+	CvCity const* pNearestCity = GC.getMap().findCity(kCity.getX(), kCity.getY(), getID());
+
 	//iPathTurns = kMap.calculatePathDistance(pNearestCity->plot(), kCity.plot());
 	/*CvMap const& kMap = GC.getMap();
 	CvCity const* pNearestCity = kMap.findCity(kCity.getX(), kCity.getY(), getID());
@@ -4375,6 +4416,12 @@ int CvPlayerAI::AI_targetCityValue(CvCity const& kCity, bool bRandomize,
 			iTempValue /= std::max(1, kMap.maxStepDistance() * 2);
 			iValue += iTempValue;
 		}
+	}
+
+	// doc: target distance value modifier
+	if (pNearestCity != NULL)
+	{
+		iValue += std::max(1, (GC.getMap().maxStepDistance() * 2 - GC.getMap().calculatePathDistance(pNearestCity->plot(), kCity.plot())) * AI_getTargetDistanceValueModifier() / 100);
 	}
 
     // doc: additional targeting in the New World
@@ -14485,7 +14532,7 @@ DenialTypes CvPlayerAI::AI_cityTrade(CvCityAI const& kCity, PlayerTypes eToPlaye
 		// rfc
 		if (kToPlayer.getNumCities() == 0)
 			return DENIAL_NO_GAIN;
-		if (kCity.isHasRealBuilding(GC.getInfo((BuildingClassTypes)GC.getDefineINT("PLAGUE_BUILDING_CLASS")).getDefaultBuilding()))
+		if (kCity.isHasRealBuilding(PLAGUE))
 			return DENIAL_NO_GAIN;
 		if (kCity.getSettlerValue(eToPlayer))
 			return DENIAL_NO_GAIN;
@@ -14762,7 +14809,7 @@ int CvPlayerAI::AI_stopTradingTradeVal(TeamTypes eTradeTeam, PlayerTypes ePlayer
 	if(eTowardUs >= ATTITUDE_FRIENDLY)
 		iModifier -= 25;
 	CvTeam const& kTeam = GET_TEAM(ePlayer); // The team that'll have to cancel OB
-	if(kTeam.isOpenBorders(eTradeTeam))
+	if (kTeam.isOpenBorders(eTradeTeam))
 	{
 		iModifier += 50;
 		if(kTeam.getNumWars() > 0 && GET_PLAYER(ePlayer).AI_isFocusWar() &&
@@ -16597,14 +16644,15 @@ int CvPlayerAI::AI_neededMissionaries(CvArea const& kArea, ReligionTypes eReligi
 
 
 // doc
-int CvPlayerAI::AI_neededPersecutors(CvArea const& pArea) const
+int CvPlayerAI::AI_neededPersecutors(CvArea const& kArea) const
 {
-	// TODO: only for area
 	int iCount = 0;
 	FOR_EACH_CITYAI(pLoopCity, *this)
 	{
-		if (pLoopCity->AI_getPersecutionReligion() != NO_RELIGION)
-			iCount++;
+		if (pLoopCity->AI_getPersecutionReligion() == NO_RELIGION) continue;
+		if (pLoopCity->area() != &kArea) continue;
+
+		iCount++;
 	}
 	return iCount;
 }
@@ -19630,7 +19678,6 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic) const
 			iValue += iTempValue;
 		}
 	}
-	// TODO: can we use for any non default pair?
 	if (kCivic.isAnyBuildingHappinessChanges() || kCivic.isAnyBuildingProductionModifier())
 	{
 		// advc.003w: (Also fixes a bug; NO_BUILDING check was missing.)
@@ -19807,32 +19854,28 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic) const
 		iValue += (bWarPlan ? 5 : 3) * AI_neededWorkers() * iWarmongerFactor / 100;
 
 	// doc: enabled wonders with civic prereq
-	// TODO: refactor: civ buildings
-	FOR_EACH_ENUM(Building)
+	FOR_EACH_ENUM(BuildingClass)
 	{
+		BuildingTypes eLoopBuilding = getCivilization().getBuilding(eLoopBuildingClass);
 		CvBuildingInfo& kBuilding = GC.getInfo(eLoopBuilding);
-		if (kBuilding.getPrereqCivic() == eCivic)
-		{
-			if (!GET_TEAM(getTeam()).isObsoleteBuilding(eLoopBuilding))
-			{
-				if (kBuilding.isWorldWonder() && !GC.getGame().isBuildingClassMaxedOut(kBuilding.getBuildingClassType()))
-				{
-					bool bPrereqTech = GET_TEAM(getTeam()).isHasTech(kBuilding.getPrereqAndTech());
-					if (bPrereqTech)
-					{
-						for (int i = 0; i < kBuilding.getNumPrereqAndTechs(); i++)
-						{
-							TechTypes ePrereqTech = kBuilding.getPrereqAndTechs(i);
-							if (ePrereqTech != NO_TECH && !GET_TEAM(getTeam()).isHasTech(ePrereqTech))
-								bPrereqTech = false;
-						}
 
-						if (bPrereqTech)
-							iValue += 100;
-					}
-				}
+		if (kBuilding.getPrereqCivic() != eCivic) continue;
+		if (GET_TEAM(getTeam()).isObsoleteBuilding(eLoopBuilding)) continue;
+		if (!kBuilding.isWorldWonder()) continue;
+		if (GC.getGame().isBuildingClassMaxedOut(eLoopBuildingClass)) continue;
+		if (!GET_TEAM(getTeam()).isHasTech(kBuilding.getPrereqAndTech())) continue;
+
+		for (int i = 0; i < kBuilding.getNumPrereqAndTechs(); i++)
+		{
+			TechTypes ePrereqTech = kBuilding.getPrereqAndTechs(i);
+			if (ePrereqTech != NO_TECH && !GET_TEAM(getTeam()).isHasTech(ePrereqTech))
+			{
+				break;
+				continue;
 			}
 		}
+
+		iValue += 100;
 	}
 
 	/*	K-Mod. When aiming for a diplomatic victory,
@@ -19861,7 +19904,44 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic) const
 	} // K-Mod end
 
 	// doc: help AI with stability
-	// TODO: separate function
+	AI_historicalCivicValue(eCivic, &iValue);
+
+	if (getFavoriteCivic() == eCivic &&
+		iValue > 0) // advc.131: Just to make sure
+	{
+		if (!kCivic.isStateReligion() || iBestReligionCities > 0)
+		{
+			/*iValue *= 5;
+			iValue /= 4;
+			iValue += 20;*/
+			/*	<advc.131> The +20 might encourage Monarchy too much (AI_techValue).
+				Also, early fav civics shouldn't need that much encouragement as
+				they have few alternatives. */
+			iValue *= 133;
+			iValue /= 100; // </advc.131>
+			iValue += 6 * iCities;
+		}
+	}
+
+	// doc: negative stability impact
+	if (isUnstableCivic(eCivic))
+		iValue /= 2;
+
+	// doc: colonialism without colonies
+	if (kCivic.getColonyMaintenanceModifier() < 0 && countColonies() == 0)
+		iValue /= 3;
+
+	/* if (AI_atVictoryStage(AI_VICTORY_CULTURE2) && kCivic.isNoNonStateReligionSpread())
+		iValue /= 10;*/ // what the lol...
+
+	return iValue;
+}
+
+// doc
+void CvPlayerAI::AI_historicalCivicValue(CivicTypes eCivic, int* iValue) const
+{
+	int iCities = getNumCities();
+
 	if (eCivic == CIVIC_SYNCRETISM || eCivic == CIVIC_SECULARISM)
 	{
 		if (getStabilityParameter(PARAMETER_RELIGION) < 0)
@@ -19886,19 +19966,19 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic) const
 	{
 		if (getCurrentEra() >= ERA_INDUSTRIAL)
 		{
-			iValue *= 3;
-			iValue /= 4;
+			*iValue *= 3;
+			*iValue /= 4;
 		}
 	}
 	else if (eCivic == CIVIC_DEIFICATION)
 	{
 		if (getCurrentEra() >= ERA_RENAISSANCE)
-			iValue /= 2;
+			*iValue /= 2;
 	}
 	else if (eCivic == CIVIC_REDISTRIBUTION)
 	{
 		if (getCurrentEra() >= ERA_MEDIEVAL)
-			iValue /= 2;
+			*iValue /= 2;
 	}
 
 	// doc: emphasize modern civics
@@ -19913,35 +19993,19 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic) const
 		eCivic == CIVIC_NATIONHOOD ||
 		eCivic == CIVIC_MULTILATERALISM)
 	{
-		iValue *= 6;
-		iValue /= 5;
+		*iValue *= 6;
+		*iValue /= 5;
 	}
 	else if (eCivic == CIVIC_SYNCRETISM ||
-			eCivic == CIVIC_SECULARISM)
+		eCivic == CIVIC_SECULARISM)
 	{
 		if (getCurrentEra() >= ERA_GLOBAL)
 		{
-			iValue *= 6;
-			iValue /= 5;
+			*iValue *= 6;
+			*iValue /= 5;
 		}
 	}
 
-	if (getFavoriteCivic() == eCivic &&
-		iValue > 0) // advc.131: Just to make sure
-	{
-		if (!kCivic.isStateReligion() || iBestReligionCities > 0)
-		{
-			/*iValue *= 5;
-			iValue /= 4;
-			iValue += 20;*/
-			/*	<advc.131> The +20 might encourage Monarchy too much (AI_techValue).
-				Also, early fav civics shouldn't need that much encouragement as
-				they have few alternatives. */
-			iValue *= 133;
-			iValue /= 100; // </advc.131>
-			iValue += 6 * iCities;
-		}
-	}
 
 	// doc: prefer deification if no state religion
 	if (eCivic == CIVIC_DEIFICATION)
@@ -19950,35 +20014,22 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic) const
 		if (eStateReligion == NO_RELIGION)
 		{
 			if (getCurrentEra() <= ERA_CLASSICAL)
-				iValue *= 2;
+				*iValue *= 2;
 		}
 		else if (eStateReligion == JUDAISM ||
-				eStateReligion == ORTHODOXY ||
-				eStateReligion == CATHOLICISM ||
-				eStateReligion == PROTESTANTISM ||
-				eStateReligion == ISLAM)
-			iValue /= 5;
+			eStateReligion == ORTHODOXY ||
+			eStateReligion == CATHOLICISM ||
+			eStateReligion == PROTESTANTISM ||
+			eStateReligion == ISLAM)
+			*iValue /= 5;
 	}
-
-	// doc: negative stability impact
-	if (isUnstableCivic(eCivic))
-		iValue /= 2;
-
-	// doc: colonialism without colonies
-	if (kCivic.getColonyMaintenanceModifier() < 0 && countColonies() == 0)
-		iValue /= 3;
 
 	// doc: prevent ahistorical monarchies
 	if (eCivic == CIVIC_MONARCHY)
 	{
 		if (getCivilizationType() == NETHERLANDS || getCivilizationType() == AMERICA)
-			iValue /= 2;
+			*iValue /= 2;
 	}
-
-	/* if (AI_atVictoryStage(AI_VICTORY_CULTURE2) && kCivic.isNoNonStateReligionSpread())
-		iValue /= 10;*/ // what the lol...
-
-	return iValue;
 }
 
 /*	advc: K-Mod code cut from AI_civicValue (for advc.131).
@@ -23762,9 +23813,6 @@ bool CvPlayerAI::AI_proposeJointWar(PlayerTypes eHuman)
 		TeamIter<FREE_MAJOR_CIV,ENEMY_OF> itEnemy(getTeam());
 		for (; itEnemy.hasNext(); ++itEnemy)
 		{
-			// doc: exclude minors // TODO: redundant?
-			if (itEnemy->isMinorCiv())
-				continue;
 			// doc: only if neighbours to avoid being bothered
 			if (GC.getGame().isNeighbors(eHuman, itEnemy->getLeaderID()))
 				continue;
@@ -29605,6 +29653,86 @@ bool CvPlayerAI::AI_advancedStartPlaceCity(CvPlot* pPlot)
 	return true;
 }
 
+bool CvPlayerAI::AI_advancedStartImproveCity(CvCity& kCity)
+{
+	if (kCity.getOwner() == getID())
+		return false;
+
+	if (kCity.getCultureLevel() <= CULTURELEVEL_POOR)
+	{
+		doAdvancedStartAction(ADVANCEDSTARTACTION_CULTURE, kCity.getX(), kCity.getY(), -1, true);
+	}
+
+	//to account for culture expansion.
+	kCity.AI().AI_updateBestBuild();
+
+	int iPlotsImproved = 0;
+	for (CityPlotIter it(kCity, false); it.hasNext(); ++it)
+	{
+		CvPlot const& pLoopPlot = *it;
+		if (pLoopPlot.isImproved())
+			iPlotsImproved++;
+	}
+
+	int iTargetPopulation = kCity.getPopulation() + kCity.foodDifference() / 2;
+	if (iTargetPopulation > kCity.getPopulation())
+	{
+		iTargetPopulation = std::max(kCity.getPopulation(), iTargetPopulation - kCity.angryPopulation(iTargetPopulation - kCity.getPopulation()));
+	}
+
+	while (iPlotsImproved < iTargetPopulation)
+	{
+		CvPlot* pBestPlot = NULL;
+		ImprovementTypes eBestImprovement = NO_IMPROVEMENT;
+		int iBestValue = 0;
+		FOR_EACH_ENUM(CityPlot)
+		{
+			int iValue = kCity.AI().AI_getBestBuildValue(eLoopCityPlot);
+			if (iValue <= iBestValue) continue;
+
+			BuildTypes eBuild = kCity.AI().AI_getBestBuild(eLoopCityPlot);
+			if (eBuild == NO_BUILD) continue;
+
+			ImprovementTypes eImprovement = GC.getInfo(eBuild).getImprovement();
+			if (eImprovement == NO_IMPROVEMENT) continue;
+
+			CvPlot* pLoopPlot = kCity.getCityIndexPlot(eLoopCityPlot);
+			if (pLoopPlot == NULL) continue;
+			if (pLoopPlot->getImprovementType() == eImprovement) continue;
+
+			pBestPlot = pLoopPlot;
+			eBestImprovement = eImprovement;
+			iBestValue = iValue;
+		}
+
+		if (iBestValue == 0)
+			break;
+
+		doAdvancedStartAction(ADVANCEDSTARTACTION_IMPROVEMENT, pBestPlot->getX(), pBestPlot->getY(), eBestImprovement, true);
+		iPlotsImproved++;
+
+		if (kCity.getPopulation() < iPlotsImproved)
+		{
+			doAdvancedStartAction(ADVANCEDSTARTACTION_POP, pBestPlot->getX(), pBestPlot->getY(), -1, true);
+		}
+	}
+
+	while (kCity.getPopulation() < iPlotsImproved)
+	{
+		int iCost = getAdvancedStartPopCost(true, &kCity);
+		if (iCost <= 0) break;
+		if (iCost > getAdvancedStartPoints()) break;
+		if (kCity.healthRate() < 0) break;
+
+		doAdvancedStartAction(ADVANCEDSTARTACTION_POP, kCity.getX(), kCity.getY(), -1, true);
+	}
+
+	kCity.AI().AI_updateAssignWork();
+
+	return true;
+}
+
+
 //Returns false if we have no more points.
 bool CvPlayerAI::AI_advancedStartDoRoute(CvPlot* pFromPlot, CvPlot* pToPlot)
 {
@@ -30037,6 +30165,11 @@ void CvPlayerAI::AI_doAdvancedStart(bool bNoExit)
 				AI_advancedStartPlaceExploreUnits(false);
 		}
 	}*/
+
+	FOR_EACH_CITY_VAR(pLoopCity, *this)
+	{
+		AI_advancedStartImproveCity(*pLoopCity);
+	}
 
 	AI_advancedStartRouteTerritory();
 
@@ -31763,13 +31896,13 @@ int CvPlayerAI::AI_anarchyTradeVal(CivicTypes eCivic) const
 			getCivics(aeCivics);
 			aeCivics.set(eOption, eCivic);
 			iAnarchyLength = getCivicAnarchyLength(aeCivics);
-			iSwitchBackAnarchyLength = getCivicAnarchyLength(aeCivics, true);
+			iSwitchBackAnarchyLength = getCivicAnarchyLength(aeCivics);
 		}
 	}
 	else
 	{
 		iAnarchyLength = getReligionAnarchyLength();
-		iSwitchBackAnarchyLength = getReligionAnarchyLength(true);
+		iSwitchBackAnarchyLength = getReligionAnarchyLength();
 	}
 	FAssert(iAnarchyLength >= 0 && iSwitchBackAnarchyLength >= 0);
 	/*  Uncertain whether we'll want to switch back; fair chance that it can
@@ -32097,4 +32230,96 @@ int CvPlayerAI::AI_averageTradeMultiplier() const
 
 	FAssert(m_aiAverageTradeMultiplier > 0);
 	return m_iAverageTradeMultiplier;
+}
+
+// doc
+bool CvPlayerAI::AI_canConstruct(BuildingTypes eBuilding) const
+{
+	if (isHuman())
+		return true;
+
+	switch (eBuilding)
+	{
+	case PARTHENON:
+	case STATUE_OF_ZEUS:
+	case COLOSSUS:
+	case TEMPLE_OF_ARTEMIS:
+		if (isHumanAutoplay(GREECE)) return false;
+	case MOAI_STATUES:
+		if (isHumanAutoplay(POLYNESIA)) return false;
+	case GREAT_COTHON:
+		if (isHumanAutoplay(CARTHAGE)) return false;
+	case TEMPLE_OF_KUKULKAN:
+		if (isHumanAutoplay(MAYA)) return false;
+	case WAT_PREAH_PISNULOK:
+		if (isHumanAutoplay(KHMER)) return false;
+	case UNIVERSITY_OF_SANKORE:
+		if (isHumanAutoplay(MALI)) return false;
+	case NOTRE_DAME:
+	case VERSAILLES:
+	case LOUVRE:
+	case EIFFEL_TOWER:
+	case METROPOLITAIN:
+		if (isHumanAutoplay(FRANCE)) return false;
+	case BOROBUDUR:
+	case PRAMBANAN:
+		if (isHumanAutoplay(JAVA)) return false;
+	case MEZQUITA:
+		if (isHumanAutoplay(MOORS)) return false;
+	case SHWEDAGON_PAYA:
+		if (isHumanAutoplay(BURMA)) return false;
+	case SAN_MARCO_BASILICA:
+	case SISTINE_CHAPEL:
+	case SANTA_MARIA_DEL_FIORE:
+		if (isHumanAutoplay(ITALY)) return false;
+	case RED_FORT:
+	case SHALIMAR_GARDENS:
+	case TAJ_MAHAL:
+		if (isHumanAutoplay(MUGHALS)) return false;
+	case BLUE_MOSQUE:
+	case TOPKAPI_PALACE:
+		if (isHumanAutoplay(OTTOMANS)) return false;
+	case STATUE_OF_LIBERTY:
+	case BROOKLYN_BRIDGE:
+	case EMPIRE_STATE_BUILDING:
+	case GOLDEN_GATE_BRIDGE:
+	case PENTAGON:
+	case UNITED_NATIONS:
+		if (isHumanAutoplay(AMERICA)) return false;
+	case WEMBLEY:
+	case ITAIPU_DAM:
+	case CRISTO_REDENTOR:
+		if (isHumanAutoplay(BRAZIL)) return false;
+	}
+
+	return true;
+}
+
+// doc (edead): slave trade
+DenialTypes CvPlayerAI::AI_slaveTrade(PlayerTypes ePlayer) const
+{
+	if (GET_TEAM(ePlayer).isAtWar(getTeam()))
+		return NO_DENIAL;
+	if (GET_TEAM(getTeam()).isVassal(TEAMID(ePlayer)))
+		return NO_DENIAL;
+	if (isHuman())
+		return NO_DENIAL;
+	if (GET_PLAYER(ePlayer).getTeam() == getTeam())
+		return NO_DENIAL;
+	if (!GET_PLAYER(ePlayer).canBuySlaves())
+		return DENIAL_NO_GAIN;
+	// AI needs to be able to use slaves
+	if (!GET_PLAYER(ePlayer).isHuman() && !GET_PLAYER(ePlayer).canUseSlaves())
+		return DENIAL_NO_GAIN;
+	if (GET_TEAM(getTeam()).AI_getWorstEnemy() == GET_PLAYER(ePlayer).getTeam())
+		return DENIAL_WORST_ENEMY;
+	if (GET_TEAM(getTeam()).AI_isSneakAttackPreparing(GET_PLAYER(ePlayer).getTeam()))
+		return DENIAL_MYSTERY;
+
+	// TODO: use personality?
+	AttitudeTypes eAttitude = AI_getAttitude(ePlayer);
+	if (eAttitude <= ATTITUDE_ANNOYED)
+		return DENIAL_ATTITUDE;
+
+	return NO_DENIAL;
 }

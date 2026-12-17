@@ -305,6 +305,7 @@ void CvDLLButtonPopup::OnOkClicked(CvPopup* pPopup, PopupReturn *pPopupReturn, C
 	case BUTTONPOPUP_RAZECITY:  // advc: Refactored this case a bit
 	{
 		CvCity* pCity = GET_PLAYER(getActivePlayer()).getCity(info.getData1());
+		int iCaptureGold = info.getData3();
 		if (pCity == NULL)
 		{
 			FAssert(pCity != NULL);
@@ -313,10 +314,7 @@ void CvDLLButtonPopup::OnOkClicked(CvPopup* pPopup, PopupReturn *pPopupReturn, C
 		switch(pPopupReturn->getButtonClicked())
 		{
 		case 0: // keep
-            // doc: apply acquisition effects
-            // TODO: refactor
-		    pCity->completeAcquisition(info.getData3());
-			GET_PLAYER(getActivePlayer()).keepCity(*pCity);
+			GET_PLAYER(getActivePlayer()).keepCity(*pCity, iCaptureGold);
 			break;
 		case 1: // raze
 			CvMessageControl::getInstance().sendDoTask(info.getData1(), TASK_RAZE,
@@ -324,9 +322,7 @@ void CvDLLButtonPopup::OnOkClicked(CvPopup* pPopup, PopupReturn *pPopupReturn, C
 			break;
 		case 2: // gift
             // doc: apply acquisition effects
-            // TODO: refactor
-			pCity->completeAcquisition(info.getData3(), false);
-			CvEventReporter::getInstance().cityAcquiredAndKept(getActivePlayer(), pCity);
+			GET_PLAYER(getActivePlayer()).keepCity(*pCity, iCaptureGold, false);
 			CvMessageControl::getInstance().sendDoTask(info.getData1(), //TASK_GIFT
 					/*  advc.ctr: TASK_GIFT doesn't call CvCity::liberate if the
 						bConquest=true liberation player differs from the normal
@@ -343,13 +339,11 @@ void CvDLLButtonPopup::OnOkClicked(CvPopup* pPopup, PopupReturn *pPopupReturn, C
         case 4: // doc: sack
 		{
 			PlayerTypes eHighestCulturePlayer = pCity->findHighestCulture(true);
-			pCity->sack(eHighestCulturePlayer, info.getData3());
-			CvEventReporter::getInstance().cityAcquiredAndKept(GC.getGame().getActivePlayer(), pCity);
+			pCity->sack(eHighestCulturePlayer, iCaptureGold);
 			break;
 		}
         case 5: // doc: spare
-		    pCity->spare(info.getData3());
-		    CvEventReporter::getInstance().cityAcquiredAndKept(GC.getGame().getActivePlayer(), pCity);
+		    pCity->spare(iCaptureGold);
             break;
 		default: FErrorMsg("Clicked button not recognized");
 		}
@@ -358,6 +352,7 @@ void CvDLLButtonPopup::OnOkClicked(CvPopup* pPopup, PopupReturn *pPopupReturn, C
 	case BUTTONPOPUP_DISBANDCITY:
 	{
 		CvCity* pCity = GET_PLAYER(getActivePlayer()).getCity(info.getData1());
+		int iCaptureGold = info.getData3();
 		if (pCity == NULL)
 		{
 			FAssert(pCity != NULL);
@@ -366,17 +361,14 @@ void CvDLLButtonPopup::OnOkClicked(CvPopup* pPopup, PopupReturn *pPopupReturn, C
 		if (pPopupReturn->getButtonClicked() == 1) // disband
 		{
 			// doc: apply acquisition effects
-			// TODO: refactor
-			pCity->completeAcquisition(info.getData3());
+			pCity->completeAcquisition(iCaptureGold);
 			CvMessageControl::getInstance().sendDoTask(info.getData1(),
 				TASK_DISBAND, -1, -1, false, false, false, false);
 		}
 		else if (pPopupReturn->getButtonClicked() == 0) // keep
 		{
 			// doc: apply acquisition effects
-			// TODO: refactor
-			pCity->completeAcquisition(info.getData3());
-			GET_PLAYER(getActivePlayer()).keepCity(*pCity);
+			GET_PLAYER(getActivePlayer()).keepCity(*pCity, iCaptureGold);
 		}
 		else if (pPopupReturn->getButtonClicked() == 2) // BUG: examine
 		{
@@ -2090,9 +2082,7 @@ bool CvDLLButtonPopup::launchDoEspionageTargetPopup(CvPopup* pPopup, CvPopupInfo
 	else if (kMission.getDestroyUnitCostFactor() > 0)
 	{
 	    // SuperSpies: glider1
-        // TODO: refactor
-		CvCity* pCity = kPlot.getPlotCity();
-	    if (pCity != NULL)
+	    if (kPlot.isCity())
 	    {
 	        for (SpecialistTypes eGreatSpecialist = SPECIALIST_GREAT_PRIEST; eGreatSpecialist <= SPECIALIST_GREAT_SPY; eGreatSpecialist++)
 	        {
@@ -2100,7 +2090,7 @@ bool CvDLLButtonPopup::launchDoEspionageTargetPopup(CvPopup* pPopup, CvPopupInfo
 	            {
 	                CvSpecialistInfo& kSpecialist = GC.getInfo(eGreatSpecialist);
 	                //does this city contain this great specialist type?
-	                if (pCity->getFreeSpecialistCount(eGreatSpecialist) > 0)
+	                if (kPlot.getPlotCity()->getFreeSpecialistCount(eGreatSpecialist) > 0)
 	                {
 	                    int iCost = kPlayer.getEspionageMissionCost(eMission, eTargetPlayer, &kPlot, eGreatSpecialist, pSpyUnit);
 	                    CvWString szBuffer = gDLL->getText("TXT_KET_ESPIONAGE_MISSION_COST", kSpecialist.getDescription(), iCost);

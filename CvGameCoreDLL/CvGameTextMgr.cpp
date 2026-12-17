@@ -1118,29 +1118,29 @@ void CvGameTextMgr::setUnitHelp(CvWStringBuffer &szString, const CvUnit* pUnit,
 	}
 
 	// doc: plains combat modifiers
-	if (pUnit->plainsAttackModifier() == pUnit->plainsDefenseModifier())
+	if (pUnit->openTerrainAttackModifier() == pUnit->openTerrainDefenseModifier())
 	{
-		if (pUnit->plainsAttackModifier() != 0)
+		if (pUnit->openTerrainAttackModifier() != 0)
 		{
 			szString.append(NEWLINE);
 			szString.append(gDLL->getText("TXT_KEY_UNIT_PLAINS_STRENGTH",
-				pUnit->plainsAttackModifier()));
+				pUnit->openTerrainAttackModifier()));
 		}
 	}
 	else
 	{
-		if (pUnit->plainsAttackModifier() != 0)
+		if (pUnit->openTerrainAttackModifier() != 0)
 		{
 			szString.append(NEWLINE);
 			szString.append(gDLL->getText("TXT_KEY_UNIT_PLAINS_ATTACK",
-				pUnit->plainsAttackModifier()));
+				pUnit->openTerrainAttackModifier()));
 		}
 
-		if (pUnit->plainsDefenseModifier() != 0)
+		if (pUnit->openTerrainDefenseModifier() != 0)
 		{
 			szString.append(NEWLINE);
 			szString.append(gDLL->getText("TXT_KEY_UNIT_PLAINS_DEFENSE",
-				pUnit->plainsDefenseModifier()));
+				pUnit->openTerrainDefenseModifier()));
 		}
 	}
 
@@ -2921,9 +2921,9 @@ bool CvGameTextMgr::setCombatPlotHelp(CvWStringBuffer& szString, CvPlot* pPlot)
 
 		// TODO: move modifiers to right method
 		// doc
-		if (pPlot->isPlains())
+		if (pPlot->isOpenTerrain())
 		{
-			int iModifier = pDefender->plainsDefenseModifier();
+			int iModifier = pDefender->openTerrainDefenseModifier();
 			if (iModifier != 0)
 			{
 				szString.append(NEWLINE);
@@ -2931,9 +2931,9 @@ bool CvGameTextMgr::setCombatPlotHelp(CvWStringBuffer& szString, CvPlot* pPlot)
 			}
 		}
 		// doc
-		if (pPlot->isPlains())
+		if (pPlot->isOpenTerrain())
 		{
-			int iModifier = pDefender->plainsDefenseModifier();
+			int iModifier = pDefender->openTerrainDefenseModifier();
 			if (iModifier != 0)
 			{
 				szString.append(NEWLINE);
@@ -2990,9 +2990,9 @@ bool CvGameTextMgr::setCombatPlotHelp(CvWStringBuffer& szString, CvPlot* pPlot)
 				}
 			}
 			// doc
-			if (pAttacker->plot()->isPlains())
+			if (pAttacker->plot()->isOpenTerrain())
 			{
-				int iModifier = pAttacker->plainsDefenseModifier();
+				int iModifier = pAttacker->openTerrainDefenseModifier();
 				if (iModifier != 0)
 				{
 					szString.append(NEWLINE);
@@ -3021,9 +3021,9 @@ bool CvGameTextMgr::setCombatPlotHelp(CvWStringBuffer& szString, CvPlot* pPlot)
 			}
 		}
 		// doc
-		if (pPlot->isPlains())
+		if (pPlot->isOpenTerrain())
 		{
-			int iModifier = pAttacker->plainsAttackModifier();
+			int iModifier = pAttacker->openTerrainAttackModifier();
 			if (iModifier != 0)
 			{
 				szString.append(NEWLINE);
@@ -3059,9 +3059,9 @@ bool CvGameTextMgr::setCombatPlotHelp(CvWStringBuffer& szString, CvPlot* pPlot)
 			}
 		}
 		// doc
-		if (pPlot->isPlains())
+		if (pPlot->isOpenTerrain())
 		{
-			int iModifier = pDefender->plainsDefenseModifier();
+			int iModifier = pDefender->openTerrainDefenseModifier();
 			if (iModifier != 0)
 			{
 				szString.append(NEWLINE);
@@ -9403,23 +9403,19 @@ void CvGameTextMgr::setTechTradeHelp(CvWStringBuffer &szBuffer, TechTypes eTech,
 			szBuffer.append(szTempBuffer);
 
 			// doc: display tech modifiers
-			// TODO: refactor
 			if (GET_TEAM(eActiveTeam).getResearchCost(eTech) != GET_TEAM(eActiveTeam).getResearchCost(eTech, false))
 			{
 				int iCost = GET_TEAM(eActiveTeam).getResearchCost(eTech, false);
-				int iCostChange;
 
 				szBuffer.append(NEWLINE);
 				szBuffer.append(" ");
 				szBuffer.append(gDLL->getText("TXT_KEY_TECH_BASE_COST"));
-				szTempBuffer.Format(L" %d %c", iCost, GC.getCommerceInfo(COMMERCE_RESEARCH).getChar());
-				szBuffer.append(szTempBuffer);
+				szBuffer.append(CvWString::format(L" %d %c", iCost, GC.getCommerceInfo(COMMERCE_RESEARCH).getChar()));
 
 				// doc: tech difference modifier
 				if (GET_TEAM(eActiveTeam).getTechDifferenceModifier() != 0)
 				{
-					iCostChange = iCost * GET_TEAM(eActiveTeam).getTechDifferenceModifier();
-					iCostChange /= 100;
+					int iCostChange = per100(iCost * GET_TEAM(eActiveTeam).getTechDifferenceModifier()).round();
 
 					szBuffer.append(NEWLINE);
 					szBuffer.append(" ");
@@ -9431,8 +9427,7 @@ void CvGameTextMgr::setTechTradeHelp(CvWStringBuffer &szBuffer, TechTypes eTech,
 				// doc: spread research modifier
 				if (GET_TEAM(eActiveTeam).getSpreadResearchModifier(eTech) != 0)
 				{
-					iCostChange = iCost * GET_TEAM(eActiveTeam).getSpreadResearchModifier(eTech);
-					iCostChange /= 100;
+					int iCostChange = per100(iCost * GET_TEAM(eActiveTeam).getSpreadResearchModifier(eTech)).round();
 
 					szBuffer.append(NEWLINE);
 					szBuffer.append(" ");
@@ -9443,8 +9438,7 @@ void CvGameTextMgr::setTechTradeHelp(CvWStringBuffer &szBuffer, TechTypes eTech,
 
 				if (GET_TEAM(eActiveTeam).getModernizationResearchModifier(eTech) != 0)
 				{
-					iCostChange = iCost * GET_TEAM(eActiveTeam).getModernizationResearchModifier(eTech);
-					iCostChange /= 100;
+					int iCostChange = per100(iCost * GET_TEAM(eActiveTeam).getModernizationResearchModifier(eTech)).round();
 
 					szBuffer.append(NEWLINE);
 					szBuffer.append(" ");
@@ -13099,71 +13093,6 @@ void CvGameTextMgr::setBuildingHelpActual(CvWStringBuffer &szBuffer,
 					eBuilding, kBuilding.getSpecialBuildingType(),
 					pCity, false);
 
-		// doc: ivic production modifier
-		// TODO: move to setProductionSpeedHelp
-		FOR_EACH_ENUM(Civic)
-		{
-			int iProductionModifier = GC.getInfo(eLoopCivic).getBuildingProductionModifier(kBuilding.getBuildingClassType());
-			if (iProductionModifier != 0)
-			{
-				if (pCity != NULL)
-				{
-					if (GET_PLAYER(pCity->getOwner()).isHasCivic(eLoopCivic))
-					{
-						szBuffer.append(gDLL->getText("TXT_KEY_COLOR_POSITIVE"));
-					}
-					else
-					{
-						szBuffer.append(gDLL->getText("TXT_KEY_COLOR_NEGATIVE"));
-					}
-				}
-				if (!bCivilopediaText)
-				{
-					szBuffer.append(L" (");
-				}
-				else
-				{
-					szTempBuffer.Format(L"\n%c", gDLL->getSymbolID(BULLET_CHAR), szTempBuffer);
-					szBuffer.append(szTempBuffer);
-				}
-				if (iProductionModifier == 100)
-				{
-					szBuffer.append(gDLL->getText("TXT_KEY_BUILDING_DOUBLE_SPEED_WITH", GC.getInfo(eLoopCivic).getTextKeyWide()));
-				}
-				else
-				{
-					szBuffer.append(gDLL->getText("TXT_KEY_BUILDING_BUILDS_FASTER_WITH", iProductionModifier, GC.getInfo(eLoopCivic).getTextKeyWide()));
-				}
-				if (!bCivilopediaText)
-				{
-					szBuffer.append(L')');
-				}
-				if (pCity != NULL)
-				{
-					szBuffer.append(gDLL->getText("TXT_KEY_COLOR_REVERT"));
-				}
-			}
-		}
-
-		// doc: civics capital building production modifier
-		// TODO: move to setProductionSpeedHelp
-		if (pCity != NULL && !bCivilopediaText)
-		{
-			CvCity* pCapital = GET_PLAYER(GC.getGame().getActivePlayer()).getCapitalCity();
-			int iCapitalBuildingProductionModifier = GET_PLAYER(GC.getGame().getActivePlayer()).getCapitalBuildingProductionModifier();
-			if (pCapital != NULL && iCapitalBuildingProductionModifier != 0)
-			{
-				if (!kBuilding.isNationalWonder() && !kBuilding.isWorldWonder() && kBuilding.getProductionCost() > 0)
-				{
-					szBuffer.append(gDLL->getText(pCapital->isHasRealBuilding(eBuilding) ? "TXT_KEY_COLOR_POSITIVE" : "TXT_KEY_COLOR_NEGATIVE"));
-					szBuffer.append(L" (");
-					szBuffer.append(gDLL->getText("TXT_KEY_BUILDING_BUILDS_FASTER_WITH_CAPITAL_BUILDING", iCapitalBuildingProductionModifier, kBuilding.getText(), pCapital->getName().c_str()));
-					szBuffer.append(L")");
-					szBuffer.append(gDLL->getText("TXT_KEY_COLOR_REVERT"));
-				}
-			}
-		}
-
 		} // </advc.004w>
 		if (kBuilding.getObsoleteTech() != NO_TECH)
 		{
@@ -14654,7 +14583,7 @@ void CvGameTextMgr::setFoundCostHelp(CvWStringBuffer& szBuffer, CvPlot const& kC
 	// Civic upkeep
 	iProjPreInfl += kPlayer.getCivicUpkeep(NULL, true, 1);
 	// Unit cost (new city increases free units, Settler unit goes away)
-	iProjPreInfl += kPlayer.calculateUnitCost(CvCity::initialPopulation(), -1);
+	iProjPreInfl += kPlayer.calculateUnitCost(CvCity::initialPopulation(getActivePlayer()), -1);
 	// Unit supply (Settler unit goes away)
 	if (kPlayer.calculateUnitSupply(kCityPlot.getOwner() != kPlayer.getID()))
 		iProjPreInfl--;
@@ -21978,8 +21907,7 @@ void CvGameTextMgr::setTradeRouteHelp(CvWStringBuffer &szBuffer, int iRoute, CvC
 			iTotalModifier += iModifier;
 		}
 	}
-	// TODO: should use continentArea
-	if (!pCity->sameArea(*pOtherCity))
+	if (!pCity->sameContinentArea(*pOtherCity))
 	{
 		int iModifier = GC.getDefineINT("OVERSEAS_TRADE_MODIFIER");
 		if (iModifier != 0)
@@ -24500,6 +24428,56 @@ void CvGameTextMgr::setProductionSpeedHelp(CvWStringBuffer& szBuffer,
 		{
 			szBuffer.append(L")");
 			szBuffer.append(gDLL->getText("TXT_KEY_COLOR_REVERT"));
+		}
+	}
+
+	if (eORDER == ORDER_CONSTRUCT)
+	{
+		BuildingTypes eBuilding = (BuildingTypes)eData1;
+
+		// doc: civic production modifier
+		FOR_EACH_ENUM(Civic)
+		{
+			int iProductionModifier = GC.getInfo(eLoopCivic).getBuildingProductionModifier(GC.getInfo(eBuilding).getBuildingClassType());
+			if (iProductionModifier == 0) continue;
+
+			if (pCity != NULL)
+			{
+				if (GET_PLAYER(pCity->getOwner()).isHasCivic(eLoopCivic)) szBuffer.append(gDLL->getText("TXT_KEY_COLOR_POSITIVE"));
+				else szBuffer.append(gDLL->getText("TXT_KEY_COLOR_NEGATIVE"));
+			}
+
+			if (bCivilopediaText)
+			{
+				szBuffer.append(NEWLINE);
+				szBuffer.append(CvWString::format(L"\n%c", gDLL->getSymbolID(BULLET_CHAR)));
+			}
+			else szBuffer.append(L" (");
+
+			if (iProductionModifier == 100) szBuffer.append(gDLL->getText("TXT_KEY_BUILDING_DOUBLE_SPEED_WITH", GC.getInfo(eLoopCivic).getTextKeyWide()));
+			else szBuffer.append(gDLL->getText("TXT_KEY_BUILDING_BUILDS_FASTER_WITH", iProductionModifier, GC.getInfo(eLoopCivic).getTextKeyWide()));
+
+			if (!bCivilopediaText) szBuffer.append(L")");
+
+			if (pCity != NULL) szBuffer.append(gDLL->getText("TXT_KEY_COLOR_REVERT"));
+		}
+
+		// doc: civics capital building production modifier
+		if (pCity != NULL && !bCivilopediaText)
+		{
+			CvCity* pCapital = GET_PLAYER(GC.getGame().getActivePlayer()).getCapitalCity();
+			int iCapitalBuildingProductionModifier = GET_PLAYER(GC.getGame().getActivePlayer()).getCapitalBuildingProductionModifier();
+			if (pCapital != NULL && iCapitalBuildingProductionModifier != 0)
+			{
+				if (!GC.getInfo(eBuilding).isNationalWonder() && !GC.getInfo(eBuilding).isWorldWonder() && GC.getInfo(eBuilding).getProductionCost() > 0)
+				{
+					szBuffer.append(gDLL->getText(pCapital->isHasRealBuilding(eBuilding) ? "TXT_KEY_COLOR_POSITIVE" : "TXT_KEY_COLOR_NEGATIVE"));
+					szBuffer.append(L" (");
+					szBuffer.append(gDLL->getText("TXT_KEY_BUILDING_BUILDS_FASTER_WITH_CAPITAL_BUILDING", iCapitalBuildingProductionModifier, GC.getInfo(eBuilding).getText(), pCapital->getName().c_str()));
+					szBuffer.append(L")");
+					szBuffer.append(gDLL->getText("TXT_KEY_COLOR_REVERT"));
+				}
+			}
 		}
 	}
 }

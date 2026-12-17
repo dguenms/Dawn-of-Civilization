@@ -6,7 +6,7 @@
 
 
 CvTechInfo::CvTechInfo() :
-m_iAdvisorType(NO_ADVISOR),
+m_eAdvisorType(NO_ADVISOR),
 m_iAIWeight(0),
 m_iAITradeModifier(0),
 m_iResearchCost(0),
@@ -292,7 +292,7 @@ bool CvTechInfo::read(CvXMLLoadUtility* pXML)
 	if (!base_t::read(pXML))
 		return false;
 
-	pXML->SetInfoIDFromChildXmlVal(m_iAdvisorType, "Advisor");
+	pXML->SetInfoIDFromChildXmlVal(m_eAdvisorType, "Advisor");
 
 	pXML->GetChildXmlValByName(&m_iAIWeight, "iAIWeight");
 	pXML->GetChildXmlValByName(&m_iAITradeModifier, "iAITradeModifier");

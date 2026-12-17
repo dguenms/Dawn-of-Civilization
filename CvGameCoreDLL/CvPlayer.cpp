@@ -108,7 +108,6 @@ bool CvPlayer::initOtherData()
 		return false;
 	initAlerts(); // advc.210
 	setAlive(true);
-    // TODO: doc disables personality type assignment
 	changePersonalityType(); // advc.003q: Use BBAI subroutine
 
 	changeBaseFreeUnits(GC.getDefineINT("INITIAL_BASE_FREE_UNITS"));
@@ -291,8 +290,6 @@ void CvPlayer::uninit()
 {
 	m_triggersFired.clear();
 
-    m_buildingClassPreference.clear(); // doc: building class preference
-
 	// <advc.003p>
 	if(m_aszBonusHelp != NULL)
 	{
@@ -455,10 +452,6 @@ void CvPlayer::reset(PlayerTypes eID, bool bConstructorCall)
     m_iNoAnarchyTurns = 0; // doc
     m_iBirthYear = -1; // doc
 
-    m_iTakenTilesThreshold = 0; // doc
-    m_iDistanceSubtrahend = 0; // doc
-    m_iDistanceFactor = 0; // doc
-    m_iCompactnessModifier = 0; // doc
     m_iTargetDistanceValueModifier = 0; // doc
     m_iReligiousTolerance = 0; // doc
 
@@ -595,7 +588,6 @@ void CvPlayer::reset(PlayerTypes eID, bool bConstructorCall)
 		m_aVote.clear();
 		m_aUnitExtraCosts.clear();
 		m_triggersFired.clear();
-        m_buildingClassPreference.clear(); // doc
 		clearMessageCopies(); // advc.106b
 	}
 
@@ -1674,11 +1666,6 @@ void CvPlayer::acquireCity(CvCity* pOldCity, bool bConquest, bool bTrade, bool b
 	if (bConquest)
 		iCaptureGold = doCaptureGold(*pOldCity); // advc.003y: Moved into subroutine
 
-    // doc
-    // TODO: move to doCaptureGold
-    iCaptureGold *= (100 + getCaptureGoldModifier());
-    iCaptureGold /= 100;
-
 	// Deactivate vote sources before killing old city
 	FOR_EACH_ENUM(VoteSource)
 		pOldCity->processVoteSource(eLoopVoteSource, false);
@@ -1929,7 +1916,6 @@ void CvPlayer::acquireCity(CvCity* pOldCity, bool bConquest, bool bTrade, bool b
         if (!bTrade && kBuilding.getConquestProbability() == 0)
             continue;
         // doc: do not capture religious building if religion cannot spread
-        // TODO: RELIGION_SPREAD_NONE?
         if (!bTrade && kBuilding.getReligionType() != NO_RELIGION && getSpreadType(kCityPlot, kBuilding.getReligionType()) < RELIGION_SPREAD_NORMAL)
             continue;
         // doc: do not capture if not valid building location
@@ -1993,7 +1979,6 @@ void CvPlayer::acquireCity(CvCity* pOldCity, bool bConquest, bool bTrade, bool b
     kNewCity.setBuildingDamage(iTotalBuildingDamage);
 
     // doc: capture gold based on building damage
-	// TODO: move to doCaptureGold
     iCaptureGold += iTotalBuildingDamage * GC.getDefineINT("CAPTURE_GOLD_PER_BUILDING_COST") / 100;
 
     // doc: capture gold modifier
@@ -2002,7 +1987,6 @@ void CvPlayer::acquireCity(CvCity* pOldCity, bool bConquest, bool bTrade, bool b
 
     // doc: capture gold scales with game speed
     iCaptureGold = getTurns(iCaptureGold);
-    changeGold(iCaptureGold);
 
 	FOR_EACH_NON_DEFAULT_PAIR(aeiBuildingYieldChange, BuildingClass, YieldChangeMap)
 	{
@@ -2120,24 +2104,10 @@ void CvPlayer::acquireCity(CvCity* pOldCity, bool bConquest, bool bTrade, bool b
 		{	// auto raze based on game rules
 			if (kNewCity.isAutoRaze())
 			{
-                // TODO: advciv code should move to ::raze
-				/*if (iCaptureGold > 0)
-				{
-					CvWString szBuffer(gDLL->getText("TXT_KEY_MISC_PILLAGED_CITY",
-							iCaptureGold, kNewCity.getNameKey()));
-					gDLL->UI().addMessage(getID(), true, -1, szBuffer,
-							kNewCity.getPlot(), "AS2D_CITYRAZE",
-							MESSAGE_TYPE_MAJOR_EVENT_LOG_ONLY, // advc.106b
-							ARTFILEMGR.getInterfaceArtPath("WORLDBUILDER_CITY_EDIT"),
-							GC.getColorType("GREEN"));
-				}
-				kNewCity.doTask(TASK_RAZE);*/
                 kNewCity.raze(iCaptureGold);
 			}
 			else if (!isHuman())
 			{	// May delete kNewCity!
-                // TODO: different signature, may require merge
-				//AI().AI_conquerCity(kNewCity, abEverOwned.get(getID()));
                 AI().AI_conquerCity(kNewCity, eHighestCulturePlayer, iCaptureGold, abEverOwned.get(getID())); // doc
 			}
 			else
@@ -2171,10 +2141,6 @@ void CvPlayer::acquireCity(CvCity* pOldCity, bool bConquest, bool bTrade, bool b
 		{
 			// K-Mod: properly handle the case where python says we can't raze the city
 			keepCity(kNewCity);
-
-            // TODO: doc code to move into keepCity
-		    pNewCity->completeAcquisition(iCaptureGold);
-		    CvEventReporter::getInstance().cityAcquiredAndKept(getID(), pNewCity);
 		}
 	}
 	/*	<advc> I think a trade should trigger an acquired-and-kept Python event.
@@ -2193,9 +2159,7 @@ void CvPlayer::acquireCity(CvCity* pOldCity, bool bConquest, bool bTrade, bool b
 	}
 
     // doc: ensure starting flip creates a capital
-    // TODO: refactor
-    BuildingClassTypes eCapitalBuildingClass = (BuildingClassTypes)GC.getDefineINT("CAPITAL_BUILDINGCLASS");
-    if (!isMinorCiv() && !isBarbarian() && getBuildingClassCount(eCapitalBuildingClass) == 0)
+    if (!isMinorCiv() && !isBarbarian() && getBuildingClassCount(BUILDINGCLASS_PALACE) == 0)
     {
         findNewCapital();
     }
@@ -2240,10 +2204,11 @@ void CvPlayer::acquireCity(CvCity* pOldCity, bool bConquest, bool bTrade, bool b
 /*	advc: I've redirected calls that went directly to CvEventReporter here.
 	For any code that should run once it's decided that an acquired city
 	isn't going to be razed or liberated. */
-void CvPlayer::keepCity(CvCity& kCity)
+void CvPlayer::keepCity(CvCity& kCity, int iCaptureGold, bool bChooseProduction)
 {	// <advc.908b> Not until occupation ends
 	if (!kCity.isOccupation())
 		kCity.initTraitCulture(); // <advc.908b>
+	kCity.completeAcquisition(iCaptureGold, bChooseProduction);
 	CvEventReporter::getInstance().cityAcquiredAndKept(getID(), &kCity);
 	if (isHuman())
 		kCity.chooseProduction();
@@ -3028,7 +2993,7 @@ void CvPlayer::doTurn()
 	PROFILE_FUNC();
 
 	// rfc
-	if (m_bTurnPlayed)
+	if (isTurnPlayed())
 		return;
 
 	FAssert(isAlive());
@@ -3177,7 +3142,7 @@ void CvPlayer::doTurn()
 	CvEventReporter::getInstance().endPlayerTurn(iGameTurn, getID());
 
     // rfc
-    m_bTurnPlayed = true;
+	setTurnPlayed(true);
 }
 
 
@@ -4527,7 +4492,7 @@ DenialTypes CvPlayer::getTradeDenial(PlayerTypes eWhoTo, TradeData item) const
 	case TRADE_SLAVE:
 		CvUnit* pUnit = getUnit(item.m_iData);
 		if (pUnit != NULL)
-			return AI_slaveTrade(eWhoTo);
+			return AI().AI_slaveTrade(eWhoTo);
 		break;
 	}
 
@@ -5391,47 +5356,19 @@ bool CvPlayer::canFound(CvPlot const& kPlot, bool bTestVisible,
 			return false;
 	}
 	else // </advc.181>
-	if (kPlot.isOwned() && kPlot.getOwner() != getID())
+	if (kPlot.isOwned() && kPlot.getOwner() != getID() && (isFoundedFirstCity() || (isHuman() && getStartingPlot() != &kPlot)))
 	    return false;
     
 	// doc: birth protection
     if (!isMinorCiv() && !isBarbarian() && kPlot.isBirthProtected() && kPlot.getBirthProtected() != getID())
         return false;
+
 	// advc: Checks that don't depend on player moved into new function at CvPlot
 	if (!kPlot.canFound(bTestVisible,
 		bIgnoreFoW ? NO_TEAM : getTeam())) // advc.181
 	{
 		return false;
 	}
-
-    // TODO: move to CvPlot::canFound
-    if (kPlot.isFeature() && getCivilizationType() != CONGO) // doc: Congolese UP: can found in jungle
-    {
-        if (GC.getFeatureInfo(kPlot.getFeatureType()).isNoCity())
-        {
-            // Leoreth: can always found on one tile islands
-            if (kPlot.getArea().getNumTiles() > 1)
-            {
-                bool bCanRemove = false;
-				FOR_EACH_ENUM(Build)
-				{
-					if (GC.getInfo(eLoopBuild).isFeatureRemove(kPlot.getFeatureType()) && canBuild(kPlot, eLoopBuild))
-					{
-						bCanRemove = true;
-						break;
-					}
-				}
-
-                if (!bCanRemove)
-                    return false;
-            }
-        }
-    }
-
-    // TODO: move to CvPlot::canFound
-    // doc: in case of one city, allow it, so spawning players can't be pushed out and denied their capital
-    if (kPlot.isOwned() && kPlot.getOwner() != getID() && (isHuman() ? isFoundedFirstCity() || getStartingPlot() == &kPlot : isFoundedFirstCity()))
-        return false;
 
 	if (GC.getGame().isFinalInitialized() && getNumCities() > 0 &&
 		isOneCityChallenge())
@@ -5442,47 +5379,9 @@ bool CvPlayer::canFound(CvPlot const& kPlot, bool bTestVisible,
 	if (!GC.getPythonCaller()->cannotFoundCityOverride(kPlot, getID()))
         return false;
 
-    // doc: prevent AI from settling on food resources
-    // TODO: factor out?
-    if (!isHuman())
-    {
-        if (kPlot.isBonus() && GC.getInfo(kPlot.getBonusType()).getYieldChange(YIELD_FOOD) > 0)
-            return false;
-
-        // doc: before the Canadian birth
-        if (GC.getGame().getGameTurn() < getTurnForYear(GC.getCivilizationInfo(CANADA).getStartingYear()) + getTurns(5))
-        {
-            if (getCivilizationType() == AMERICA)
-            {
-                switch (kPlot.getRegionID())
-                {
-                case REGION_MARITIMES:
-                case REGION_QUEBEC:
-                case REGION_ONTARIO:
-                case REGION_AMERICAN_ARCTIC:
-                    return false;
-                }
-            }
-            else if (getCivilizationType() == FRANCE)
-            {
-                switch (kPlot.getRegionID())
-                {
-                case REGION_ONTARIO:
-                case REGION_AMERICAN_ARCTIC:
-                    return false;
-                }
-            }
-        }
-
-        // doc: before the Australian birth
-        if (getCivilizationType() != AUSTRALIA && isCivAlive(AUSTRALIA))
-        {
-            if (kPlot.getRegionID() == REGION_AUSTRALIA)
-            {
-                return false;
-            }
-        }
-    }
+    // doc: prevent AI from founding on food or certain birth areas
+	if (!isHuman() && !AI().AI_canFound(kPlot))
+		return false;
 
 	return true;
 }
@@ -5523,7 +5422,6 @@ void CvPlayer::found(int iX, int iY)
 	for (int i = 0; i < kCiv.getNumBuildings(); i++)
 	{
 		BuildingTypes eLoopBuilding = kCiv.buildingAt(i);
-        // TODO: change isFreeStartEraBuilding to use current era instead of start era
 		if(kGame.isFreeStartEraBuilding(eLoopBuilding))
 		{
 			if (pCity->canConstruct(eLoopBuilding))
@@ -5607,7 +5505,7 @@ void CvPlayer::found(int iX, int iY)
 
     // doc: turn played when founding first city
     if (isHuman() && getNumCities() == 1)
-        m_bTurnPlayed = false;
+        setTurnPlayed(false);
 
 	if (gPlayerLogLevel > 0 || /* advc.031c: */ gFoundLogLevel > 0) logBBAI("  Player %d (%S) founds new city %S at %d, %d", getID(), getCivilizationDescription(0), pCity->getName(0).GetCString(), iX, iY); // BETTER_BTS_AI_MOD, AI logging, 10/02/09, jdog5000
 }
@@ -5854,45 +5752,8 @@ bool CvPlayer::canConstruct(BuildingTypes eBuilding, bool bContinue, bool bTestV
     }
 
     // doc: prevent construction of victory wonders
-    // TODO: factor out?
-	if (!isHuman())
-	{
-		if (isHumanVictoryWonder(eBuilding, NOTRE_DAME, FRANCE)) return false;
-		else if (isHumanVictoryWonder(eBuilding, EIFFEL_TOWER, FRANCE)) return false;
-		else if (isHumanVictoryWonder(eBuilding, STATUE_OF_LIBERTY, FRANCE)) return false;
-
-		else if (isHumanVictoryWonder(eBuilding, BLUE_MOSQUE, OTTOMANS)) return false;
-		else if (isHumanVictoryWonder(eBuilding, TOPKAPI_PALACE, OTTOMANS)) return false;
-
-		else if (isHumanVictoryWonder(eBuilding, UNITED_NATIONS, AMERICA)) return false;
-		else if (isHumanVictoryWonder(eBuilding, PENTAGON, AMERICA)) return false;
-		else if (isHumanVictoryWonder(eBuilding, STATUE_OF_LIBERTY, AMERICA)) return false;
-
-		else if (isHumanVictoryWonder(eBuilding, SAN_MARCO_BASILICA, ITALY)) return false;
-		else if (isHumanVictoryWonder(eBuilding, SISTINE_CHAPEL, ITALY)) return false;
-		else if (isHumanVictoryWonder(eBuilding, SANTA_MARIA_DEL_FIORE, ITALY)) return false;
-
-		else if (isHumanVictoryWonder(eBuilding, UNIVERSITY_OF_SANKORE, MALI)) return false;
-
-		else if (isHumanVictoryWonder(eBuilding, MEZQUITA, MOORS)) return false;
-
-		else if (isHumanVictoryWonder(eBuilding, GREAT_COTHON, CARTHAGE)) return false;
-
-		else if (isHumanVictoryWonder(eBuilding, TEMPLE_OF_KUKULKAN, MAYA)) return false;
-
-		else if (isHumanVictoryWonder(eBuilding, WEMBLEY, BRAZIL)) return false;
-		else if (isHumanVictoryWonder(eBuilding, ITAIPU_DAM, BRAZIL)) return false;
-		else if (isHumanVictoryWonder(eBuilding, CRISTO_REDENTOR, BRAZIL)) return false;
-
-		else if (isHumanVictoryWonder(eBuilding, RED_FORT, MUGHALS)) return false;
-		else if (isHumanVictoryWonder(eBuilding, TAJ_MAHAL, MUGHALS)) return false;
-		else if (isHumanVictoryWonder(eBuilding, HARMANDIR_SAHIB, MUGHALS)) return false;
-
-		else if (isHumanVictoryWonder(eBuilding, SHWEDAGON_PAYA, BURMA)) return false;
-
-		else if (isHumanVictoryWonder(eBuilding, BOROBUDUR, JAVA)) return false;
-		else if (isHumanVictoryWonder(eBuilding, PRAMBANAN, JAVA)) return false;
-	}
+	if (!isHuman() && !AI().AI_canConstruct(eBuilding))
+		return false;
 
 	return true;
 }
@@ -6135,8 +5996,7 @@ int CvPlayer::getProductionNeeded(BuildingTypes eBuilding) const
     iProductionNeeded /= 100;
 
     // doc: palace cost scales with era
-    // TODO: refactor
-    if (kBuilding.getBuildingClassType() == GC.getDefineINT("BUILDINGCLASS_PALACE"))
+    if (kBuilding.getBuildingClassType() == BUILDINGCLASS_PALACE)
     {
         // ancient = 50%
         // classical = 75%
@@ -6203,7 +6063,6 @@ int CvPlayer::getProductionModifier(BuildingTypes eBuilding, bool bHurry) const
 	int iMultiplier = getProductionTraitModifier(eBuilding);
 	CvBuildingInfo const& kBuilding = GC.getInfo(eBuilding);
     // doc: civics modifier
-    // TODO: and others??
     if (!bHurry)
         iMultiplier += getBuildingProductionModifier(eBuilding);
     // doc: capital modifier
@@ -6679,6 +6538,17 @@ int CvPlayer::getImprovementUpgradeRate() const
 }
 
 
+bool CvPlayer::canRemoveFeature(CvPlot const& kPlot) const
+{
+	FOR_EACH_ENUM(Build)
+	{
+		if (GC.getInfo(eLoopBuild).isFeatureRemove(kPlot.getFeatureType()) && canBuild(kPlot, eLoopBuild))
+			return true;
+	}
+	return false;
+}
+
+
 int CvPlayer::calculateTotalYield(YieldTypes eYield,
 	bool bExludeCitiesInDisorder) const // advc.001 (for Financial Advisor)
 {
@@ -6793,9 +6663,14 @@ int CvPlayer::calculatePollution(PollutionFlags ePollution) const
 
 	FOR_EACH_CITY(pCity, *this)
 	{
+		int iBadBuildingHealth = pCity->totalBadBuildingHealth();
+		// doc: do not count plague unhealth
+		if (pCity->isHasRealBuilding(PLAGUE))
+			iBadBuildingHealth -= GC.getInfo(PLAGUE).getHealth();
+
 		// note: "bad health" values are negative, except for population!
 		iTotal -=
-				(pCity->totalBadBuildingHealth() * iBuildingWeight)
+				(iBadBuildingHealth * iBuildingWeight)
 				+ (pCity->getBonusBadHealth() * iBonusWeight)
 				+ (pCity->getPowerBadHealth() * iPowerWeight)
 				- (pCity->unhealthyPopulation() * iPopWeight);
@@ -6928,11 +6803,10 @@ int CvPlayer::calculateUnitCost(
 
 int CvPlayer::calculateUnitSupply(/* advc.004b: */ int iExtraOutsideUnits) const
 {
-	if(isAnarchy())
+	if (isAnarchy())
 		return 0;
 
     // doc: no unit supply for independents
-    // TODO: remove modifier from calculation
     if (isIndependent())
         return 0;
 
@@ -7681,14 +7555,9 @@ int CvPlayer::getCivicPercentAnger(CivicTypes eCivic, bool bIgnore) const
 	int iCount = 0;
 	int iPossibleCount = 0;
 	// <advc.155> Don't skip our teammates (but do skip unmet civs)
-	for (PlayerIter<CIV_ALIVE,KNOWN_TO> itOther(getTeam());
+	for (PlayerIter<MAJOR_CIV,KNOWN_TO> itOther(getTeam());
 		itOther.hasNext(); ++itOther)
 	{
-        // doc: exclude minors
-        // TODO: change to flag
-        if (itOther->isMinorCiv())
-            continue;
-
 		if (itOther->getID() == getID())
 			continue; // </advc.155>
 		if (itOther->getCivics(eCivicOption) == eCivic)
@@ -7841,9 +7710,9 @@ void CvPlayer::foundReligion(ReligionTypes eReligion, ReligionTypes eSlotReligio
 		int iValue = 10;
 		iValue += pLoopCity->getPopulation();
 		iValue += SyncRandNum(GC.getDefineINT("FOUND_RELIGION_CITY_RAND"));
-        if (eReligion != BUDDHISM && eReligion != TAOISM) // doc: exclude Buddhism and Taoism // TODO: use derived property?
+        if (eReligion != BUDDHISM && eReligion != TAOISM) // doc: exclude Buddhism and Taoism
     		iValue /= pLoopCity->getReligionCount() + 1;
-        if (pLoopCity->isHolyCity()) // doc: not holy city // TODO: use predecessor?
+        if (pLoopCity->isHolyCity()) // doc: not holy city
             iValue /= 10;
 		if (pLoopCity->isCapital()) // rfc: reduce impact
         {
@@ -7972,15 +7841,10 @@ void CvPlayer::foundCorporation(CorporationTypes eCorporation)
 }
 
 
-// TODO: golden age is always ignored so refactor the signature
-int CvPlayer::getCivicAnarchyLength(CivicMap const& kNewCivics,
-	bool bIgnoreGoldenAge) const // advc.132
+int CvPlayer::getCivicAnarchyLength(CivicMap const& kNewCivics) const
 {
 	int const iMaxAnarchyTurns = getMaxAnarchyTurns(); // advc
 	if (iMaxAnarchyTurns == 0)
-		return 0;
-    // doc: always ignore golden age
-    if (isGoldenAge())
 		return 0;
 
 	int iAnarchyLength = 0;
@@ -8017,13 +7881,9 @@ int CvPlayer::getCivicAnarchyLength(CivicMap const& kNewCivics,
 }
 
 
-// TODO: should never ignore golden age, check usecase
-int CvPlayer::getReligionAnarchyLength(/* advc.132: */ bool ignoreGoldenAge) const
+int CvPlayer::getReligionAnarchyLength() const
 {
-	if(getMaxAnarchyTurns() == 0)
-		return 0;
-
-	if(/* <advc.132> */ !ignoreGoldenAge && /* </advc.132> */ isGoldenAge())
+	if (getMaxAnarchyTurns() == 0)
 		return 0;
 
     // doc: no state religion anarchy effect
@@ -8179,7 +8039,6 @@ int CvPlayer::greatPeopleThreshold(bool bMilitary) const
 	iThreshold /= 100;
 
     // doc: civilization modifiers
-    // TODO: check with overlap below
     iThreshold *= getModifier(MODIFIER_GREAT_PEOPLE_THRESHOLD);
     iThreshold /= 100;
 
@@ -8402,7 +8261,6 @@ void CvPlayer::changeGoldenAgeTurns(int iChange)
 	FAssert(getGoldenAgeTurns() >= 0);
 
     // doc: Amber Room effect
-    // TODO: refactor
     for (PlayerIter<MAJOR_CIV> it; it.hasNext(); ++it)
     {
         CvPlayer& kObs = *it;
@@ -8561,7 +8419,6 @@ void CvPlayer::changeAnarchyTurns(int iChange) // advc: Refactored
 }
 
 
-// TODO: override header definition
 int CvPlayer::getMaxAnarchyTurns() const
 {
     // doc: no anarchy effect
@@ -8946,26 +8803,19 @@ void CvPlayer::setHighestUnitLevel(int iNewValue)
 }
 
 // doc
-// TODO: move to header
-int CvPlayer::getHighestNavalUnitLevel() const
-{
-	return m_iHighestNavalUnitLevel;
-}
-
-// doc
 void CvPlayer::setHighestNavalUnitLevel(int iNewValue)
 {
 	m_iHighestNavalUnitLevel = iNewValue;
 	FAssert(getHighestNavalUnitLevel() >= 0);
 }
 
-// TODO: override in header
 int CvPlayer::getMaxConscript() const
 {
 	int iConscript = m_iMaxConscript;
 
 	// Turkish UP: two extra conscripts (in cities with non-state religions)
-	if (getCivilizationType() == OTTOMANS) iConscript += 2;
+	if (getCivilizationType() == OTTOMANS) 
+		iConscript += 2;
 
 	return iConscript;
 }
@@ -9073,13 +8923,6 @@ void CvPlayer::changeCorporationMaintenanceModifier(int iChange)
 }
 
 // doc
-// TODO: move to header
-int CvPlayer::getCorporationCommerceModifier() const
-{
-	return m_iCorporationCommerceModifier;
-}
-
-// doc
 void CvPlayer::changeCorporationCommerceModifier(int iChange)
 {
 	if (iChange != 0)
@@ -9091,13 +8934,6 @@ void CvPlayer::changeCorporationCommerceModifier(int iChange)
 }
 
 // doc
-// TODO: move to header
-int CvPlayer::getCorporationUnhappinessModifier() const
-{
-	return m_iCorporationUnhappinessModifier;
-}
-
-// doc
 void CvPlayer::changeCorporationUnhappinessModifier(int iChange)
 {
 	if (iChange != 0)
@@ -9106,13 +8942,6 @@ void CvPlayer::changeCorporationUnhappinessModifier(int iChange)
 
 		updateCorporation();
 	}
-}
-
-// doc
-// TODO: move to header
-int CvPlayer::getProcessModifier() const
-{
-	return m_iProcessModifier;
 }
 
 // doc
@@ -9230,14 +9059,6 @@ void CvPlayer::changeLargestCityHappiness(int iChange)
 
 
 // doc
-// TODO: move to header
-int CvPlayer::getCulturedCityFreeSpecialists() const
-{
-	return m_iCulturedCityFreeSpecialists;
-}
-
-
-// doc
 void CvPlayer::changeCulturedCityFreeSpecialists(int iChange)
 {
 	if (iChange != 0)
@@ -9330,22 +9151,6 @@ void CvPlayer::changeFreeSpecialist(int iChange)
 
 
 // doc
-// TODO: move to header
-int CvPlayer::getNoForeignTradeModifierCount() const
-{
-    return m_iNoForeignTradeModifierCount;
-}
-
-
-// doc
-// TODO: move to header
-bool CvPlayer::isNoForeignTradeModifier() const
-{
-    return (getNoForeignTradeModifierCount() > 0);
-}
-
-
-// doc
 void CvPlayer::changeNoForeignTradeModifierCount(int iChange)
 {
     if (iChange != 0)
@@ -9414,14 +9219,6 @@ void CvPlayer::changeTradeRoutes(int iChange)
 
 
 // doc
-// TODO: move to header
-int CvPlayer::getDefensivePactTradeModifier() const
-{
-	return m_iDefensivePactTradeModifier;
-}
-
-
-// doc
 void CvPlayer::changeDefensivePactTradeModifier(int iChange)
 {
 	if (iChange != 0)
@@ -9430,14 +9227,6 @@ void CvPlayer::changeDefensivePactTradeModifier(int iChange)
 
 		updateTradeRoutes();
 	}
-}
-
-
-// doc
-// TODO: move to header
-int CvPlayer::getVassalTradeModifier() const
-{
-	return m_iVassalTradeModifier;
 }
 
 
@@ -9454,28 +9243,12 @@ void CvPlayer::changeVassalTradeModifier(int iChange)
 
 
 // doc
-// TODO: move to header
-int CvPlayer::getCaptureGoldModifier() const
-{
-	return m_iCaptureGoldModifier;
-}
-
-
-// doc
 void CvPlayer::changeCaptureGoldModifier(int iChange)
 {
 	if (iChange != 0)
 	{
 		m_iCaptureGoldModifier += iChange;
 	}
-}
-
-
-// doc
-// TODO: move to header
-int CvPlayer::getCapitalBuildingProductionModifier() const
-{
-	return m_iCapitalBuildingProductionModifier;
 }
 
 
@@ -9493,14 +9266,6 @@ void CvPlayer::changeCapitalBuildingProductionModifier(int iChange)
 	}
 }
 
-
-// doc
-// TODO: move to header
-bool CvPlayer::isSlavery() const
-{
-	return m_iSlaveryCount > 0;
-}
-
 // doc
 void CvPlayer::changeSlaveryCount(int iChange)
 {
@@ -9508,23 +9273,9 @@ void CvPlayer::changeSlaveryCount(int iChange)
 }
 
 // doc
-// TODO: move to header
-bool CvPlayer::isNoSlavery() const
-{
-	return m_iNoSlaveryCount > 0;
-}
-
-// doc
 void CvPlayer::changeNoSlaveryCount(int iChange)
 {
 	m_iNoSlaveryCount += iChange;
-}
-
-// doc
-// TODO: move to header
-bool CvPlayer::isColonialSlavery() const
-{
-	return m_iColonialSlaveryCount > 0;
 }
 
 // doc
@@ -9558,7 +9309,6 @@ void CvPlayer::setConversionTimer(int iNewValue)
 }
 
 
-// TODO: overrides header
 bool CvPlayer::isStateReligion() const
 {
     // doc: minors and barbarians have no state religion
@@ -9598,7 +9348,6 @@ void CvPlayer::changeStateReligionCount(int iChange)
 }
 
 
-// TODO: override header
 bool CvPlayer::isNoNonStateReligionSpread() const
 {
     return !isMinorCiv() && getNoNonStateReligionSpreadCount() > 0;
@@ -9918,65 +9667,57 @@ void CvPlayer::setCombatExperience(int iExperience)
 }
 
 // doc
-// TODO: move to header
-int CvPlayer::getEspionageExperience() const
+void CvPlayer::setEspionageExperience(int iExperience)
 {
-	return m_iEspionageExperience;
+	if (getEspionageExperience() == iExperience) return;
+
+	m_iEspionageExperience = iExperience;
+
+	checkGreatSpy();
 }
 
 // doc
-// TODO: refactor
-void CvPlayer::setEspionageExperience(int iExperience)
+void CvPlayer::checkGreatSpy()
 {
-	FAssert(iExperience >= 0);
+	if (isBarbarian()) return;
 
-	if (iExperience != getEspionageExperience())
+	int iExperienceThreshold = greatSpyThreshold();
+	if (iExperienceThreshold == 0) return;
+	if (getEspionageExperience() < iExperienceThreshold) return;
+
+	CvUnit* pBestSpy = findBestSpy();
+	if (pBestSpy == NULL) return;
+
+	UnitTypes eGreatSpy = (UnitTypes)GC.getInfoTypeForString("UNIT_GREAT_SPY");
+	createGreatPeople(eGreatSpy, false, true, pBestSpy->getPlot());
+
+	setEspionageExperience(getEspionageExperience() - iExperienceThreshold);
+	pBestSpy->kill(false);
+
+	gDLL->getInterfaceIFace()->addMessage(getID(), true, GC.getEVENT_MESSAGE_TIME(), 
+		gDLL->getText("TXT_KEY_MISC_SPY_UPGRADED"), "AS2D_UNIT_GREATPEOPLE", MESSAGE_TYPE_MAJOR_EVENT, 
+		GC.getUnitInfo(eGreatSpy).getButton(), GC.getColorType("WHITE"), pBestSpy->getX(), pBestSpy->getY(), true, true);
+}
+
+// doc
+CvUnit* CvPlayer::findBestSpy() const
+{
+	CvUnit* pBestSpy = NULL;
+	int iBestExperience = -MAX_INT;
+
+	FOR_EACH_UNIT_VAR(pLoopUnit, *this)
 	{
-		m_iEspionageExperience = iExperience;
+		if (!pLoopUnit->isSpy()) continue;
 
-		if (!isBarbarian())
+		int iExperience = pLoopUnit->getExperience();
+		if (iExperience > iBestExperience)
 		{
-			int iExperienceThreshold = greatSpyThreshold();
-			if (m_iEspionageExperience >= iExperienceThreshold && iExperienceThreshold > 0)
-			{
-				// Leoreth: select the best Spy to be upgraded to a Great Spy
-				CvUnit* pBestSpy = NULL;
-				int iBestExperience = -MAX_INT;
-				int iLoop;
-				for (CvUnit* pLoopUnit = firstUnit(&iLoop); pLoopUnit != NULL; pLoopUnit = nextUnit(&iLoop))
-				{
-					if (pLoopUnit->isSpy())
-					{
-						int iExperience = pLoopUnit->getExperience();
-
-						if (iExperience > iBestExperience)
-						{
-							pBestSpy = pLoopUnit;
-							iBestExperience = iExperience;
-						}
-					}
-				}
-
-				if (pBestSpy)
-				{
-                    // edead: start unit class fix for Great Generals
-					int iI;
-					for (iI = 0; iI < GC.getNumUnitInfos(); iI++)
-					{
-						if (GC.getUnitInfo((UnitTypes)iI).getEspionagePoints() > 0)
-						{
-							break;
-						}
-					}
-					UnitTypes eGreatSpyType = ((UnitTypes)(GC.getCivilizationInfo(getCivilizationType()).getCivilizationUnits((UnitClassTypes)(GC.getUnitInfo((UnitTypes)iI).getUnitClassType()))));
-					createGreatPeople(eGreatSpyType, false, true, pBestSpy->getPlot());
-					pBestSpy->kill(false);
-					gDLL->getInterfaceIFace()->addMessage(getID(), true, GC.getEVENT_MESSAGE_TIME(), gDLL->getText("TXT_KEY_MISC_SPY_UPGRADED"), "AS2D_UNIT_GREATPEOPLE", MESSAGE_TYPE_MAJOR_EVENT, GC.getUnitInfo(eGreatSpyType).getButton(), (ColorTypes)GC.getInfoTypeForString("COLOR_WHITE"), pBestSpy->getX(), pBestSpy->getY(), true, true);
-					setEspionageExperience(getEspionageExperience() - iExperienceThreshold);
-				}
-			}
+			pBestSpy = pLoopUnit;
+			iBestExperience = iExperience;
 		}
 	}
+
+	return pBestSpy;
 }
 
 // doc
@@ -10161,7 +9902,7 @@ void CvPlayer::verifyAlive()
 		if (getNumCities() > 0 || getNumUnits() > 0)
         {
 			setAlive(true);
-            m_bTurnPlayed = true; // doc
+			setTurnPlayed(true); // doc
         }
 		return;
 	}
@@ -10415,7 +10156,7 @@ void CvPlayer::setTurnActive(bool bNewValue, bool bDoTurn)
 				{
 					for (int iI = getID() + 1; iI < MAX_PLAYERS; iI++)
 					{
-						if (GET_PLAYER((PlayerTypes)iI).isAlive() && !GET_PLAYER((PlayerTypes)iI).m_bTurnPlayed)
+						if (GET_PLAYER((PlayerTypes)iI).isAlive() && !GET_PLAYER((PlayerTypes)iI).isTurnPlayed())
 						{
 							if (kGame.isPbem() && GET_PLAYER((PlayerTypes)iI).isHuman())
 							{
@@ -10673,7 +10414,6 @@ void CvPlayer::setCivilization(CivilizationTypes eCivilization)
 }
 
 // rfc
-// TODO: used?
 void CvPlayer::setHandicapType(HandicapTypes eHandicap)
 {
 	GC.getInitCore().setHandicap(getID(), eHandicap);
@@ -10681,13 +10421,10 @@ void CvPlayer::setHandicapType(HandicapTypes eHandicap)
 
 
 // doc (edead)
-// TODO: overlap with setCivilization
 void CvPlayer::setCivilizationType(CivilizationTypes eCivilization)
 {
-	if (getCivilizationType() == eCivilization || eCivilization == NO_CIVILIZATION)
-	{
-		return;
-	}
+	if (getCivilizationType() == eCivilization) return; 
+	if (eCivilization == NO_CIVILIZATION) return;
 
 	applyCivilization(getCivilizationType(), -1);
 	applyCivilization(eCivilization, 1);
@@ -10763,6 +10500,13 @@ void CvPlayer::applyCivilization(CivilizationTypes eCivilization, int iChange)
 	// doc: Mande UP: can trade across desert
 	if (eCivilization == MALI)
 		GET_TEAM(getTeam()).changeTerrainTradeCount(TERRAIN_DESERT, iChange);
+
+	// doc: Iranian UP: +2 research and culture from state religion buildings
+	if (eCivilization == IRAN)
+	{
+		changeStateReligionBuildingCommerce(COMMERCE_RESEARCH, 2 * iChange);
+		changeStateReligionBuildingCommerce(COMMERCE_CULTURE, 2 * iChange);
+	}
 }
 
 
@@ -11404,19 +11148,6 @@ void CvPlayer::changeStateReligionBuildingCommerce(CommerceTypes eCommerce, int 
 }
 
 
-int CvPlayer::getStateReligionBuildingCommerce(CommerceTypes eCommerce) const
-{
-    // doc: Iranian UP: +2 research and culture from state religion buildings
-    // TODO: move to applyCivilization?
-    if (getCivilizationType() == IRAN && (eCommerce == COMMERCE_CULTURE || eCommerce == COMMERCE_RESEARCH))
-    {
-        return m_aiStateReligionBuildingCommerce.get(eCommerce); + 2;
-    }
-
-	return m_aiStateReligionBuildingCommerce.get(eCommerce);
-}
-
-
 void CvPlayer::changeSpecialistExtraCommerce(CommerceTypes eCommerce, int iChange)
 {
 	if (iChange != 0)
@@ -11972,7 +11703,7 @@ int CvPlayer::getSingleCivicUpkeep(CivicTypes eCivic, bool bIgnoreAnarchy,
 
 	int iUpkeep = 0;
 	iUpkeep += (std::max(0, iTotalPopulation +
-			(iExtraCities * CvCity::initialPopulation()) + // advc.004b
+			(iExtraCities * CvCity::initialPopulation(getID())) + // advc.004b
 			iUPKEEP_POPULATION_OFFSET - GC.getInfo(eCivic).getCivicOptionType()) *
 			GC.getInfo((UpkeepTypes)GC.getInfo(eCivic).getUpkeep()).
 			getPopulationPercent()) / 100;
@@ -12545,26 +12276,6 @@ void CvPlayer::deleteSelectionGroup(int iID)
 	#endif
 	m_selectionGroups.removeAt(iID);
 	FAssertMsg(bRemoved, "could not find group, delete failed");
-}
-
-// TODO: used?
-void CvPlayer::separateAttackCitySelectionGroups()
-{
-	FOR_EACH_GROUP_VAR(pGroup, *this)
-	{
-		if (pGroup->getHeadUnit() != NULL)
-		{
-			switch (pGroup->getHeadUnit()->AI_getUnitAIType())
-			{
-			case UNITAI_ATTACK_CITY:
-			case UNITAI_ATTACK_CITY_LEMMING:
-				pGroup->AI().AI_makeForceSeparate();
-				break;
-			default:
-				;
-			}
-		}
-	}
 }
 
 EventTriggeredData* CvPlayer::firstEventTriggered(int *pIterIdx, bool bRev) const
@@ -13341,14 +13052,9 @@ int CvPlayer::getEspionageSpending(TeamTypes eAgainstTeam) const
 	// Split up Espionage Point budget based on weights (if any weights have been assigned)
 	if (iTotalWeight > 0)
 	{
-		for (TeamIter<CIV_ALIVE,OTHER_KNOWN_TO> itOther(getTeam());
+		for (TeamIter<MAJOR_CIV,OTHER_KNOWN_TO> itOther(getTeam());
 			itOther.hasNext(); ++itOther)
 		{
-            // doc: exclude minors
-            // TODO: turn into flag
-            if (itOther->isMinorCiv())
-                continue;
-
 			int iChange = iTotalPoints *
 					getEspionageSpendingWeightAgainstTeam(itOther->getID()) / iTotalWeight;
 			iAvailablePoints -= iChange;
@@ -15441,8 +15147,8 @@ int CvPlayer::getAdvancedStartImprovementCost(ImprovementTypes eImprovement, boo
 			FOR_EACH_ENUM(Build)
 			{
 				CvBuildInfo const& kBuild = GC.getInfo(eLoopBuild);
-				ImprovementTypes eLoopImprovement = (ImprovementTypes)kBuild.getImprovement();
-				if (eImprovement == eLoopImprovement && canBuild(*pPlot, eLoopBuild, false, pPlot->getBirthProtected() == getID())) // doc: only in birth area // TODO: check canBuild signature
+				ImprovementTypes eLoopImprovement = kBuild.getImprovement();
+				if (eImprovement == eLoopImprovement && canBuild(*pPlot, eLoopBuild, false, pPlot->getBirthProtected() == getID())) // doc: only in birth area
 				{
 					bValid = true;
 					FeatureTypes eFeature = pPlot->getFeatureType();
@@ -15742,6 +15448,11 @@ int CvPlayer::doCaptureGold(CvCity const& kOldCity) // "old": city still fully i
 			iCaptureGold /= iCAPTURE_GOLD_MAX_TURNS;
 		}
 	}
+
+	// doc
+	iCaptureGold *= 100 + getCaptureGoldModifier();
+	iCaptureGold /= 100;
+
 	changeGold(iCaptureGold);
 	return iCaptureGold;
 } // </advc.003y>
@@ -15929,113 +15640,32 @@ void CvPlayer::setPbemNewTurn(bool bNew)
 }
 
 // rfc
-// TODO: refactor
-void CvPlayer::setFlag(CvWString s)
+void CvPlayer::setFlag(CvWString const szFlagDecal)
 {
-	GC.getInitCore().setFlagDecal( getID(), s );
+	GC.getInitCore().setFlagDecal(getID(), szFlagDecal);
 }
 
 // rfc
-// TODO: refactor
-void CvPlayer::setLeader(int i)
+void CvPlayer::setLeader(LeaderHeadTypes eLeader)
 {
-	if ((LeaderHeadTypes)i != getLeader())
-	{
-		GC.getInitCore().setLeader((PlayerTypes)getID(), (LeaderHeadTypes)i );
-		GC.getInitCore().setLeaderName(getID(), GC.getLeaderHeadInfo(getLeaderType()).getDescription(0));
-		setPersonalityType((LeaderHeadTypes)i); //Rhye
-	}
+	if (getLeader() == eLeader) return;
+
+	GC.getInitCore().setLeader(getID(), eLeader);
+	GC.getInitCore().setLeaderName(getID(), GC.getInfo(eLeader).getDescription());
+
+	setPersonalityType(eLeader);
 }
 
 // rfc
-// TODO: refactor
-void CvPlayer::setLeaderName(CvWString name)
+void CvPlayer::setLeaderName(CvWString const szLeaderName)
 {
-	GC.getInitCore().setLeaderName(getID(), name);
+	GC.getInitCore().setLeaderName(getID(), szLeaderName);
 }
 
 // rfc
-// TODO: refactor
 LeaderHeadTypes CvPlayer::getLeader()
 {
-	return GC.getInitCore().getLeader((PlayerTypes)getID());
-}
-
-
-// rfc
-// TODO: used?
-// TODO: refactor
-void CvPlayer::reinit( PlayerTypes eID, LeaderHeadTypes prevLeader, bool doReset )
-{
-	if (doReset)
-	{
-		//--------------------------------
-		// Init saved data
-		reset(eID);
-
-		//--------------------------------
-		// Init containers
-		m_plotGroups.init();
-
-		m_cities.init();
-
-		m_units.init();
-
-		m_selectionGroups.init();
-	}
-
-	//--------------------------------
-	// Init non-saved data
-	setupGraphical();
-
-	//--------------------------------
-	// Init other game data
-	//FAssert(getTeam() != NO_TEAM);
-	//GET_TEAM(getTeam()).changeNumMembers(1);
-
-	if(GC.getInitCore().getSlotStatus(getID()) == SS_TAKEN || GC.getInitCore().getSlotStatus(getID()) == SS_COMPUTER)
-	{
-		//setAlive(true);
-
-		// Set civ perks
-		// Should already be set?
-		if (doReset)
-		{
-			changeBaseFreeUnits(GC.getDefineINT("INITIAL_BASE_FREE_UNITS"));
-			changeBaseFreeMilitaryUnits(GC.getDefineINT("INITIAL_BASE_FREE_MILITARY_UNITS"));
-			changeFreeUnitsPopulationPercent(GC.getDefineINT("INITIAL_FREE_UNITS_POPULATION_PERCENT"));
-			changeFreeMilitaryUnitsPopulationPercent(GC.getDefineINT("INITIAL_FREE_MILITARY_UNITS_POPULATION_PERCENT"));
-			changeGoldPerUnit(GC.getDefineINT("INITIAL_GOLD_PER_UNIT"));
-			changeTradeRoutes(GC.getDefineINT("INITIAL_TRADE_ROUTES"));
-			changeStateReligionHappiness(GC.getDefineINT("INITIAL_STATE_RELIGION_HAPPINESS"));
-			changeNonStateReligionHappiness(GC.getDefineINT("INITIAL_NON_STATE_RELIGION_HAPPINESS"));
-		}
-
-		FOR_EACH_ENUM(Yield)
-		{
-			changeTradeYieldModifier(eLoopYield, GC.getYieldInfo(eLoopYield).getTradeModifier());
-			updateExtraYieldThresholds(eLoopYield);
-		}
-
-		FOR_EACH_ENUM(Commerce)
-		{
-			setCommercePercent(eLoopCommerce, GC.getCommerceInfo(eLoopCommerce).getInitialPercent());
-		}
-
-		updateMaxAnarchyTurns();
-
-		// sets up civics to what's in XML
-		// do this or no?
-		if (doReset)
-		{
-			FOR_EACH_ENUM(CivicOption)
-			{
-				setCivics(eLoopCivicOption, (CivicTypes)GC.getInfo(getCivilizationType()).getCivilizationInitialCivics(eLoopCivicOption));
-			}
-		}
-	}
-
-	AI().AI_init();
+	return GC.getInitCore().getLeader(getID());
 }
 
 // read object from a stream. used during load
@@ -16206,10 +15836,6 @@ void CvPlayer::read(FDataStreamBase* pStream)
     pStream->Read(&m_iNoAnarchyTurns); // doc
     pStream->Read(&m_iBirthYear); // doc
 
-    pStream->Read(&m_iTakenTilesThreshold); // doc
-    pStream->Read(&m_iDistanceSubtrahend); // doc
-    pStream->Read(&m_iDistanceFactor); // doc
-    pStream->Read(&m_iCompactnessModifier); // doc
     pStream->Read(&m_iTargetDistanceValueModifier); // doc
     pStream->Read(&m_iReligiousTolerance); // doc
 
@@ -16276,7 +15902,7 @@ void CvPlayer::read(FDataStreamBase* pStream)
 	// <advc.091>
 	m_abEverSeenDemographics.read(pStream);
 	m_abLoyalMember.read(pStream);
-	m_abSpecialUnitValid.read(pStream); // doc // TODO: renamed
+	m_abSpecialUnitValid.read(pStream); // doc
 	m_aeCivics.read(pStream);
 	m_aeeiSpecialistExtraYield.read(pStream);
 	m_aeeiImprovementYieldChange.read(pStream);
@@ -16670,10 +16296,6 @@ void CvPlayer::write(FDataStreamBase* pStream)
 	pStream->Write(m_iNoAnarchyTurns); // doc
 	pStream->Write(m_iBirthYear); // doc
 
-	pStream->Write(m_iTakenTilesThreshold); // doc
-	pStream->Write(m_iDistanceSubtrahend); // doc
-	pStream->Write(m_iDistanceFactor); // doc
-	pStream->Write(m_iCompactnessModifier); // doc
 	pStream->Write(m_iTargetDistanceValueModifier); // doc
 	pStream->Write(m_iReligiousTolerance); // doc
 
@@ -16736,11 +16358,11 @@ void CvPlayer::write(FDataStreamBase* pStream)
 	m_aiHasCorporationCount.write(pStream);
 	m_aiUpkeepCount.write(pStream);
 	m_aiSpecialistValidCount.write(pStream);
-	m_aiTechPreference.write(pStream); // doc // TODO: renamed
+	m_aiTechPreference.write(pStream); // doc
 	m_abResearchingTech.write(pStream);
 	m_abEverSeenDemographics.write(pStream); // advc.091
 	m_abLoyalMember.write(pStream);
-	m_abSpecialUnitValid.write(pStream); // doc // TODO: renamed
+	m_abSpecialUnitValid.write(pStream); // doc
 	m_aeCivics.write(pStream);
 	m_aeeiSpecialistExtraYield.write(pStream);
 	m_aeeiImprovementYieldChange.write(pStream);
@@ -19214,11 +18836,10 @@ bool CvPlayer::getSplitEmpireLeaders(CivLeaderArray& kLeaders) const
 /*  advc: Don't want to use area ids in parameter lists in general.
 	This wrapper is needed, however, for CvMessageData. */
 // doc: split empire to civilization
-// TODO: type?
 bool CvPlayer::splitEmpire(CivilizationTypes eNewCivilization)
 {
-    if (eNewCivilization == NO_CIVILIZATION || eNewCivilization == getCivilizationType())
-        return false;
+	if (eNewCivilization == NO_CIVILIZATION) return false; 
+	if (eNewCivilization == getCivilizationType()) return false;
 
     // doc: continue via event
     CvEventReporter::getInstance().releasedCivilization(getID(), eNewCivilization);
@@ -22139,13 +21760,6 @@ EraTypes CvPlayer::getSoundtrackEra()
 }
 
 // doc
-// TODO: header?
-int CvPlayer::getInitialBirthTurn() const
-{
-	return m_iInitialBirthTurn;
-}
-
-// doc
 void CvPlayer::setInitialBirthTurn(int iNewValue)
 {
 	m_iInitialBirthTurn = iNewValue;
@@ -22154,46 +21768,9 @@ void CvPlayer::setInitialBirthTurn(int iNewValue)
 }
 
 // doc
-// TODO: header?
-int CvPlayer::getLastBirthTurn() const
-{
-	return m_iLastBirthTurn;
-}
-
-// doc
 void CvPlayer::setLastBirthTurn(int iNewValue)
 {
 	m_iLastBirthTurn = iNewValue;
-}
-
-// doc (edead): slave trade
-// TODO: move to AI
-DenialTypes CvPlayer::AI_slaveTrade(PlayerTypes ePlayer) const
-{
-	if (GET_TEAM(ePlayer).isAtWar(getTeam()))
-		return NO_DENIAL;
-	if (GET_TEAM(getTeam()).isVassal(TEAMID(ePlayer)))
-		return NO_DENIAL;
-	if (isHuman())
-		return NO_DENIAL;
-	if (GET_PLAYER(ePlayer).getTeam() == getTeam())
-		return NO_DENIAL;
-	if (!GET_PLAYER(ePlayer).canBuySlaves())
-		return DENIAL_NO_GAIN;
-	// AI needs to be able to use slaves
-	if (!GET_PLAYER(ePlayer).isHuman() && !GET_PLAYER(ePlayer).canUseSlaves())
-		return DENIAL_NO_GAIN;
-	if (GET_TEAM(getTeam()).AI_getWorstEnemy() == GET_PLAYER(ePlayer).getTeam())
-		return DENIAL_WORST_ENEMY;
-	if (GET_TEAM(getTeam()).AI_isSneakAttackPreparing(GET_PLAYER(ePlayer).getTeam()))
-		return DENIAL_MYSTERY;
-
-	// TODO: use personality?
-	AttitudeTypes eAttitude = AI().AI_getAttitude(ePlayer);
-	if (eAttitude <= ATTITUDE_ANNOYED)
-		return DENIAL_ATTITUDE;
-
-	return NO_DENIAL;
 }
 
 // doc
@@ -22203,7 +21780,6 @@ bool CvPlayer::hasCivic(CivicTypes eCivic) const
 }
 
 // doc
-// TODO: AI?
 TeamTypes CvPlayer::getWorstEnemy() const
 {
 	return GET_TEAM(getTeam()).AI_getWorstEnemy();
@@ -22383,16 +21959,8 @@ const CvCity* CvPlayer::findSlaveCity() const
 	if (lViableCities.empty())
 		return getCapitalCity();
 
-	// TODO: refactor
-	int iRand = GC.getGame().getSorenRandNum(lViableCities.size(), "Select random colony.");
+	int iRand = SyncRandNum(lViableCities.size());
 	return lViableCities[iRand];
-}
-
-// doc
-// TODO: header?
-int CvPlayer::getNoAnarchyTurns() const
-{
-	return m_iNoAnarchyTurns;
 }
 
 // doc
@@ -22457,13 +22025,6 @@ void CvPlayer::resetTechPreferences()
 }
 
 // doc
-// TODO: header?
-EraTypes CvPlayer::getStartingEra() const
-{
-	return m_eStartingEra;
-}
-
-// doc
 void CvPlayer::setStartingEra(EraTypes eNewValue)
 {
 	m_eStartingEra = eNewValue;
@@ -22513,7 +22074,6 @@ bool CvPlayer::isNeighbor(PlayerTypes ePlayer)
 }
 
 // doc
-// TODO: AI?
 int CvPlayer::AI_getTargetDistanceValueModifier() const
 {
 	return m_iTargetDistanceValueModifier;
@@ -22526,7 +22086,6 @@ void CvPlayer::setTargetDistanceValueModifier(int iNewValue)
 }
 
 // doc
-// TODO: AI?
 int CvPlayer::AI_getReligiousTolerance() const
 {
 	return m_iReligiousTolerance;
@@ -22653,13 +22212,6 @@ bool CvPlayer::isDistantSpread(CvCity const& kCity, ReligionTypes eReligion) con
 }
 
 // doc
-// TODO: header
-int CvPlayer::getReligionYieldChange(YieldTypes eYield) const
-{
-	return m_aiReligionYieldChange[eYield];
-}
-
-// doc
 void CvPlayer::setReligionYieldChange(YieldTypes eYield, int iNewValue)
 {
 	int iOldValue = getReligionYieldChange(eYield);
@@ -22774,13 +22326,6 @@ int CvPlayer::calculateCitiesMaintenance() const
 }
 
 // doc
-// TODO: header
-int CvPlayer::getFreeTechsOnDiscovery() const
-{
-	return m_iFreeTechsOnDiscovery;
-}
-
-// doc
 void CvPlayer::setFreeTechsOnDiscovery(int iNewValue)
 {
 	m_iFreeTechsOnDiscovery = iNewValue;
@@ -22790,13 +22335,6 @@ void CvPlayer::setFreeTechsOnDiscovery(int iNewValue)
 void CvPlayer::changeFreeTechsOnDiscovery(int iChange)
 {
 	m_iFreeTechsOnDiscovery += iChange;
-}
-
-// doc
-// TODO: header
-TechTypes CvPlayer::getFreeTechChosen() const
-{
-	return m_eFreeTechChosen;
 }
 
 // doc
@@ -22898,9 +22436,7 @@ struct cultureRankCompare
 void CvPlayer::updateCultureRanks() const
 {
 	int iLoop;
-	CvPlotGroup* pPlotGroup;
-	// TODO: refactor
-	for (pPlotGroup = firstPlotGroup(&iLoop); pPlotGroup != NULL; pPlotGroup = nextPlotGroup(&iLoop))
+	for (CvPlotGroup* pPlotGroup = firstPlotGroup(&iLoop); pPlotGroup != NULL; pPlotGroup = nextPlotGroup(&iLoop))
 	{
 		updateCultureRanks(pPlotGroup);
 	}
@@ -22929,35 +22465,19 @@ void CvPlayer::updateCultureRanks(CvPlotGroup* pPlotGroup) const
 // doc
 void CvPlayer::setBuildingClassPreference(BuildingClassTypes eBuildingClass, int iNewValue)
 {
-	m_buildingClassPreference[eBuildingClass] = iNewValue;
+	m_aiBuildingClassPreference.set(eBuildingClass, iNewValue);
 }
 
 // doc
 void CvPlayer::resetBuildingClassPreferences()
 {
-	m_buildingClassPreference.clear();
-}
-
-// doc
-int CvPlayer::getBuildingClassPreference(BuildingClassTypes eBuildingClass) const
-{
-	std::map<BuildingClassTypes, int>::const_iterator it = m_buildingClassPreference.find(eBuildingClass);
-	if (it != m_buildingClassPreference.end())
-		return it->second;
-	return -MAX_INT;
-}
-
-// doc
-int CvPlayer::getBuildingClassPreference(BuildingTypes eBuilding) const
-{
-	return getBuildingClassPreference(GC.getInfo(eBuilding).getBuildingClassType());
+	m_aiBuildingClassPreference.reset();
 }
 
 // doc
 void CvPlayer::makeSpecialUnitValid(SpecialUnitTypes eSpecialUnit)
 {
 	m_abSpecialUnitValid.set(eSpecialUnit, true);
-
 }
 
 // doc
@@ -22978,13 +22498,6 @@ int CvPlayer::getSatelliteExtraCommerce(CommerceTypes eCommerce) const
 			iCommerce += 3;
 	}
 	return iCommerce;
-}
-
-// doc
-// TODO: header
-int CvPlayer::getNoResistanceCount() const
-{
-	return m_iNoResistanceCount;
 }
 
 // doc
@@ -23012,23 +22525,9 @@ bool CvPlayer::isFreeImprovementUpgrade() const
 }
 
 // doc
-// TODO: header
-int CvPlayer::getFreeImprovementUpgradeCount() const
-{
-	return m_iFreeImprovementUpgradeCount;
-}
-
-// doc
 void CvPlayer::changeFreeImprovementUpgradeCount(int iChange)
 {
 	m_iFreeImprovementUpgradeCount += iChange;
-}
-
-// doc
-// TODO: header
-int CvPlayer::getShrineIncomeLimitChange() const
-{
-	return m_iShrineIncomeLimitChange;
 }
 
 // doc
@@ -23044,23 +22543,9 @@ bool CvPlayer::isNoStateReligionAnarchy() const
 }
 
 // doc
-// TODO: header
-int CvPlayer::getNoStateReligionAnarchyCount() const
-{
-	return m_iNoStateReligionAnarchyCount;
-}
-
-// doc
 void CvPlayer::changeNoStateReligionAnarchyCount(int iChange)
 {
 	m_iNoStateReligionAnarchyCount += iChange;
-}
-
-// doc
-// TODO: header
-int CvPlayer::getOccupationTimeChange() const
-{
-	return m_iOccupationTimeChange;
 }
 
 // doc
@@ -23084,17 +22569,9 @@ void CvPlayer::setBirthProtected(bool bNewValue)
 
 		if (!isBirthProtected())
 		{
-			separateAttackCitySelectionGroups(); // TODO: remove?
 			AI().AI_unitUpdate();
 		}
 	}
-}
-
-// doc
-// TODO: header
-bool CvPlayer::isBirthProtected() const
-{
-	return m_bBirthProtected;
 }
 
 // doc
@@ -23164,7 +22641,6 @@ int CvPlayer::getLandHistory(int iTurn) const
 }
 
 // doc
-// TODO: AI?
 bool CvPlayer::isUnstableCivic(CivicTypes eCivic) const
 {
 	if (getCurrentEra() >= ERA_GLOBAL)
@@ -23382,4 +22858,10 @@ void CvPlayer::changeGreatSpiesCreated(int iChange)
 	{
 		incrementGreatSpiesCreated();
 	}
+}
+
+// doc
+void CvPlayer::setTurnPlayed(bool bNewValue)
+{
+	m_bTurnPlayed = bNewValue;
 }

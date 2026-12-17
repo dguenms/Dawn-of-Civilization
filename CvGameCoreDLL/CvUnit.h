@@ -639,8 +639,8 @@ public:
 	int barbarianCombatModifier() const; // advc.315c
 	int hillsAttackModifier() const;																		// Exposed to Python
 	int hillsDefenseModifier() const;																		// Exposed to Python
-	int plainsAttackModifier() const; // doc
-	int plainsDefenseModifier() const; // doc
+	int openTerrainAttackModifier() const; // doc
+	int openTerrainDefenseModifier() const; // doc
 	int riverAttackModifier() const; // doc
 	int terrainAttackModifier(TerrainTypes eTerrain) const;													// Exposed to Python
 	int terrainDefenseModifier(TerrainTypes eTerrain) const;												// Exposed to Python
@@ -855,13 +855,13 @@ public:
 	int getExtraHillsDefensePercent() const { return m_iExtraHillsDefensePercent; }							// Exposed to Python
 	void changeExtraHillsDefensePercent(int iChange);
 
-	int getExtraPlainsAttackPercent() const; // doc
+	int getExtraPlainsAttackPercent() const { return m_iExtraPlainsAttackPercent; } // doc
 	void changeExtraPlainsAttackPercent(int iChange); // doc
 
-	int getExtraPlainsDefensePercent() const; // doc
+	int getExtraPlainsDefensePercent() const { return m_iExtraPlainsDefensePercent; } // doc
 	void changeExtraPlainsDefensePercent(int iChange); // doc
 
-	int getExtraRiverAttackPercent() const; // doc
+	int getExtraRiverAttackPercent() const { return m_iExtraRiverAttackPercent; } // doc
 	void changeExtraRiverAttackPercent(int iChange); // doc
 
 	int getRevoltProtection() const;																		// Exposed to Python
@@ -882,7 +882,7 @@ public:
 	int getKamikazePercent() const;																			// Exposed to Python
 	void changeKamikazePercent(int iChange);
 
-	int getExtraUpkeep() const; // doc
+	int getExtraUpkeep() const { return m_iExtraUpkeep; } // doc
 	void changeExtraUpkeep(int iChange); // doc
 
 	DllExport DirectionTypes getFacingDirection(bool bCheckLineOfSightProperty) const;
@@ -1341,8 +1341,8 @@ struct CombatDetails											// Exposed to Python
 	int iCityDefenseModifier;
 	int iHillsAttackModifier;
 	int iHillsDefenseModifier;
-	int iPlainsAttackModifier; // doc
-	int iPlainsDefenseModifier; // doc
+	int iOpenTerrainAttackModifier; // doc
+	int iOpenTerrainDefenseModifier; // doc
 	int iFeatureAttackModifier;
 	int iFeatureDefenseModifier;
 	int iTerrainAttackModifier;

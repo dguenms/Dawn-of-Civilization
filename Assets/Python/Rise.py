@@ -689,7 +689,6 @@ class Birth(object):
 				else:
 					self.data.lPreservedWonders += [iWonder for iWonder in infos.buildings() if isWonder(iWonder) and city.isHasRealBuilding(iWonder)]
 				
-					plot_(city).eraseAIDevelopment()
 					plot_(city).setImprovementType(iCityRuins)
 		
 		if capital:
