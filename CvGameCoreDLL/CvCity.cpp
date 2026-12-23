@@ -11149,8 +11149,7 @@ void CvCity::setHasReligion(ReligionTypes eReligion, bool bNewValue, bool bAnnou
 	m_abHasReligion.set(eReligion, bNewValue);
 	// <advc.130n>
     // doc: religion spread via influence
-    // TODO: refactor
-    int iReligionInfluenceChange = GC.getDefineINT("RELIGION_PRESENCE_INFLUENCE");
+    int iReligionInfluenceChange = GC.getDefineINT(CvGlobals::RELIGION_PRESENCE_INFLUENCE);
     changeReligionInfluence(eReligion, bNewValue ? iReligionInfluenceChange : -iReligionInfluenceChange);
 	for (PlayerAIIter<MAJOR_CIV> itPlayer; itPlayer.hasNext(); ++itPlayer)
 	{
@@ -11518,10 +11517,9 @@ void CvCity::clearTradeRoutes()
 }
 
 // doc
-// TODO: refactor
 bool CvCity::canHaveTradeRouteWith(const CvCity* pCity) const
 {
-	if (GC.getDefineINT("IGNORE_PLOT_GROUP_FOR_TRADE_ROUTES"))
+	if (GC.getDefineINT(CvGlobals::IGNORE_PLOT_GROUP_FOR_TRADE_ROUTES))
 		return true;
 
 	return pCity->plotGroup(getOwner()) == plotGroup(getOwner());
@@ -16477,11 +16475,9 @@ int CvCity::getRegionGroup() const
 }
 
 // doc
-// TODO: refactor
 int CvCity::getTempHappiness() const
 {
-	int iHappinessTurns = getTurns(GC.getDefineINT("TEMP_HAPPY_TURNS"));
-
+	int iHappinessTurns = getTurns(GC.getDefineINT(CvGlobals::TEMP_HAPPY_TURNS));
 	return (getHappinessTimer() + iHappinessTurns - 1) / iHappinessTurns;
 }
 

@@ -2149,10 +2149,7 @@ void CvPlayerAI::AI_conquerCity(CvCityAI& kCity,  // advc.003u: param was CvCity
     else if (bSpare)
         kCity.spare(iCaptureGold);
 	// advc (replacing a bugfix from UNOFFICIAL_PATCH (06/14/09, Maniac & jdog5000)
-	//else keepCity(kCity); // doc // TODO: resolve overlap with complete acquisition
-    else kCity.completeAcquisition(iCaptureGold);
-
-    CvEventReporter::getInstance().cityAcquiredAndKept(getID(), &kCity);
+	else keepCity(kCity); // doc
 }
 
 // advc.130q: About 7 or 8 is high (important city), below 1 is low
@@ -32133,7 +32130,7 @@ int CvPlayerAI::AI_slaveTradeVal(CvUnit const& kUnit) const
     if (!GC.getInfo(kUnit.getUnitType()).isSlave())
 		return 0;
 
-	int iValue = getTurns(GC.getDefineINT("AI_SLAVE_VALUE")); // TODO: refactor
+	int iValue = getTurns(GC.getDefineINT(CvGlobals::AI_SLAVE_VALUE));
 	int iModifier = 1;
 	PlayerTypes eOwner = kUnit.getOwner();
 	CivilizationTypes eCivilization = kUnit.getCivilizationType();
@@ -32316,9 +32313,7 @@ DenialTypes CvPlayerAI::AI_slaveTrade(PlayerTypes ePlayer) const
 	if (GET_TEAM(getTeam()).AI_isSneakAttackPreparing(GET_PLAYER(ePlayer).getTeam()))
 		return DENIAL_MYSTERY;
 
-	// TODO: use personality?
-	AttitudeTypes eAttitude = AI_getAttitude(ePlayer);
-	if (eAttitude <= ATTITUDE_ANNOYED)
+	if (AI_getAttitude(ePlayer) <= GC.getInfo(getPersonalityType()).getTechRefuseAttitudeThreshold())
 		return DENIAL_ATTITUDE;
 
 	return NO_DENIAL;

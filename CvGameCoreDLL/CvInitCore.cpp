@@ -1861,7 +1861,7 @@ void CvInitCore::setGameName(CvWString const& szGameName)
 
 	// doc: encode mod version in game name for better save game inspection
 	static CvWString szAppliedGameName = szGameName;
-	static CvWString szModVersion = GC.getDefineSTRING("DAWN_OF_CIV_MOD_VERSION"); // TODO: refactor
+	static CvWString szModVersion = GC.getDefineSTRING("DAWN_OF_CIV_MOD_VERSION");
 	static CvWString szLeft = " (v";
 	static CvWString szRight = ")";
 

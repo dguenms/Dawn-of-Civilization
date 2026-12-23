@@ -6119,7 +6119,7 @@ PlayerTypes CvPlot::findHighestCulturePlayer(/* advc.035: */ bool bAlive) const
 // doc
 int CvPlot::calculateCulturePercent(CivilizationTypes eCivilization) const
 {
-    int iTotalCulture = getTotalCulture(); // TODO: conflict with countTotalCulture?
+    int iTotalCulture = getTotalCulture();
     if (iTotalCulture <= 0)
         return 0;
     return (getCulture(eCivilization) * 100) / iTotalCulture;
@@ -9212,11 +9212,10 @@ int CvPlot::calculateCultureCost() const
 
 	iCost = std::max(0, iCost);
 
-    // TODO: refactor
 	if (isHills())
-        iCost += GC.getDefineINT("CULTURE_COST_HILL");
+        iCost += GC.getDefineINT(CvGlobals::CULTURE_COST_HILL);
 	if (isPeak())
-        iCost += GC.getDefineINT("CULTURE_COST_PEAK");
+        iCost += GC.getDefineINT(CvGlobals::CULTURE_COST_PEAK);
 
 	return getTurns(iCost);
 }

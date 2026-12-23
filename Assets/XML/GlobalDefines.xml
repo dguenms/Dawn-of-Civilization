@@ -494,6 +494,14 @@
 		<iDefineIntVal>15</iDefineIntVal>
 	</Define>
 	<Define>
+		<DefineName>GREAT_SPIES_THRESHOLD_INCREASE</DefineName>
+		<iDefineIntVal>50</iDefineIntVal>
+	</Define>
+	<Define>
+		<DefineName>GREAT_SPIES_THRESHOLD_INCREASE_TEAM</DefineName>
+		<iDefineIntVal>50</iDefineIntVal>
+	</Define>
+	<Define>
 		<DefineName>BASE_SPY_SABOTAGE_COST</DefineName>
 		<iDefineIntVal>200</iDefineIntVal>
 	</Define>

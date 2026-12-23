@@ -2918,8 +2918,7 @@ void CvGame::updateUnprofiled()
 			m_iMapRegens <= 0)
 		{
             // doc (edead): disable autosave during autoplay
-            // TODO: refactor
-		    if (GC.getDefineINT("NO_AUTOSAVE_DURING_AUTOPLAY") == 0 || (getGameTurn() > 0 && getAIAutoPlay() == 0))
+		    if (GC.getDefineINT(CvGlobals::NO_AUTOSAVE_DURING_AUTOPLAY) == 0 || (getGameTurn() > 0 && getAIAutoPlay() == 0))
                 autoSave(true); // advc.106l
 		}
 	}
@@ -6433,8 +6432,7 @@ void CvGame::doTurn()
 	stopProfilingDLL(true);
 
     // doc (edead): disable autosave during autoplay
-    // TODO: refactor
-    if (GC.getDefineINT("NO_AUTOSAVE_DURING_AUTOPLAY") == 0 || (getGameTurn() > 0 && getAIAutoPlay() == 0))
+    if (GC.getDefineINT(CvGlobals::NO_AUTOSAVE_DURING_AUTOPLAY) == 0 || (getGameTurn() > 0 && getAIAutoPlay() == 0))
 	{
 	    // <advc.044>
 	    if (isMPOption(MPOPTION_SIMULTANEOUS_TURNS) || isHotSeat())

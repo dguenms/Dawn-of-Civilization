@@ -8058,8 +8058,7 @@ int CvPlayer::greatPeopleThreshold(bool bMilitary) const
 // doc
 int CvPlayer::greatSpyThreshold() const
 {
-    // TODO: refactor
-    int iThreshold = ((GC.getDefineINT("GREAT_SPIES_THRESHOLD") * std::max(0, (getGreatSpiesThresholdModifier() + 100))) / 100);
+    int iThreshold = ((GC.getDefineINT(CvGlobals::GREAT_SPIES_THRESHOLD) * std::max(0, (getGreatSpiesThresholdModifier() + 100))) / 100);
 
     iThreshold *= GC.getInfo(GC.getGame().getGameSpeedType()).getGreatPeoplePercent();
     iThreshold /= std::max(1, GC.getInfo(GC.getGame().getGameSpeedType()).getTrainPercent());
@@ -16574,12 +16573,12 @@ void CvPlayer::createGreatPeople(UnitTypes eGreatPersonUnit,
             // TODO: check functions
             incrementGreatSpiesCreated();
             changeGreatSpiesThresholdModifier(
-                    GC.getDefineINT("GREAT_SPIES_THRESHOLD_INCREASE") * // TODO: exists?
+                    GC.getDefineINT("GREAT_SPIES_THRESHOLD_INCREASE") *
                     ((getGreatSpiesCreated() / 10) + 1));
             for (MemberIter itMember(getTeam()); itMember.hasNext(); ++itMember)
             {
                 itMember->changeGreatSpiesThresholdModifier(
-                        GC.getDefineINT("GREAT_SPIES_THRESHOLD_INCREASE_TEAM") * // TODO: exists?
+                        GC.getDefineINT("GREAT_SPIES_THRESHOLD_INCREASE_TEAM") *
                         ((getGreatSpiesCreated() / 10) + 1));
             }
         }
@@ -22138,8 +22137,7 @@ ReligionSpreadTypes CvPlayer::getSpreadType(CvPlot const& kPlot, ReligionTypes e
 	int iCurrentTurn = GC.getGame().getGameTurn();
 	int iFoundingTurn = GC.getGame().getReligionGameTurnFounded(eReligion);
 
-	// TODO: refactor
-	if (iCurrentTurn - iFoundingTurn <= getTurns(GC.getDefineINT("RELIGION_FOUNDING_SPREAD_TURNS")))
+	if (iCurrentTurn - iFoundingTurn <= getTurns(GC.getDefineINT(CvGlobals::RELIGION_FOUNDING_SPREAD_TURNS)))
 	{
 		if (iSpreadFactor == REGION_SPREAD_CORE)
 			return RELIGION_SPREAD_FAST;
@@ -22392,12 +22390,11 @@ void CvPlayer::restoreGeneralThreshold()
 	if (getGreatGeneralsCreated() == 0)
 		return;
 
-	// TODO: refactor
-	changeGreatGeneralsThresholdModifier(-GC.getDefineINT("GREAT_GENERALS_THRESHOLD_INCREASE") * getGreatGeneralsCreated() / 10 + 1);
+	changeGreatGeneralsThresholdModifier(-GC.getDefineINT(CvGlobals::GREAT_GENERALS_THRESHOLD_INCREASE) * getGreatGeneralsCreated() / 10 + 1);
 
 	for (PlayerIter<ANY_AGENT_STATUS,MEMBER_OF> it(getTeam()); it.hasNext(); ++it)
 	{
-		it->changeGreatGeneralsThresholdModifier(-GC.getDefineINT("GREAT_GENERALS_THRESHOLD_INCREASE_TEAM") * getGreatGeneralsCreated() / 10 + 1);
+		it->changeGreatGeneralsThresholdModifier(-GC.getDefineINT(CvGlobals::GREAT_GENERALS_THRESHOLD_INCREASE_TEAM) * getGreatGeneralsCreated() / 10 + 1);
 	}
 
 	decrementGreatGeneralsCreated();
