@@ -3356,11 +3356,12 @@ int CvCity::getBonusCommerceRateModifier(CommerceTypes eCommerce, BonusTypes eBo
 
 void CvCity::processBonus(BonusTypes eBonus, int iChange)
 {
+	// doc: exclude bonus happiness and health from limited resource effect
 	CvCivilization const& kCiv = getCivilization();
 	{
-		int iValue = GC.getInfo(eBonus).getHealth();
-		int iGoodValue = std::max(0, iValue);
-		int iBadValue = std::min(0, iValue);
+		int iValue = 0;
+		int iGoodValue = 0;
+		int iBadValue = 0;
 		for (int i = 0; i < kCiv.getNumBuildings(); i++)
 		{
 			BuildingTypes const eBuilding = kCiv.buildingAt(i);
@@ -3380,9 +3381,9 @@ void CvCity::processBonus(BonusTypes eBonus, int iChange)
 		changeBonusBadHealth(iBadValue * iChange);
 	}
 	{
-		int iValue = GC.getInfo(eBonus).getHappiness();
-		int iGoodValue = std::max(0, iValue);
-		int iBadValue = std::min(0, iValue);
+		int iValue = 0;
+		int iGoodValue = 0;
+		int iBadValue = 0;
 		for (int i = 0; i < kCiv.getNumBuildings(); i++)
 		{
 			BuildingTypes const eBuilding = kCiv.buildingAt(i);
@@ -3420,22 +3421,34 @@ void CvCity::processBonus(BonusTypes eBonus, int iChange)
 
 
 // doc
-// TODO: check overlap with existing code
 void CvCity::processBonusEffect(BonusTypes eBonus, int iChange)
 {
-    int iValue = GC.getBonusInfo(eBonus).getHealth();
-    int iGoodValue = std::max(0, iValue);
-    int iBadValue = std::min(0, iValue);
-
-    changeBonusGoodHealth(iGoodValue * iChange);
-    changeBonusBadHealth(iBadValue * iChange);
-
-    iValue = GC.getBonusInfo(eBonus).getHappiness();
-    iGoodValue = std::max(0, iValue);
-    iBadValue = std::min(0, iValue);
-
-    changeBonusGoodHappiness(iGoodValue * iChange);
-    changeBonusBadHappiness(iBadValue * iChange);
+	{
+		int iValue = GC.getInfo(eBonus).getHealth();
+		int iGoodValue = std::max(0, iValue);
+		int iBadValue = std::min(0, iValue);
+		if ((iGoodValue != 0 || iBadValue != 0) && isActiveOwned())
+		{
+			int iHealth = healthRate();
+			if ((iHealth < 0) != (iHealth + (iGoodValue - iBadValue) * iChange < 0))
+				gDLL->UI().setDirty(CityInfo_DIRTY_BIT, true);
+		} // </advc.001w>
+		changeBonusGoodHealth(iGoodValue * iChange);
+		changeBonusBadHealth(iBadValue * iChange);
+	}
+	{
+		int iValue = GC.getInfo(eBonus).getHappiness();
+		int iGoodValue = std::max(0, iValue);
+		int iBadValue = std::min(0, iValue);
+		if ((iGoodValue != 0 || iBadValue != 0) && isActiveOwned())
+		{
+			int iHappy = happyLevel() - unhappyLevel();
+			if ((iHappy < 0) != (iHappy + (iGoodValue - iBadValue) * iChange < 0))
+				gDLL->UI().setDirty(CityInfo_DIRTY_BIT, true);
+		} // </advc.001w>
+		changeBonusGoodHappiness(iGoodValue * iChange);
+		changeBonusBadHappiness(iBadValue * iChange);
+	}
 }
 
 
@@ -16310,7 +16323,6 @@ void CvCity::spare(int iCaptureGold)
 // doc
 void CvCity::raze(int iCaptureGold)
 {
-	// TODO: advciv code should move to ::raze
 	if (iCaptureGold > 0)
 	{
 		CvWString szBuffer(gDLL->getText("TXT_KEY_MISC_PILLAGED_CITY",
