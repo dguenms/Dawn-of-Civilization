@@ -6959,22 +6959,12 @@ void CvCity::changeBonusBadHappiness(int iChange)
 int CvCity::getReligionHappiness(ReligionTypes eReligion) const
 {
 	int iHappiness = 0;
-    ReligionTypes eStateReligion = GET_PLAYER(getOwner()).getStateReligion();
 	if (isHasReligion(eReligion))
 	{
-		if (eReligion == eStateReligion)
+		if (GET_PLAYER(getOwner()).getStateReligion() == eReligion)
 			iHappiness += GET_PLAYER(getOwner()).getStateReligionHappiness();
 		else
-        {
-            // doc: no religion unhappiness from Hinduism/Buddhism or Confucianism/Taoism
-            // TODO: remove because of Syncretism civic?
-            bool bSyncretism = (eStateReligion == HINDUISM && eReligion == BUDDHISM) ||
-                (eStateReligion == BUDDHISM && eReligion == HINDUISM) ||
-                (eStateReligion == CONFUCIANISM && eReligion == TAOISM) ||
-                (eStateReligion == TAOISM && eReligion == CONFUCIANISM);
-            if (!bSyncretism)
-    			iHappiness += GET_PLAYER(getOwner()).getNonStateReligionHappiness();
-        }
+    		iHappiness += GET_PLAYER(getOwner()).getNonStateReligionHappiness();
 	}
 	return iHappiness;
 }
@@ -9244,7 +9234,6 @@ int CvCity::getCorporationCommerceByCorporation(CommerceTypes eCommerce,
 			BonusTypes const eBonus = GC.getInfo(eCorporation).getPrereqBonus(i);
 			if (getNumBonuses(eBonus) > 0)
 			{
-                // TODO: removed corporation bonus limit, adjust corporation info and balance differently
 				iCommerceRate += (GC.getInfo(eCorporation).
 						getCommerceProduced(eCommerce) *
 						getNumBonuses(eBonus) * GC.getInfo(GC.getMap().getWorldSize()).
