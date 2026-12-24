@@ -83,8 +83,6 @@ CvPlayerAI::CvPlayerAI(/* advc.003u: */ PlayerTypes eID) : CvPlayer(eID)
 	m_aiAverageCommerceExchange = new int[NUM_COMMERCE_TYPES];
 
 	m_pUWAI = new UWAI::Player(); // advc.104
-	m_aiBonusValue = NULL;
-	m_aiBonusValueTrade = NULL; // advc.036
 	m_aiUnitClassWeights = NULL;
 	m_aiUnitCombatWeights = NULL;
 	//m_aiCloseBordersAttitude = new int[MAX_PLAYERS];
@@ -167,8 +165,6 @@ void CvPlayerAI::AI_updatePersonality()
 
 void CvPlayerAI::AI_uninit()
 {
-	SAFE_DELETE_ARRAY(m_aiBonusValue);
-	SAFE_DELETE_ARRAY(m_aiBonusValueTrade); // advc.036
 	SAFE_DELETE_ARRAY(m_aiUnitClassWeights);
 	SAFE_DELETE_ARRAY(m_aiUnitCombatWeights);
 }
@@ -288,14 +284,8 @@ void CvPlayerAI::AI_reset(bool bConstructor)
 
 	m_aeAICitySites.clear();
 
-	FAssert(m_aiBonusValue == NULL);
-	m_aiBonusValue = new int[GC.getNumBonusInfos()];
-	m_aiBonusValueTrade = new int[GC.getNumBonusInfos()]; // advc.036
-	for (iI = 0; iI < GC.getNumBonusInfos(); iI++)
-	{
-		m_aiBonusValue[iI] = -1;
-		m_aiBonusValueTrade[iI] = -1; // advc.036
-	}
+	m_bonusValueCache->reset();
+
 	m_aeBestTechs.clear(); // advc.550g
 
 	FAssert(m_aiUnitClassWeights == NULL);
@@ -12975,13 +12965,13 @@ int CvPlayerAI::AI_bonusVal(BonusTypes eBonus, int iChange, bool bAssumeEnabled,
 	iTradeVal = (4 / (scaled::max(1, std::max(iSurplus,
 			2 * (iBonusCount + iChange)))).sqrt()).round(); // </advc.036>
 	// doc: limited bonus effects
-	// TODO: possible preconditions?
-	//if (iChange == 0 || (iChange == 1 && iBonusCount == 0) ||
-	//	(iChange == -1 && iBonusCount == 1) ||
-	//	iChange + iBonusCount < 1) // advc.036: Cover all strange cases here
+	iValue += AI_baseBonusVal(eBonus, /* doc */ iChange);
+
+	if (iChange == 0 || (iChange == 1 && iBonusCount == 0) ||
+		(iChange == -1 && iBonusCount == 1) ||
+		iChange + iBonusCount < 1) // advc.036: Cover all strange cases here
 	{
 		//This is assuming the none-to-one or one-to-none case.
-		iValue += AI_baseBonusVal(eBonus, /* doc */ iChange);
 		iValue += AI_corporationBonusVal(eBonus, /* doc */ iChange);
 		if(!bTrade)
 			iValue = std::max(iValue, iTradeVal); // advc.036
@@ -13010,156 +13000,9 @@ int CvPlayerAI::AI_bonusVal(BonusTypes eBonus, int iChange, bool bAssumeEnabled,
 }
 
 // doc
-int CvPlayerAI::AI_bonusActualHappinessChange(BonusTypes eBonus, int iChange) const
+bool CvPlayerAI::AI_isBonusEffect(BonusTypes eBonus, int iChange) const
 {
-	CvBonusInfo& kBonus = GC.getInfo(eBonus);
-	if (kBonus.getHappiness() == 0)
-		return 0;
-
-	int iNumBonuses = getNumAvailableBonuses(eBonus);
-	int iNumCities = getNumCities();
-
-	int iCurrentAffectedCities = std::min(iNumBonuses * kBonus.getAffectedCities(), iNumCities);
-	int iChangedAffectedCities = range(iCurrentAffectedCities + iChange * kBonus.getAffectedCities(), 0, iNumCities);
-
-	int iHappinessChange = 0;
-	FOR_EACH_CITY(pCity, *this)
-	{
-		if (iCurrentAffectedCities < iChangedAffectedCities && pCity->getCultureRank() >= iCurrentAffectedCities && pCity->getCultureRank() < iChangedAffectedCities)
-		{
-			if (pCity->happyLevel() - pCity->unhappyLevel() < 0)
-				iHappinessChange += 1;
-		}
-		else if (iChangedAffectedCities < iCurrentAffectedCities && pCity->getCultureRank() >= iChangedAffectedCities && pCity->getCultureRank() < iCurrentAffectedCities)
-		{
-			if (pCity->happyLevel() - pCity->unhappyLevel() <= 0)
-				iHappinessChange -= 1;
-		}
-	}
-
-	return iHappinessChange;
-}
-
-// doc
-int CvPlayerAI::AI_bonusActualHealthChange(BonusTypes eBonus, int iChange) const
-{
-	CvBonusInfo& kBonus = GC.getInfo(eBonus);
-	if (kBonus.getHealth() == 0)
-		return 0;
-
-	int iNumBonuses = getNumAvailableBonuses(eBonus);
-	int iNumCities = getNumCities();
-
-	int iCurrentAffectedCities = std::min(iNumBonuses * kBonus.getAffectedCities(), iNumCities);
-	int iChangedAffectedCities = range(0, iCurrentAffectedCities + iChange * kBonus.getAffectedCities(), iNumCities);
-
-	int iHealthChange = 0;
-	FOR_EACH_CITY(pCity, *this)
-	{
-		if (iCurrentAffectedCities < iChangedAffectedCities && pCity->getCultureRank() >= iCurrentAffectedCities && pCity->getCultureRank() < iChangedAffectedCities)
-		{
-			if (pCity->goodHealth() - pCity->badHealth() < 0)
-				iHealthChange += 1;
-		}
-		else if (iChangedAffectedCities < iCurrentAffectedCities && pCity->getCultureRank() >= iChangedAffectedCities && pCity->getCultureRank() < iCurrentAffectedCities)
-		{
-			if (pCity->goodHealth() - pCity->badHealth() <= 0)
-				iHealthChange -= 1;
-		}
-	}
-
-	return iHealthChange;
-}
-
-// doc
-int CvPlayerAI::AI_bonusAffectedCitiesChange(BonusTypes eBonus, int iChange) const
-{
-	CvBonusInfo& kBonus = GC.getInfo(eBonus);
-
-	int iNumBonuses = getNumAvailableBonuses(eBonus);
-	int iNumCities = getNumCities();
-
-	int iCurrentAffectedCities = std::min(iNumBonuses * kBonus.getAffectedCities(), iNumCities);
-	int iAffectedCitiesChange = iChange * kBonus.getAffectedCities();
-
-	int iNewAffectedCities = std::max(0, std::min(iCurrentAffectedCities + iAffectedCitiesChange, iNumCities));
-	int iDiffAffectedCities = iNewAffectedCities - iCurrentAffectedCities;
-
-	return iDiffAffectedCities;
-}
-
-// doc
-int CvPlayerAI::AI_bonusHappinessChange(BonusTypes eBonus, int iChange) const
-{
-	return GC.getInfo(eBonus).getHappiness() * AI_bonusAffectedCitiesChange(eBonus, iChange);
-}
-
-// doc
-int CvPlayerAI::AI_bonusHealthChange(BonusTypes eBonus, int iChange) const
-{
-	return GC.getInfo(eBonus).getHealth() * AI_bonusAffectedCitiesChange(eBonus, iChange);
-}
-
-// doc
-int CvPlayerAI::AI_bonusBuildingHappinessChange(BonusTypes eBonus, int iChange) const
-{
-	int iNumBonuses = getNumAvailableBonuses(eBonus);
-	// TODO: compare with advciv precondition in AI_bonusVal
-	if (iChange == 0 || (iChange > 0 && iNumBonuses > 0) || (iChange < 0 && iNumBonuses + iChange > 0))
-		return 0;
-
-	int iHappinessChange = 0;
-	FOR_EACH_ENUM(BuildingClass)
-	{
-		BuildingTypes eBuilding = GC.getInfo(getCivilizationType()).getCivilizationBuildings(eLoopBuildingClass);
-		if (eBuilding == NO_BUILDING)
-			continue;
-
-		CvBuildingInfo& kBuilding = GC.getBuildingInfo(eBuilding);
-		if (kBuilding.getBonusHappinessChanges(eBonus) > 0)
-			iHappinessChange += iChange * getBuildingClassCountPlusMaking(eLoopBuildingClass) * kBuilding.getBonusHappinessChanges(eBonus);
-	}
-
-	return iHappinessChange;
-}
-
-// doc
-int CvPlayerAI::AI_bonusBuildingHealthChange(BonusTypes eBonus, int iChange) const
-{
-	int iNumBonuses = getNumAvailableBonuses(eBonus);
-	// TODO: compare with advciv precondition in AI_bonusVal
-	if (iChange == 0 || (iChange > 0 && iNumBonuses > 0) || (iChange < 0 && iNumBonuses + iChange > 0))
-		return 0;
-
-	int iHealthChange = 0;
-
-	FOR_EACH_ENUM(BuildingClass)
-	{
-		BuildingTypes eBuilding = GC.getInfo(getCivilizationType()).getCivilizationBuildings(eLoopBuildingClass);
-		if (eBuilding == NO_BUILDING)
-			continue;
-
-		CvBuildingInfo& kBuilding = GC.getBuildingInfo(eBuilding);
-		if (kBuilding.getBonusHealthChanges(eBonus) > 0)
-			iHealthChange += iChange * getBuildingClassCountPlusMaking(eLoopBuildingClass) * kBuilding.getBonusHealthChanges(eBonus);
-	}
-
-	return iHealthChange;
-}
-
-// doc
-// note: the returned value is always positive, even if iChange is negative
-// this is because negative value is being used when we calculate the value of our bonus we trade away
-int CvPlayerAI::AI_bonusEffectVal(BonusTypes eBonus, int iChange) const
-{
-	// TODO: check scaling with new advciv
-	int iHappinessValue = 50;
-	int iHealthValue = 30;
-
-	int iHappinessChange = AI_bonusHappinessChange(eBonus, iChange) + AI_bonusBuildingHappinessChange(eBonus, iChange);
-	int iHealthChange = AI_bonusHealthChange(eBonus, iChange) + AI_bonusBuildingHealthChange(eBonus, iChange);
-
-	return iHappinessValue * iHappinessChange + iHealthValue * iHealthChange;
+	return getNumAvailableBonuses(eBonus) * GC.getInfo(eBonus).getAffectedCities() < getNumCities() || (getNumAvailableBonuses(eBonus) + iChange) * GC.getInfo(eBonus).getAffectedCities() < getNumCities();
 }
 
 /*	Value sans corporation
@@ -13167,32 +13010,57 @@ int CvPlayerAI::AI_bonusEffectVal(BonusTypes eBonus, int iChange) const
 int CvPlayerAI::AI_baseBonusVal(BonusTypes eBonus, /* doc */ int iChange, /* advciv */ bool bTrade) const
 {
 	//recalculate if not defined
-	if (!bTrade && // advc.036
-		m_aiBonusValue[eBonus] != -1 &&
-		m_aiLastBonusValueChange[eBonus] != -1) // doc: limited bonus effects // TODO: better cache
+	/*if (!bTrade && // advc.036
+		m_aiBonusValue[eBonus] != -1)
 	{
 		return m_aiBonusValue[eBonus];
-	}
+	}*/
 	// <advc.036>
-	if (bTrade && m_aiBonusValueTrade[eBonus] != -1)
-		return m_aiBonusValueTrade[eBonus]; // </advc.036>
+	//if (bTrade && m_aiBonusValueTrade[eBonus] != -1)
+	//	return m_aiBonusValueTrade[eBonus]; // </advc.036>
+
+	// doc: bonus value cache
+	if (m_bonusValueCache->has(eBonus, iChange, bTrade))
+	{
+		return m_bonusValueCache->get(eBonus, iChange, bTrade);
+	}
 
 	if (GET_TEAM(getTeam()).isBonusObsolete(eBonus))
 	{
-		m_aiBonusValue[eBonus] = 0;
-		m_aiLastBonusValueChange[eBonus] = iChange;
-		m_aiBonusValueTrade[eBonus] = 0; // advc.036
-		return m_aiBonusValue[eBonus];
+		m_bonusValueCache->set(eBonus, iChange, true, 0);
+		m_bonusValueCache->set(eBonus, iChange, false, 0); // advc.036
+		return m_bonusValueCache->get(eBonus, iChange, bTrade);
 	}
 	PROFILE("CvPlayerAI::AI_baseBonusVal::recalculate");
 	// <advc.036>
 	scaled rValue; // was int
 
-	// doc: factor determination of limited bonus effects - already scaled by number of cities
-	int iHappy = AI_bonusHappinessChange(eBonus, iChange) + AI_bonusBuildingHappinessChange(eBonus, iChange);
-	int iHealth = AI_bonusHealthChange(eBonus, iChange) + AI_bonusBuildingHealthChange(eBonus, iChange);
+	// doc: limited bonus health and happiness effects
+	int iHappy = 0;
+	int iHealth = 0;
+	if (AI_isBonusEffect(eBonus, iChange))
+	{
+		iHappy = GC.getInfo(eBonus).getHappiness();
+		iHealth = GC.getInfo(eBonus).getHappiness();
+	}
 
+	int iBuildingHappy = 0;
+	int iBuildingHealth = 0;
 	CvCivilization const& kCiv = getCivilization(); // advc.003w
+	for (int i = 0; i < kCiv.getNumBuildings(); i++)
+	{
+		BuildingTypes eBuilding = kCiv.buildingAt(i);
+		int iBuildingClassCount = getBuildingClassCount(kCiv.buildingClassAt(i));
+		if (iBuildingClassCount <= 0)
+			continue;
+
+		iBuildingHappy += iBuildingClassCount * GC.getInfo(eBuilding).getBonusHappinessChanges(eBonus);
+		iBuildingHealth += iBuildingClassCount * GC.getInfo(eBuilding).getBonusHealthChanges(eBonus);
+	}
+	if (iBuildingHappy > 0.55 * getNumCities())
+		iHappy++;
+	if (iBuildingHealth > 0.55 * getNumCities())
+		iHealth++;
 
 	// What BtS did:
 	/*iValue += (iHappy * 100);
@@ -13356,8 +13224,7 @@ int CvPlayerAI::AI_baseBonusVal(BonusTypes eBonus, /* doc */ int iChange, /* adv
 		coupled with a change in AI_updateBonusValue(BonusTypes). */
 	if (!GC.getGame().isNetworkMultiPlayer())
 	{
-		(bTrade ? m_aiBonusValueTrade : m_aiBonusValue)[eBonus] = iValue;
-		m_aiLastBonusValueChange[eBonus] = iChange; // TODO: improve caching
+		m_bonusValueCache->set(eBonus, iChange, bTrade, iValue);
 	}
 	return iValue; // </advc.036>
 }
@@ -25309,11 +25176,7 @@ void CvPlayerAI::read(FDataStreamBase* pStream)
 		}
 	}
 
-	pStream->Read(GC.getNumBonusInfos(), m_aiBonusValue);
-	pStream->Read(GC.getNumBonusInfos(), m_aiLastBonusValueChange); // doc
-	// <advc.036>
-	if (uiFlag >= 10)
-		pStream->Read(GC.getNumBonusInfos(), m_aiBonusValueTrade); // </advc.036>
+	m_bonusValueCache->read(pStream);
 
 	pStream->Read(GC.getNumUnitClassInfos(), m_aiUnitClassWeights);
 	pStream->Read(GC.getNumUnitCombatInfos(), m_aiUnitCombatWeights);
@@ -25488,9 +25351,7 @@ void CvPlayerAI::write(FDataStreamBase* pStream)
 		}
 	}
 
-	pStream->Write(GC.getNumBonusInfos(), m_aiBonusValue);
-	pStream->Write(GC.getNumBonusInfos(), m_aiLastBonusValueChange); // doc
-	pStream->Write(GC.getNumBonusInfos(), m_aiBonusValueTrade); // advc.036
+	m_bonusValueCache->write(pStream);
 
 	pStream->Write(GC.getNumUnitClassInfos(), m_aiUnitClassWeights);
 	pStream->Write(GC.getNumUnitCombatInfos(), m_aiUnitCombatWeights);
@@ -30770,9 +30631,7 @@ int CvPlayerAI::AI_calculateTotalBombard(DomainTypes eDomain,
 void CvPlayerAI::AI_updateBonusValue(BonusTypes eBonus)
 {
 	FAssertEnumBounds(eBonus); // advc
-	m_aiBonusValue[eBonus] = -1;
-	m_aiLastBonusValueChange[eBonus] = MAX_INT; // doc // -1 taken for negative change
-	m_aiBonusValueTrade[eBonus] = -1;
+	m_bonusValueCache->reset(eBonus);
 	/*  <advc.036> Don't just reset; recompute them all, and never update the
 		cache in AI_baseBonusVal. This should make sure we're not going OOS.
 		Tbd.: Updating only on demand could lead to undesirable side-effects
@@ -30781,8 +30640,8 @@ void CvPlayerAI::AI_updateBonusValue(BonusTypes eBonus)
 		Would have to add the param to AI_bonusVal and AI_corporationValue too. */
 	if (GC.getGame().isNetworkMultiPlayer())
 	{
-		m_aiBonusValue[eBonus] = AI_baseBonusVal(eBonus, false);
-		m_aiBonusValueTrade[eBonus] = AI_baseBonusVal(eBonus, true);
+		m_bonusValueCache->set(eBonus, 0, false, AI_baseBonusVal(eBonus, 0, false));
+		m_bonusValueCache->set(eBonus, 0, true, AI_baseBonusVal(eBonus, 0, true));
 	} // </advc.036>
 }
 

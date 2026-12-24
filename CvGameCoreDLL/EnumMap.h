@@ -2270,6 +2270,60 @@ protected:
 	}
 };
 
+class BonusValueCache
+{
+public:
+	void set(BonusTypes eBonus, int iChange, bool bTrade, int iValue)
+	{
+		if (bTrade) (iChange > 0 ? m_aiAcquiredBonusValueTrade : m_aiBonusValueTrade).set(eBonus, iValue);
+		else (iChange > 0 ? m_aiAcquiredBonusValue : m_aiBonusValue).set(eBonus, iValue);
+	}
+	void reset(BonusTypes eBonus)
+	{
+		m_aiBonusValue.resetVal(eBonus);
+		m_aiBonusValueTrade.resetVal(eBonus);
+		m_aiAcquiredBonusValue.resetVal(eBonus);
+		m_aiAcquiredBonusValueTrade.resetVal(eBonus);
+	}
+	void reset()
+	{
+		m_aiBonusValue.reset();
+		m_aiBonusValueTrade.reset();
+		m_aiAcquiredBonusValue.reset();
+		m_aiAcquiredBonusValueTrade.reset();
+	}
+	int get(BonusTypes eBonus, int iChange, bool bTrade) const
+	{
+		if (bTrade) return (iChange > 0 ? m_aiAcquiredBonusValueTrade : m_aiBonusValueTrade).get(eBonus);
+		return (iChange > 0 ? m_aiAcquiredBonusValue : m_aiBonusValue).get(eBonus);
+	}
+	bool has(BonusTypes eBonus, int iChange, bool bTrade) const
+	{
+		return get(eBonus, iChange, bTrade) != -1;
+	}
+
+	void read(FDataStreamBase* pStream)
+	{
+		m_aiBonusValue.read(pStream);
+		m_aiBonusValueTrade.read(pStream);
+		m_aiAcquiredBonusValue.read(pStream);
+		m_aiAcquiredBonusValueTrade.read(pStream);
+	}
+	void write(FDataStreamBase* pStream)
+	{
+		m_aiBonusValue.write(pStream);
+		m_aiBonusValueTrade.write(pStream);
+		m_aiAcquiredBonusValue.write(pStream);
+		m_aiAcquiredBonusValueTrade.write(pStream);
+	}
+
+protected:
+	ArrayEnumMap<BonusTypes, int, short, -1> m_aiBonusValue;
+	ArrayEnumMap<BonusTypes, int, short, -1> m_aiBonusValueTrade;
+	ArrayEnumMap<BonusTypes, int, short, -1> m_aiAcquiredBonusValue;
+	ArrayEnumMap<BonusTypes, int, short, -1> m_aiAcquiredBonusValueTrade;	
+};
+
 #undef FOR_EACH_OUTER_KEY
 #undef BITSIZE
 #undef ASSIGN

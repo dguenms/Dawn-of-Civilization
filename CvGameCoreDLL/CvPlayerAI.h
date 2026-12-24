@@ -296,14 +296,7 @@ public:
 	int AI_corporationBonusVal(BonusTypes eBonus, /* doc */ int iChange, /* advc.036: */ bool bTrade = false) const;
 	int AI_goldForBonus(BonusTypes eBonus, PlayerTypes eBonusOwner) const; // advc.036
 	// <advc.ctr>
-    int AI_bonusEffectVal(BonusTypes eBonus, int iChange) const; // doc
-    int AI_bonusHappinessChange(BonusTypes eBonus, int iChange) const; // doc
-    int AI_bonusHealthChange(BonusTypes eBonus, int iChange) const; // doc
-    int AI_bonusBuildingHappinessChange(BonusTypes eBonus, int iChange) const; // doc
-    int AI_bonusBuildingHealthChange(BonusTypes eBonus, int iChange) const; // doc
-    int AI_bonusAffectedCitiesChange(BonusTypes eBonus, int iChange) const; // doc
-    int AI_bonusActualHappinessChange(BonusTypes eBonus, int iChange) const; // doc
-    int AI_bonusActualHealthChange(BonusTypes eBonus, int iChange) const; // doc
+	bool AI_isBonusEffect(BonusTypes eBonus, int iChange) const;
 	enum LiberationWeightTypes
 	{
 		LIBERATION_WEIGHT_ZERO, // 0 trade value when eToPlayer is the liberation player
@@ -837,12 +830,11 @@ protected:
 	// <advc.079>
 	mutable UnitTypes m_aeLastBrag[MAX_CIV_PLAYERS];
 	mutable TeamTypes m_aeLastWarn[MAX_CIV_PLAYERS]; // </advc.079>
-	int* m_aiBonusValue;
-	int* m_aiLastBonusValueChange; // doc // TODO: improve caching
-	int* m_aiBonusValueTrade; // advc.036
 	int* m_aiUnitClassWeights;
 	int* m_aiUnitCombatWeights;
 	ArrayEnumMap<VictoryTypes,short> m_aiVictoryWeights; // advc.115f
+
+	BonusValueCache* m_bonusValueCache;
 
 	std::map<UnitClassTypes, int> m_GreatPersonWeights; // K-Mod
 	std::map<int,int> m_neededExplorersByArea; // advc.opt
