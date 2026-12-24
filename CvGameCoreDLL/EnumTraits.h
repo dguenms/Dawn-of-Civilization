@@ -259,4 +259,6 @@ namespace enum_traits_detail
 #define SET_LOOP_INFO2(TypeName, kVar) \
 	Cv##TypeName##Info const& kVar = LOOP_INFO(TypeName)*/
 
+
+
 #endif

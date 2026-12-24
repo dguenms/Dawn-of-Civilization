@@ -2324,6 +2324,32 @@ protected:
 	ArrayEnumMap<BonusTypes, int, short, -1> m_aiAcquiredBonusValueTrade;	
 };
 
+template<typename E>
+class EnumCandidate
+{
+public:
+	EnumCandidate(int iInitialValue = -1, bool bDescending = true) :
+		m_item(enum_traits<E>::none),
+		m_iValue(iInitialValue),
+		m_bDescending(bDescending)
+	{}
+	bool update(E item, int iValue)
+	{
+		if (m_bDescending && iValue <= m_iValue) return false;
+		if (!m_bDescending && iValue >= m_iValue) return false;
+
+		m_item = item;
+		m_iValue = iValue;
+		return true;
+	}
+	E get() const { return m_item; }
+
+protected:
+	E m_item;
+	int m_iValue;
+	bool m_bDescending;
+};
+
 #undef FOR_EACH_OUTER_KEY
 #undef BITSIZE
 #undef ASSIGN

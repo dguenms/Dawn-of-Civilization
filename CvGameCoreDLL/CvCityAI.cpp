@@ -2997,7 +2997,7 @@ UnitTypes CvCityAI::AI_bestUnit(bool bAsync, AdvisorTypes eIgnoreAdvisor, UnitAI
 
 				if (bWarPossible)
 				{
-					// K-Mod note: this is bogus. TODO: change it so that it scales properly with map size.
+					// K-Mod note: this is bogus. TODO advciv: change it so that it scales properly with map size.
 					aiUnitAIVal[UNITAI_ATTACK_SEA] += std::min(
 							pWaterArea->getNumTiles() / 150,
 							(iCoastalCities * 2 + iMilitaryWeight / 9) / (bAssault ? 4 : 6) +
@@ -4214,7 +4214,7 @@ int CvCityAI::AI_buildingValue(BuildingTypes eBuilding, int iFocusFlags,
 		if (!kBuilding.isWorldWonder() ||
 			findBaseYieldRateRank(YIELD_PRODUCTION) <= 3)
 		{
-			/*	Note / TODO: the production condition is from the original BtS code.
+			/*	Note / TODO advciv: the production condition is from the original BtS code.
 				I intend to remove / change that condition in the future. */
 			return 0;
 		}
@@ -11888,7 +11888,7 @@ bool CvCityAI::AI_timeWeightedImprovementYields(CvPlot const& kPlot, Improvement
 		{
 			int iYieldDiff = kPlot.calculateImprovementYieldChange(
 					eImprovement, eLoopYield, getOwner());
-			/*	todo: Extra yield for finacial civs
+			/*	todo advciv: Extra yield for financial civs
 				(see AI_finalImprovementYieldDifference for guidence.) */
 			//if (kOwner.getExtraYieldThreshold(i) > 0)
 				// ;
@@ -14397,23 +14397,24 @@ void CvCityAI::AI_ClearConstructionValueCache()
 }
 
 
-// TODO: sort by persecution value
 ReligionTypes CvCityAI::AI_getPersecutionReligion(ReligionTypes eIgnoredReligion) const
 {
+	EnumCandidate<ReligionTypes> candidate;
 	FOR_EACH_ENUM(Religion)
 	{
 		if (eIgnoredReligion == eLoopReligion)
 			continue;
 		if (GET_PLAYER(getOwner()).getStateReligion() == eLoopReligion)
 			continue;
-		if (GET_PLAYER(getOwner()).AI_getPersecutionValue(eLoopReligion) < 0)
+		if (!isHasReligion(eLoopReligion))
+			continue;
+		if (isHolyCity(eLoopReligion))
 			continue;
 
-		if (isHasReligion(eLoopReligion) && !isHolyCity(eLoopReligion))
-			return eLoopReligion;
+		candidate.update(eLoopReligion, GET_PLAYER(getOwner()).AI_getPersecutionValue(eLoopReligion));
 	}
 
-	return NO_RELIGION;
+	return candidate.get();
 }
 
 bool CvCityAI::AI_isDesirableWonder(BuildingTypes eBuilding) const

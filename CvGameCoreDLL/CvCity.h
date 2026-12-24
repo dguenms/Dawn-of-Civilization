@@ -152,7 +152,7 @@ public:
 
 	int getProductionModifier() const;																			// Exposed to Python
 	int getProductionModifier(UnitTypes eUnit) const;															// Exposed to Python
-	int getProductionModifier(BuildingTypes eBuilding, bool bHurry = false) const;											// Exposed to Python
+	int getProductionModifier(BuildingTypes eBuilding) const;													// Exposed to Python
 	int getProductionModifier(ProjectTypes eProject) const;														// Exposed to Python
 	// advc.003j: Vanilla Civ 4 declaration that never had an implementation
 	//int getOverflowProductionDifference(int iProductionNeeded, int iProduction, int iProductionModifier, int iDiff, int iModifiedProduction) const;

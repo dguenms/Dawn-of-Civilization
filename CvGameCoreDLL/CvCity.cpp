@@ -2732,7 +2732,7 @@ int CvCity::getProductionModifier(UnitTypes eUnit) const
 }
 
 
-int CvCity::getProductionModifier(BuildingTypes eBuilding, bool bHurry) const
+int CvCity::getProductionModifier(BuildingTypes eBuilding) const
 {
 	int iMultiplier = GET_PLAYER(getOwner()).getProductionModifier(eBuilding);
 	FOR_EACH_NON_DEFAULT_PAIR(GC.getInfo(eBuilding).
@@ -2742,16 +2742,11 @@ int CvCity::getProductionModifier(BuildingTypes eBuilding, bool bHurry) const
 			iMultiplier += perBonusVal.second;
 	}
 	CvPlayer const& kOwner = GET_PLAYER(getOwner());
-	if (kOwner.getStateReligion() != NO_RELIGION)
+	if (kOwner.getStateReligion() != NO_RELIGION && isHasReligion(kOwner.getStateReligion()))
 	{
-		if (isHasReligion(kOwner.getStateReligion()))
-        {
-            // doc: does not apply to world wonders
-            if (!GC.getInfo(eBuilding).isWorldWonder())
-            {
-    			iMultiplier += kOwner.getStateReligionBuildingProductionModifier();
-            }
-        }
+        // doc: does not apply to world wonders
+        if (!GC.getInfo(eBuilding).isWorldWonder())
+    		iMultiplier += kOwner.getStateReligionBuildingProductionModifier();
 	}
 	// return std::max(0, iMultiplier);
 	return std::max(-50, iMultiplier); // UNOFFICIAL_PATCH (for mods), 05/10/10, jdog5000
@@ -4996,8 +4991,7 @@ int CvCity::getHurryCost(bool bExtra, UnitTypes eUnit, bool bIgnoreNew) const
 int CvCity::getHurryCost(bool bExtra, BuildingTypes eBuilding, bool bIgnoreNew) const
 {
 	int iProductionLeft = getProductionNeeded(eBuilding) - getBuildingProduction(eBuilding);
-	return getHurryCost(bExtra, iProductionLeft, getHurryCostModifier(eBuilding, bIgnoreNew),
-			getProductionModifier(eBuilding, true)); // doc: set second argument to true // TODO: clarify what this means
+	return getHurryCost(bExtra, iProductionLeft, getHurryCostModifier(eBuilding, bIgnoreNew), getProductionModifier(eBuilding));
 }
 
 int CvCity::getHurryCost(bool bExtra, int iProductionLeft, int iHurryModifier, int iModifier) const
@@ -5439,7 +5433,7 @@ CvPlotGroup* CvCity::plotGroup(PlayerTypes ePlayer) const
 bool CvCity::isConnectedTo(CvCity const& kCity) const
 {
     // doc: airports connect cities
-	return getPlot().isConnectedTo(kCity)  || (getMaxAirlift() > 0 && kCity.getMaxAirlift() > 0);
+	return getPlot().isConnectedTo(kCity) || (getMaxAirlift() > 0 && kCity.getMaxAirlift() > 0);
 }
 
 
