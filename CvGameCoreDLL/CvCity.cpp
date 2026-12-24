@@ -11689,11 +11689,12 @@ void CvCity::pushOrder(OrderTypes eOrder, int iData1, int iData2, bool bSave,
 			/*	K-Mod. For culture processes, use iData2 to flag the current culture level
 				so that we know when to stop. We could do a similar thing with
 				research processes and tech... but let's not. */
+			// doc: gradual culture expansion - track the current next covered plot instead
 			if (isHuman() && GC.getInfo(eProcess).
 				getProductionToCommerceModifier(COMMERCE_CULTURE) > 0)
 			{
 				FAssert(iData2 == -1);
-				iData2 = getCultureLevel();
+				iData2 = getEffectiveNextCoveredPlot();
 			}
 			// K-Mod end
 			if (gCityLogLevel >= 1) logBBAI("    City %S pushes production of process %S", getName().GetCString(), GC.getInfo((ProcessTypes)iData1).getDescription());
@@ -12813,11 +12814,11 @@ void CvCity::doProduction(bool bAllowNoProduction)
 	{
 		// K-Mod. End the culture process if our borders have expanded.
 		// (This function is called after "doResearch" etc.)
-		// TODO: this should also cancel if tile covered
+		// doc: gradual culture expansion
 		OrderData const& kOrder = headOrderQueueNode()->m_data;
-		if (kOrder.iData2 > 0 && GC.getInfo((ProcessTypes)kOrder.iData1).
+		if (kOrder.iData2 > NO_CULTUREPLOT && GC.getInfo((ProcessTypes)kOrder.iData1).
 			getProductionToCommerceModifier(COMMERCE_CULTURE) > 0 &&
-			getCultureLevel() > kOrder.iData2)
+			getNextCoveredPlot() > kOrder.iData2)
 		{
 			popOrder(0, false, ALL_CHOOSE);
 		}
