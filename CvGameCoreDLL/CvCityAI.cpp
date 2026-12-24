@@ -1635,7 +1635,6 @@ void CvCityAI::AI_chooseProduction()
 				int iTotalCities = kPlayer.getNumCities();
 				int iSettlerSeaNeeded = std::min(iNumWaterAreaCitySites, ((iTotalCities + 4) / 8) + 1);
 				bool bColonies = false; // advc.017b
-				// TODO: this is disabled in doc?
                 if (pCapital != NULL)
 				{
 					int iOverSeasColonies = iTotalCities -
@@ -5552,16 +5551,6 @@ int CvCityAI::AI_buildingValue(BuildingTypes eBuilding, int iFocusFlags,
 					}
 				}
 
-                // doc (1SDAN): bonus yield change
-                // TODO: NESTED ARRAY EXAMPLE
-                FOR_EACH_NON_DEFAULT_PAIR(kBuilding.
-                    getBonusYieldChange(), Bonus, YieldChangeMap)
-                {
-                    int iBonusYieldMod = perBonusVal.second[eLoopYield] * countNumBonusPlots(perBonusVal.first);
-                    iTempValue += iBonusYieldMod / 27; // was 12
-                    // TODO: we should not add this to advc.131
-                }
-
 				/*	if this is a limited wonder, and we are not in the top 4
 					of this category, subtract the value - we do _not_ want this here
 					(unless the value was small anyway) */
@@ -5623,6 +5612,12 @@ int CvCityAI::AI_buildingValue(BuildingTypes eBuilding, int iFocusFlags,
                             4 * (eLoopYield == YIELD_FOOD ? 5 : 1) * (eLoopYield == YIELD_COMMERCE ? 2 : 1);
                 }
 				iRawYieldValue += kBuilding.getYieldChange(eLoopYield) * 4; // was 6
+
+				// doc (1SDAN): bonus yield change
+				FOR_EACH_NON_DEFAULT_PAIR(kBuilding.getBonusYieldChange(), Bonus, YieldChangeMap)
+				{
+					iRawYieldValue += perBonusVal.second[eLoopYield] * countNumBonusPlots(perBonusVal.first) * 4;
+				}
 
 				iRawYieldValue *= AI_yieldMultiplier(eLoopYield);
 				iRawYieldValue /= 100;
