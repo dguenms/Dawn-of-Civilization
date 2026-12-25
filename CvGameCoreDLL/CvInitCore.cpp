@@ -1028,9 +1028,9 @@ void CvInitCore::setActivePlayer(PlayerTypes eActivePlayer)
 		CvPlayer& kPrevActivePlayer = GET_PLAYER(m_eActivePlayer);
 		if (kPrevActivePlayer.isAlive())
 		{
-			FOR_EACH_ENUM(PlayerHistory)
+			FOR_EACH_ENUM(History)
 			{
-				kPrevActivePlayer.updateHistory(eLoopPlayerHistory, getGameTurn());
+				kPrevActivePlayer.updateHistory(eLoopHistory, getGameTurn());
 			}
 		}
 	} // </advc.004s>

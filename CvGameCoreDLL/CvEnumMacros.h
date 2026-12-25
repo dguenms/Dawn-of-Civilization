@@ -134,7 +134,6 @@
 	DO(Feature, FEATURE) \
 	DO(GameSpeed, GAMESPEED) \
 	DO(Handicap, HANDICAP) \
-	DO(History, HISTORY) \
 	DO(Hurry, HURRY) \
 	DO(Impact, IMPACT) \
 	DO(Improvement, IMPROVEMENT) \
@@ -202,7 +201,7 @@
 	DO(Feat, FEAT) \
 	DO(AreaAI, AREAAI) \
 	DO(MissionAI, MISSIONAI) \
-	DO(PlayerHistory, PLAYER_HISTORY) /* advc.004s */ \
+	DO(History, HISTORY) /* advc.004s */ \
 	DO(Function, FUNC) \
 	DO(CitySize, CITYSIZE) \
 	DO(Contact, CONTACT) \

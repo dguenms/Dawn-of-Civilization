@@ -642,6 +642,9 @@ void CvGame::reset(HandicapTypes eHandicap, bool bConstructorCall)
 		m_aiUpdateTimers[i] = -1; // </advc.003r>
 	/*	<advc.003v> No need to read data from a savegame first; CvInitCore
 		is responsible for the game options and is loaded before CvGame. */
+
+	m_history.clear();
+
 	if (!bConstructorCall)
 		CvGlobals::getInstance().loadOptionalXMLInfo(); // </advc.003v>
 }
@@ -3050,10 +3053,9 @@ void CvGame::updateScore(bool bForce)
 		setRankPlayer(eRank, eBestPlayer);
 		setPlayerRank(eBestPlayer, eRank);
 		setPlayerScore(eBestPlayer, iBestScore);
-		setCivilizationHistory(HISTORY_SCORE, GET_PLAYER(eBestPlayer).getCivilizationType(), getGameTurn(), iBestScore); // doc
 		// <advc.004s>
 		if (GET_PLAYER(eBestPlayer).isAlive())
-			GET_PLAYER(eBestPlayer).updateHistory(PLAYER_HISTORY_SCORE, getGameTurn());
+			GET_PLAYER(eBestPlayer).updateHistory(HISTORY_SCORE, getGameTurn());
 		// </advc.004s>
 	}
 	EagerEnumMap<TeamTypes,bool> abTeamScored;
@@ -9387,6 +9389,19 @@ void CvGame::read(FDataStreamBase* pStream)
 
 	// <advc.052>
 	pStream->Read(&m_bScenario); // </advc.052>
+
+	// doc: civilization history
+	m_history.clear();
+	iSize = 0;
+	pStream->Read(&iSize);
+	for (int i = 0; i < iSize; ++i)
+	{
+		int iCiv = 0, iTurn = 0;
+		pStream->Read(&iCiv);
+		pStream->Read(&iTurn);
+		pStream->Read(NUM_HISTORY_TYPES, m_history[HistoryKey(iCiv, iTurn)].aiValue);
+	}
+
 	m_iTurnLoadedFromSave = m_iElapsedGameTurns; // advc.044
 	GAMETEXT.setAlwaysShowPlotCulture(uiFlag >= 10); // advc.099f
 	applyOptionEffects(); // advc.310
@@ -9573,6 +9588,16 @@ void CvGame::write(FDataStreamBase* pStream)
 	pStream->Write(m_eCultureVictoryCultureLevel);
 
 	pStream->Write(m_bScenario); // advc.052
+
+	// doc: civilization history
+	pStream->Write((int)m_history.size());
+	for (HistoryMap::const_iterator it = m_history.begin(); it != m_history.end(); ++it)
+	{
+		pStream->Write(it->first.first);   // civilization
+		pStream->Write(it->first.second);  // turn
+		pStream->Write(NUM_HISTORY_TYPES, it->second.aiValue);
+	}
+
 	REPRO_TEST_END_WRITE();
 }
 
@@ -11306,4 +11331,18 @@ void CvGame::setFirstDiscoveredTurn(TechTypes eTech, int iTurn)
 void CvGame::setReligionGameTurnFounded(ReligionTypes eReligion, int iGameTurn)
 {
 	m_aiReligionGameTurnFounded.set(eReligion, iGameTurn);
+}
+
+// doc
+int CvGame::getHistory(CivilizationTypes eCivilization, int iTurn, HistoryTypes eHistory) const
+{
+	HistoryMap::const_iterator it = m_history.find(HistoryKey(eCivilization, iTurn));
+	if (it == m_history.end()) return -1;
+	return it->second.aiValue[eHistory];
+}
+
+// doc
+void CvGame::setHistory(CivilizationTypes eCivilization, int iTurn, HistoryTypes eHistory, int iValue)
+{
+	m_history[HistoryKey(eCivilization, iTurn)].aiValue[eHistory] = iValue;
 }

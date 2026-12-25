@@ -201,7 +201,7 @@ int CvTeamAI::AI_countMilitaryWeight(CvArea const* pArea) const
 }
 
 scaled CvTeamAI::AI_estimateDemographic(PlayerTypes ePlayer,
-	PlayerHistoryTypes eDemographic, int iSamples) const
+	HistoryTypes eDemographic, int iSamples) const
 {
 	//PROFILE_FUNC(); // Called very frequently; about 1.5% of the turn times (July 2019).
 	CvPlayer const& kPlayer = GET_PLAYER(ePlayer);
@@ -235,17 +235,17 @@ scaled CvTeamAI::AI_estimateDemographic(PlayerTypes ePlayer,
 scaled CvTeamAI::AI_estimateYieldRate(PlayerTypes ePlayer,
 	YieldTypes eYield, int iSamples) const
 {
-	PlayerHistoryTypes eHistory = NO_PLAYER_HISTORY;
+	HistoryTypes eHistory = NO_HISTORY;
 	switch (eYield)
 	{
 	case YIELD_COMMERCE:
-		eHistory = PLAYER_HISTORY_ECONOMY;
+		eHistory = HISTORY_ECONOMY;
 		break;
 	case YIELD_PRODUCTION:
-		eHistory = PLAYER_HISTORY_INDUSTRY;
+		eHistory = HISTORY_INDUSTRY;
 		break;
 	case YIELD_FOOD:
-		eHistory = PLAYER_HISTORY_AGRICULTURE;
+		eHistory = HISTORY_AGRICULTURE;
 		break;
 	}
 	FAssert(eHistory != NO_PLAYER_HISTORY);
@@ -276,15 +276,15 @@ int CvTeamAI::AI_estimateTotalYieldRate(YieldTypes eYield) const
 			switch (eYield)
 			{
 			case YIELD_PRODUCTION:
-				iSample = kMember.getHistory(PLAYER_HISTORY_INDUSTRY,
+				iSample = kMember.getHistory(HISTORY_INDUSTRY,
 						iTurn - (j + 1));
 				break;
 			case YIELD_COMMERCE:
-				iSample = kMember.getHistory(PLAYER_HISTORY_ECONOMY,
+				iSample = kMember.getHistory(HISTORY_ECONOMY,
 						iTurn - (j + 1));
 				break;
 			case YIELD_FOOD:
-				iSample = kMember.getHistory(PLAYER_HISTORY_AGRICULTURE,
+				iSample = kMember.getHistory(HISTORY_AGRICULTURE,
 						iTurn - (j + 1));
 				break;
 			default: FErrorMsg("unknown yield type");

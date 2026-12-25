@@ -1460,20 +1460,18 @@ public:
 	// advc.120l:
 	void addEspionageReminderMsg(TeamTypes eTarget, CvPlot const* pAt) const;
 	// <advc.004s> Replacing implementation based on stdext::hash_map
-	int getHistory(PlayerHistoryTypes eHistory, int iTurn) const
+	int getHistory(HistoryTypes eHistory, int iTurn) const
 	{
 		FAssertEnumBounds(eHistory);
 		return m_playerHistory[eHistory].get(iTurn);
 	}
-	int getHistorySafe(PlayerHistoryTypes eHistory, int iTurn) const	// Exposed to Python (as e.g. getScoreHistory)
+	int getHistorySafe(HistoryTypes eHistory, int iTurn) const	// Exposed to Python (as e.g. getScoreHistory)
 	{
 		FAssertEnumBounds(eHistory);
 		return m_playerHistory[eHistory].getSafe(iTurn);
 	}
-	void updateHistory(PlayerHistoryTypes eHistory, int iTurn); // </advc.004s>
+	void updateHistory(HistoryTypes eHistory, int iTurn); // </advc.004s>
 	CvPlayerRecord const* getPlayerRecord() const; // K-Mod
-
-    void updateHistory(); // doc // TODO: deprecated?
 
 	// Script data needs to be a narrow string for pickling in Python
 	std::string getScriptData() const;																				// Exposed to Python
@@ -2020,7 +2018,7 @@ protected:  // <advc.210>
 	CivicTypes m_eReminderPending; // advc.004x
 	CvWString** m_aszBonusHelp; // advc.003p  (not serialized)
 	// advc.004s: Replacing seven separate maps
-	PlayerHistory m_playerHistory[NUM_PLAYER_HISTORY_TYPES];
+	PlayerHistory m_playerHistory[NUM_HISTORY_TYPES];
 
 	void uninit();
 	void initContainers();
@@ -2031,7 +2029,6 @@ protected:  // <advc.210>
 	void doEspionagePoints();
 	void doWarnings();
 	void doEvents();
-    int getHistory(HistoryTypes eHistory, int iTurn) const; // doc
 	// <advc.106b>
 	void clearMessageCopies(std::vector<CvTalkingHeadMessage*>* pContainer = NULL);
 	void showMessageCopies(std::vector<CvTalkingHeadMessage*>* pContainer = NULL);

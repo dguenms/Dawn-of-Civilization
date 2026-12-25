@@ -332,12 +332,12 @@ void CyGamePythonInterface()
 		.def("getPeriod", &CyGame::getPeriod, "int getPeriod(int iCivilization)") // doc
 		.def("setPeriod", &CyGame::setPeriod, "int setPeriod(int iCivilization, int iPeriod)") // doc
 
-		.def("getCivilizationHistory", &CyGame::getCivilizationHistory, "int getCivilizationHistory(int iHistoryType, int iCivilization, int iTurn)") // doc
-
 		.def("getFirstDiscovered", &CyGame::getFirstDiscovered, "int (int iTech)") // doc
 		.def("getFirstDiscoveredTech", &CyGame::getFirstDiscoveredTurn, "int (int iTech)") // doc
 
 		.def("getMedianTechValue", &CyGame::getMedianTechValue, "int ()") // doc
+
+		.def("getHistory", &CyGame::getHistory, "int (CivilizationTypes eCivilization, int iTurn, HistoryTypes eHistory)") // doc
 		;
 
 	python::class_<CyDeal>("CyDeal")

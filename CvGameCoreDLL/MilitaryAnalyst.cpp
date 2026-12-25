@@ -473,7 +473,7 @@ scaled MilitaryAnalyst::predictedGameScore(PlayerTypes ePlayer) const
 	int const iCurrScore = GC.getGame().getPlayerScore(ePlayer);
 	scaled r = iCurrScore *
 			(1 + GET_PLAYER(m_eWe).uwai().estimateDemographicGrowthRate(
-			ePlayer, PLAYER_HISTORY_SCORE, turnsSimulated()));
+			ePlayer, HISTORY_SCORE, turnsSimulated()));
 	PlayerResult* pR = m_playerResults[ePlayer];
 	if (pR == NULL || pR->getGameScore() < 0)
 		return r;

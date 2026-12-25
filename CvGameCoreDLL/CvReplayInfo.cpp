@@ -162,13 +162,13 @@ void CvReplayInfo::createInfo(PlayerTypes ePlayer)
 			TurnData score;
 			// advc.004s: max(0,) b/c unavailable data is represented as -1
 			score.m_iScore = std::max(0, kLoopPlayer.getHistorySafe(
-					PLAYER_HISTORY_SCORE, iTurn));
+					HISTORY_SCORE, iTurn));
 			score.m_iAgriculture = std::max(0, kLoopPlayer.getHistorySafe(
-					PLAYER_HISTORY_AGRICULTURE, iTurn));
+					HISTORY_AGRICULTURE, iTurn));
 			score.m_iIndustry = std::max(0, kLoopPlayer.getHistorySafe(
-					PLAYER_HISTORY_INDUSTRY, iTurn));
+					HISTORY_INDUSTRY, iTurn));
 			score.m_iEconomy = std::max(0, kLoopPlayer.getHistorySafe(
-					PLAYER_HISTORY_ECONOMY, iTurn));
+					HISTORY_ECONOMY, iTurn));
 
 			playerInfo.m_listScore.push_back(score);
 		}

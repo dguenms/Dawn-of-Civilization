@@ -93,9 +93,9 @@ void CvPlayer::initContainers()
 	m_selectionGroups.init();
 	m_eventsTriggered.init();
 	// <advc.004s> For civs that don't start on turn 0
-	FOR_EACH_ENUM(PlayerHistory)
+	FOR_EACH_ENUM(History)
 	{
-		m_playerHistory[eLoopPlayerHistory].grow(GC.getGame().getGameTurn());
+		m_playerHistory[eLoopHistory].grow(GC.getGame().getGameTurn());
 	} // </advc.004s>
 }
 
@@ -576,10 +576,10 @@ void CvPlayer::reset(PlayerTypes eID, bool bConstructorCall)
 		for(int i = 0; i < GC.getNumBonusInfos(); i++)
 			m_aszBonusHelp[i] = NULL;
 		// </advc.003p>  <advc.004s>
-		FOR_EACH_ENUM(PlayerHistory)
+		FOR_EACH_ENUM(History)
 		{
-			m_playerHistory[eLoopPlayerHistory].reset(getID(),
-					eLoopPlayerHistory == PLAYER_HISTORY_SCORE ? 0 : 3);
+			m_playerHistory[eLoopHistory].reset(getID(),
+					eLoopHistory == HISTORY_SCORE ? 0 : 3);
 		} // </advc.004s>
 		m_mapEventsOccured.clear();
 		m_mapEventCountdown.clear();
@@ -3116,11 +3116,11 @@ void CvPlayer::doTurn()
 	int const iGameTurn = kGame.getGameTurn();
 	// <advc.004s> BtS code moved into updateHistory
     // TODO: integrate with doc history changes
-	FOR_EACH_ENUM(PlayerHistory)
+	FOR_EACH_ENUM(History)
 	{
-		if (eLoopPlayerHistory == PLAYER_HISTORY_SCORE)
+		if (eLoopHistory == HISTORY_SCORE)
 			continue; // Handled by CvGame
-		updateHistory(eLoopPlayerHistory, iGameTurn);
+		updateHistory(eLoopHistory, iGameTurn);
 	} // </advc.004s>
 	expireMessages(); // turn log
 
@@ -10202,9 +10202,9 @@ void CvPlayer::onTurnLogging() const
 			{
 				if (iGameTurn - iI >= 0)
 				{
-					iEconomy += getHistory(PLAYER_HISTORY_ECONOMY, iGameTurn - iI);
-					iProduction += getHistory(PLAYER_HISTORY_INDUSTRY, iGameTurn - iI);
-					iAgri += getHistory(PLAYER_HISTORY_AGRICULTURE, iGameTurn - iI);
+					iEconomy += getHistory(HISTORY_ECONOMY, iGameTurn - iI);
+					iProduction += getHistory(HISTORY_INDUSTRY, iGameTurn - iI);
+					iAgri += getHistory(HISTORY_AGRICULTURE, iGameTurn - iI);
 					iCount++;
 				}
 			}
@@ -12758,23 +12758,6 @@ void CvPlayer::clearSpaceShipPopups()
 	}
 }
 
-// doc
-// TODO: conflict with advciv implementation
-void CvPlayer::updateHistory()
-{
-    int iTurn = GC.getGame().getGameTurn();
-
-    GC.getGame().setCivilizationHistory(HISTORY_ECONOMY, getCivilizationType(), iTurn, calculateTotalCommerce());
-    GC.getGame().setCivilizationHistory(HISTORY_INDUSTRY, getCivilizationType(), iTurn, calculateTotalYield(YIELD_PRODUCTION));
-    GC.getGame().setCivilizationHistory(HISTORY_AGRICULTURE, getCivilizationType(), iTurn, calculateTotalYield(YIELD_FOOD));
-    GC.getGame().setCivilizationHistory(HISTORY_POWER, getCivilizationType(), iTurn, getPower());
-    GC.getGame().setCivilizationHistory(HISTORY_CULTURE, getCivilizationType(), iTurn, countTotalCulture());
-    GC.getGame().setCivilizationHistory(HISTORY_ESPIONAGE, getCivilizationType(), iTurn, GET_TEAM(getTeam()).getEspionagePointsEver());
-    GC.getGame().setCivilizationHistory(HISTORY_TECHNOLOGY, getCivilizationType(), iTurn, GET_TEAM(getTeam()).getTotalTechValue());
-    GC.getGame().setCivilizationHistory(HISTORY_POPULATION, getCivilizationType(), iTurn, getTotalPopulation());
-    GC.getGame().setCivilizationHistory(HISTORY_LAND, getCivilizationType(), iTurn, getTotalLand());
-}
-
 // advc.004x: Partly cut from CvTeam::setHasTech
 void CvPlayer::doChangeCivicsPopup(CivicTypes eCivic)
 {
@@ -12838,36 +12821,52 @@ void CvPlayer::addEspionageReminderMsg(TeamTypes eTarget, CvPlot const* pAt) con
 }
 
 // advc.004s: Rewritten, in part with code from doTurn and CvGame::updateScore.
-void CvPlayer::updateHistory(PlayerHistoryTypes eHistory, int iTurn)
+void CvPlayer::updateHistory(HistoryTypes eHistory, int iTurn)
 {
 	FAssertEnumBounds(eHistory);
 	int iNewValue = -1;
 	switch(eHistory)
 	{
-	case PLAYER_HISTORY_SCORE:
+	case HISTORY_SCORE:
 		iNewValue = GC.getGame().getPlayerScore(getID());
 		break;
-	case PLAYER_HISTORY_ECONOMY:
+	case HISTORY_ECONOMY:
 		iNewValue = calculateTotalCommerce();
 		break;
-	case PLAYER_HISTORY_INDUSTRY:
+	case HISTORY_INDUSTRY:
 		iNewValue = calculateTotalYield(YIELD_PRODUCTION);
 		break;
-	case PLAYER_HISTORY_AGRICULTURE:
+	case HISTORY_AGRICULTURE:
 		iNewValue = calculateTotalYield(YIELD_FOOD);
 		break;
-	case PLAYER_HISTORY_POWER:
+	case HISTORY_POWER:
 		iNewValue = getPower();
 		break;
-	case PLAYER_HISTORY_CULTURE:
+	case HISTORY_CULTURE:
 		iNewValue = countTotalCulture();
 		break;
-	case PLAYER_HISTORY_ESPIONAGE:
+	case HISTORY_ESPIONAGE:
 		iNewValue = GET_TEAM(getTeam()).getEspionagePointsEver();
 		break;
-	default: FErrorMsg("Unknown player history type");
+	case HISTORY_TECHNOLOGY:
+		iNewValue = GET_TEAM(getTeam()).getTotalTechValue();
+		break;
+	case HISTORY_POPULATION:
+		iNewValue = getTotalPopulation();
+		break;
+	case HISTORY_LAND:
+		iNewValue = getTotalLand();
+		break;
+	case HISTORY_SURPLUS:
+		iNewValue = calculateTotalCommerce() - calculateInflatedCosts();
+		break;
+	case HISTORY_EXPANSION:
+		iNewValue = getStabilityParameter(PARAMETER_ADMINISTRATION) - getStabilityParameter(PARAMETER_SEPARATISM);
+		break;
+	default: FErrorMsg("Unknown history type");
 	}
 	m_playerHistory[eHistory].set(iTurn, iNewValue);
+	GC.getGame().setHistory(getCivilizationType(), iTurn, eHistory, iNewValue);
 } // </advc.004s>
 
 
@@ -15982,9 +15981,9 @@ void CvPlayer::read(FDataStreamBase* pStream)
 		}
 	}
 	// <advc.004s>
-	FOR_EACH_ENUM(PlayerHistory)
+	FOR_EACH_ENUM(History)
 	{
-		PlayerHistory& kHist = m_playerHistory[eLoopPlayerHistory];
+		PlayerHistory& kHist = m_playerHistory[eLoopHistory];
 		kHist.read(pStream, getID(), uiFlag < 13);
 	} // </advc.004s>
 
@@ -16441,8 +16440,8 @@ void CvPlayer::write(FDataStreamBase* pStream)
 		}
 	}
 	// <advc.004s>
-	FOR_EACH_ENUM(PlayerHistory)
-		m_playerHistory[eLoopPlayerHistory].write(pStream); // </advc.004s>
+	FOR_EACH_ENUM(History)
+		m_playerHistory[eLoopHistory].write(pStream); // </advc.004s>
 
 	{
 		uint iSize = m_mapEventsOccured.size();
@@ -22568,12 +22567,6 @@ void CvPlayer::setBirthProtected(bool bNewValue)
 			AI().AI_unitUpdate();
 		}
 	}
-}
-
-// doc
-int CvPlayer::getHistory(HistoryTypes eHistory, int iTurn) const
-{
-	return GC.getGame().getCivilizationHistory(eHistory, getCivilizationType(), iTurn);
 }
 
 // doc

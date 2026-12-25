@@ -1353,12 +1353,6 @@ void CyGame::setPeriod(int iCivilization, int iPeriod)
 }
 
 // doc
-int CyGame::getCivilizationHistory(int iHistoryType, int iCivilization, int iTurn)
-{
-	return m_kGame.getCivilizationHistory((HistoryTypes)iHistoryType, (CivilizationTypes)iCivilization, iTurn);
-}
-
-// doc
 int CyGame::getFirstDiscovered(int iTech)
 {
 	return m_kGame.getFirstDiscovered((TechTypes)iTech);
@@ -1374,4 +1368,10 @@ int CyGame::getFirstDiscoveredTurn(int iTech)
 int CyGame::getMedianTechValue()
 {
 	return m_kGame.getMedianTechValue();
+}
+
+// doc
+int CyGame::getHistory(int eCivilization, int iTurn, int eHistory)
+{
+	return m_kGame.getHistory((CivilizationTypes)eCivilization, iTurn, (HistoryTypes)eHistory);
 }

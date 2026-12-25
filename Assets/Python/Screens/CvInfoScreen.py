@@ -897,32 +897,32 @@ class CvInfoScreen:
 		return
 
 	def computeHistory(self, scoreType, iPlayer, iTurn):
-
-		iScore = gc.getPlayer(iPlayer).getScoreHistory(iTurn)
-
+		iCiv = civ(iPlayer)
+		iScore = game.getHistory(iCiv, iTurn, iHistoryScore)
+		
 		if (iScore == 0):	# for some reason only the score is 0 when you're dead..?
 			return 0
 
 		if (scoreType == self.TOTAL_SCORE):
 			return iScore
 		elif (scoreType == self.ECONOMY_SCORE):
-			return gc.getPlayer(iPlayer).getEconomyHistory(iTurn)
+			return game.getHistory(iCiv, iTurn, iHistoryEconomy)
 		elif (scoreType == self.INDUSTRY_SCORE):
-			return gc.getPlayer(iPlayer).getIndustryHistory(iTurn)
+			return game.getHistory(iCiv, iTurn, iHistoryIndustry)
 		elif (scoreType == self.AGRICULTURE_SCORE):
-			return gc.getPlayer(iPlayer).getAgricultureHistory(iTurn)
+			return game.getHistory(iCiv, iTurn, iHistoryAgriculture)
 		elif (scoreType == self.POWER_SCORE):
-			return gc.getPlayer(iPlayer).getPowerHistory(iTurn)
+			return game.getHistory(iCiv, iTurn, iHistoryPower)
 		elif (scoreType == self.CULTURE_SCORE):
-			return gc.getPlayer(iPlayer).getCultureHistory(iTurn)
+			return game.getHistory(iCiv, iTurn, iHistoryCulture)
 		elif (scoreType == self.ESPIONAGE_SCORE):
-			return gc.getPlayer(iPlayer).getEspionageHistory(iTurn)
+			return game.getHistory(iCiv, iTurn, iHistoryEspionage)
 		elif (scoreType == self.TECH_SCORE):
-			return gc.getPlayer(iPlayer).getTechnologyHistory(iTurn)
+			return game.getHistory(iCiv, iTurn, iHistoryTechnology)
 		elif (scoreType == self.POPULATION_SCORE):
-			return gc.getPlayer(iPlayer).getPopulationHistory(iTurn)
+			return game.getHistory(iCiv, iTurn, iHistoryPopulation)
 		elif (scoreType == self.LAND_SCORE):
-			return gc.getPlayer(iPlayer).getLandHistory(iTurn)
+			return game.getHistory(iCiv, iTurn, iHistoryLand)
 
 	# Requires the cache to be built
 	def getHistory(self, scoreType, iPlayer, iRelTurn):

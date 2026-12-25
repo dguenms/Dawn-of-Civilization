@@ -2748,12 +2748,12 @@ scaled UWAI::Player::estimateBuildUpRate(PlayerTypes ePlayer, int iTurns) const
 {
 	iTurns *= GC.getInfo(GC.getGame().getGameSpeedType()).getTrainPercent();
 	iTurns /= 100;
-	return estimateDemographicGrowthRate(ePlayer, PLAYER_HISTORY_POWER, iTurns);
+	return estimateDemographicGrowthRate(ePlayer, HISTORY_POWER, iTurns);
 }
 
 
 scaled UWAI::Player::estimateDemographicGrowthRate(PlayerTypes ePlayer,
-	PlayerHistoryTypes eDemographic, int iTurns) const
+	HistoryTypes eDemographic, int iTurns) const
 {
 	if (GC.getGame().getElapsedGameTurns() < iTurns + 1)
 		return 0;

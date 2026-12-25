@@ -21,7 +21,19 @@ class RiseFall; // advc.700
 
 #include "History.h"
 
+struct TurnRecord
+{
+	int aiValue[NUM_HISTORY_TYPES];
+
+	TurnRecord()
+	{
+		FOR_EACH_ENUM(History) aiValue[eLoopHistory] = 0;
+	}
+};
+
 typedef std::vector<const CvReplayMessage*> ReplayMessageList;
+typedef std::pair<int, int> HistoryKey;
+typedef std::map<HistoryKey, TurnRecord> HistoryMap;
 
 
 class CvGame /* advc.003e: */ : private boost::noncopyable
@@ -1044,6 +1056,9 @@ public:
 	int getFirstDiscoveredTurn(TechTypes eTech) const { return m_aeFirstDiscoveredTurn.get(eTech); } // doc
 	void setFirstDiscoveredTurn(TechTypes eTech, int iTurn); // doc
 
+	int getHistory(CivilizationTypes eCivilization, int iTurn, HistoryTypes eHistory) const;
+	void setHistory(CivilizationTypes eCivilization, int iTurn, HistoryTypes eHistory, int iValue);
+
 protected:
 	int m_iElapsedGameTurns;
 	int m_iStartTurn;
@@ -1209,6 +1224,8 @@ protected:
 	ListEnumMap<CivilizationTypes, PeriodTypes, char> m_aeCivPeriod;
 	ListEnumMap<TechTypes, CivilizationTypes, char> m_aeFirstDiscovered;
 	ListEnumMap<TechTypes, int, short> m_aeFirstDiscoveredTurn;
+
+	HistoryMap m_history;
 
 	void uninit();
 	void setStartTurnYear(int iTurn = 0); // advc.250c

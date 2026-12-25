@@ -335,12 +335,12 @@ public:
     int getPeriod(int iCivilization); // doc
     void setPeriod(int iCivilization, int iPeriod); // doc
 
-    int getCivilizationHistory(int iHistoryType, int iCivilization, int iTurn); // doc
-
     int getFirstDiscovered(int iTech); // doc
     int getFirstDiscoveredTurn(int iTech); // doc
 
     int getMedianTechValue(); // doc
+
+	int getHistory(int eCivilization, int iTurn, int eHistory);
 
 protected:
 	CvGame& m_kGame; // advc: was pointer
