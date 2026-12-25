@@ -1038,9 +1038,6 @@ public:
 	PeriodTypes getPeriod(CivilizationTypes eCivilization) const { return m_aeCivPeriod.get(eCivilization); } // doc
 	void setPeriod(CivilizationTypes eCivilization, PeriodTypes ePeriod); // doc
 
-	int getCivilizationHistory(HistoryTypes eHistory, CivilizationTypes eCivilization, int iTurn) const { return m_apCivilizationHistory[eCivilization][eHistory].get(iTurn); } // doc
-	void setCivilizationHistory(HistoryTypes eHistory, CivilizationTypes eCivilization, int iTurn, int iValue); // doc
-
 	CivilizationTypes getFirstDiscovered(TechTypes eTech) const { return m_aeFirstDiscovered.get(eTech); } // doc
 	void setFirstDiscovered(TechTypes eTech, CivilizationTypes eCivilization); // doc
 
@@ -1165,8 +1162,6 @@ protected:
 	std::vector<CvWString> m_aszDestroyedCities;
 	std::vector<CvWString> m_aszGreatPeopleBorn;
 
-	std::hash_map<int, std::hash_map<int, int> >* m_aiCivilizationHistory; // doc // TODO: refactor
-
 	FFreeListTrashArray<VoteSelectionData> m_voteSelections;
 	FFreeListTrashArray<VoteTriggeredData> m_votesTriggered;
 	FFreeListTrashArray<CvDeal> m_deals;
@@ -1214,7 +1209,6 @@ protected:
 	ListEnumMap<CivilizationTypes, PeriodTypes, char> m_aeCivPeriod;
 	ListEnumMap<TechTypes, CivilizationTypes, char> m_aeFirstDiscovered;
 	ListEnumMap<TechTypes, int, short> m_aeFirstDiscoveredTurn;
-	History* m_apCivilizationHistory[NUM_CIVILIZATION_TYPES]; // TODO: grow for every civ in CvGame::doTurn, set for every player in CvPlayer::doTurn
 
 	void uninit();
 	void setStartTurnYear(int iTurn = 0); // advc.250c

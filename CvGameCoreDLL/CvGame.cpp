@@ -607,18 +607,6 @@ void CvGame::reset(HandicapTypes eHandicap, bool bConstructorCall)
 		m_aeCivPeriod.reset();
 		m_aeFirstDiscovered.reset();
 		m_aeFirstDiscoveredTurn.reset();
-
-		FOR_EACH_ENUM(Civilization)
-		{
-			History histories[NUM_HISTORY_TYPES];
-			FOR_EACH_ENUM(History)
-			{
-				histories[eLoopHistory].reset();
-			}
-
-
-			m_apCivilizationHistory[eLoopCivilization] = histories;
-		}
 	}
 
 	m_deals.removeAll();
@@ -9397,12 +9385,6 @@ void CvGame::read(FDataStreamBase* pStream)
 	pStream->Read(&m_iNumCultureVictoryCities);
 	pStream->Read((int*)&m_eCultureVictoryCultureLevel);
 
-    // doc: read civ history entries
-	FOR_EACH_ENUM(Civilization)
-	{
-		m_apCivilizationHistory[eLoopCivilization]->read(pStream);
-	}
-
 	// <advc.052>
 	pStream->Read(&m_bScenario); // </advc.052>
 	m_iTurnLoadedFromSave = m_iElapsedGameTurns; // advc.044
@@ -9589,12 +9571,6 @@ void CvGame::write(FDataStreamBase* pStream)
 
 	pStream->Write(m_iNumCultureVictoryCities);
 	pStream->Write(m_eCultureVictoryCultureLevel);
-
-    // doc: civ history graph
-	FOR_EACH_ENUM(Civilization)
-	{
-		m_apCivilizationHistory[eLoopCivilization]->write(pStream);
-	}
 
 	pStream->Write(m_bScenario); // advc.052
 	REPRO_TEST_END_WRITE();
@@ -11312,12 +11288,6 @@ void CvGame::setPeriod(CivilizationTypes eCivilization, PeriodTypes ePeriod)
 			}
 		}
 	}
-}
-
-// doc
-void CvGame::setCivilizationHistory(HistoryTypes eHistory, CivilizationTypes eCivilization, int iTurn, int iValue)
-{
-	m_apCivilizationHistory[eCivilization][eHistory].set(iTurn, iValue);
 }
 
 // doc
