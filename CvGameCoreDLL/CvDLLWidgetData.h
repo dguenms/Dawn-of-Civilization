@@ -53,8 +53,6 @@ public:
 	void doUnitModel();
 	void doFlag();
 	void doSelected(CvWidgetDataStruct &widgetDataStruct);
-	void doPediaCultureLevelJump(CvWidgetDataStruct &widgetDataStruct); // doc // TODO: move
-	void doFinanceAdvisor(CvWidgetDataStruct &widgetDataStruct); // doc // TODO: move?
 	/*  advc.003y: Replaced the doPedia.... functions with jumpToPedia functions
 		in CvPythonCaller */
 	void doGotoTurnEvent(CvWidgetDataStruct &widgetDataStruct);
@@ -232,10 +230,8 @@ protected:
     void parseStabilityMilitaryHelp(CvWidgetDataStruct &widgetDataStruct, CvWStringBuffer &szBuffer); // doc
     void parseStabilityHelp(CvWidgetDataStruct &widgetDataStruct, CvWStringBuffer &szBuffer); // doc
 
-    void parsePaganReligionHelp(CvWidgetDataStruct &widgetDataStruct, CvWStringBuffer &szBuffer); // doc // TODO: move?
-    void doPediaPaganReligionHelp(CvWidgetDataStruct &widgetDataStruct); // doc // TODO: move?
-
-    void parseRouteHelp(CvWidgetDataStruct &widgetDataStruct, CvWStringBuffer &szBuffer); // doc // TODO: move?
+    void parsePaganReligionHelp(CvWidgetDataStruct &widgetDataStruct, CvWStringBuffer &szBuffer); // doc
+    void parseRouteHelp(CvWidgetDataStruct &widgetDataStruct, CvWStringBuffer &szBuffer); // doc
 
     void parseWonderLimitHelp(CvWidgetDataStruct &widgetDataStruct, CvWStringBuffer &szBuffer); // doc
     void parseSatelliteLimitHelp(CvWidgetDataStruct& widgetDataStruct, CvWStringBuffer& szBuffer); // doc

@@ -9202,7 +9202,6 @@ int CvCity::getCorporationYieldByCorporation(YieldTypes eYield,
 			BonusTypes const eBonus = GC.getInfo(eCorporation).getPrereqBonus(i);
 			if (getNumBonuses(eBonus) > 0)
 			{
-                // TODO: removed corporation bonus limit, adjust corporation info and balance differently
 				iYieldRate += (GC.getInfo(eCorporation).getYieldProduced(eYield) *
 						getNumBonuses(eBonus) * GC.getInfo(GC.getMap().getWorldSize()).
 						getCorporationMaintenancePercent()) / 100;

@@ -5233,12 +5233,7 @@ void CvDLLWidgetData::parseNationalityHelp(CvWidgetDataStruct &widgetDataStruct,
 		return;
 	CvCity const& c = *pHeadSelectedCity;
     // doc: capture all civilizations: from alive players and dead civilizations
-	// TODO: not just alive
-	/*  <advc.099> Replaced "Alive" with "EverAlive", and sorted to match the
-		order in updateCityScreen (CvMainInterface.py) */
 	std::vector<std::pair<int,PlayerTypes> > aieSorted;
-    std::vector<std::pair<int,CivilizationTypes> > aieCivsSorted;
-    // doc: only alive - we capture other one on the civilization level
 	for (PlayerIter<ALIVE> itPlayer; itPlayer.hasNext(); ++itPlayer)
 	{
 		PlayerTypes const ePlayer = itPlayer->getID();
@@ -5259,6 +5254,7 @@ void CvDLLWidgetData::parseNationalityHelp(CvWidgetDataStruct &widgetDataStruct,
 	}
 
     // doc: civilizations
+	std::vector<std::pair<int, CivilizationTypes> > aieCivsSorted;
     FOR_EACH_ENUM(Civilization)
     {
         if (!isCivAlive(eLoopCivilization))
@@ -6107,9 +6103,7 @@ void CvDLLWidgetData::parseCivilizationHelp(CvWidgetDataStruct &widgetDataStruct
 void CvDLLWidgetData::parsePaganReligionHelp(CvWidgetDataStruct &widgetDataStruct, CvWStringBuffer &szBuffer)
 {
 	if (widgetDataStruct.m_iData1 >= 0)
-	{
 		GAMETEXT.parsePaganReligionHelp(szBuffer, (PaganReligionTypes)widgetDataStruct.m_iData1);
-	}
 }
 
 void CvDLLWidgetData::parseLeaderHelp(CvWidgetDataStruct &widgetDataStruct, CvWStringBuffer &szBuffer)
