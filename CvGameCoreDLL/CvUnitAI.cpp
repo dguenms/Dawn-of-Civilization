@@ -12206,46 +12206,44 @@ bool CvUnitAI::AI_discover(bool bThisTurnOnly, bool bFirstResearchOnly)
     if (GET_PLAYER(getOwner()).isHasBuildingEffect(HOUSE_OF_WISDOM) && AI_join())
         return true;
 
-	if(!canDiscover(plot()))
+	if (!canDiscover(plot()))
 		return false;
 
-	TechTypes const eFirstDiscoverTech = getDiscoveryTech();
-    TechTypes const eSecondDiscoverTech = getDiscoveryTech(eFirstDiscoverTech); // doc: can discover two techs
-	bool const bFirstFirstTech = GET_PLAYER(getOwner()).AI_isFirstTech(eFirstDiscoverTech);
-	bool const bSecondFirstTech = GET_PLAYER(getOwner()).AI_isFirstTech(eSecondDiscoverTech);
+	ListEnumMap<TechTypes, bool> aeDiscovered;
+	int iRemainingResearch = getDiscoverResearch();
 
-	if (bFirstResearchOnly && !bFirstFirstTech && !bSecondFirstTech)
-		return false;
+	int iTotalResearchAdded = 0;
+	bool bFirstTech = false;
 
-    // doc: can discover two techs
-    int iFirstResearch = 0;
-    int iSecondResearch = 0;
-	int iFirstLeft = 0;
-	int iSecondLeft = 0;
-    if (eFirstDiscoverTech != NO_TECH)
-    {
-        iFirstLeft = GET_TEAM(getTeam()).getResearchLeft(eFirstDiscoverTech);
-        iFirstResearch = std::min(getDiscoverResearch(eFirstDiscoverTech), iFirstLeft);
-
-        if (eSecondDiscoverTech != NO_TECH)
-        {
-            iSecondLeft = GET_TEAM(getTeam()).getResearchLeft(eSecondDiscoverTech);
-            iSecondResearch = std::max(0, std::min(getDiscoverResearch(eSecondDiscoverTech) - iFirstLeft, iSecondLeft));
-        }
-    }
-
-	int iPercentWasted = (100 - (((iFirstResearch + iSecondResearch) * 100) / getDiscoverResearch(NO_TECH))); // doc
-	FAssert((iPercentWasted >= 0 && iPercentWasted <= 100));
-
-	if (iFirstResearch >= iFirstLeft)
+	while (iRemainingResearch > 0 && aeDiscovered.numNonDefault() < 2)
 	{
-		if (iPercentWasted < 51 && bFirstResearchOnly && (bFirstFirstTech || bSecondFirstTech))
+		TechTypes const eTech = getDiscoveryTech(aeDiscovered);
+		if (eTech == NO_TECH)
+			break;
+
+		int const iResearchAdded = std::min(getDiscoverResearch(eTech), iRemainingResearch);
+
+		GET_TEAM(getTeam()).changeResearchProgress(eTech, iResearchAdded, getOwner());
+
+		if (GET_PLAYER(getOwner()).AI_isFirstTech(eTech))
+			bFirstTech = true;
+
+		aeDiscovered.set(eTech, true);
+		iRemainingResearch -= iResearchAdded;
+		iTotalResearchAdded += iResearchAdded;
+	}
+
+	int iPercentWasted = (100 - iTotalResearchAdded * 100) / getDiscoverResearch();
+
+	if (aeDiscovered.numNonDefault() > 0)
+	{
+		if (iPercentWasted < 51 && bFirstResearchOnly && bFirstTech)
 		{
 			getGroup()->pushMission(MISSION_DISCOVER);
 			return true;
 		}
 
-		if (iPercentWasted < ((bFirstFirstTech || bSecondFirstTech) ? 31 : 11))
+		if (iPercentWasted < (bFirstTech ? 31 : 11))
 		{
 			/*	I need a good way to assess if the tech is actually valuable...
 				but don't have one. */
@@ -12258,8 +12256,7 @@ bool CvUnitAI::AI_discover(bool bThisTurnOnly, bool bFirstResearchOnly)
 
 	if (iPercentWasted <= 11)
 	{
-		if (GET_PLAYER(getOwner()).getCurrentResearch() == eFirstDiscoverTech ||
-            (GET_PLAYER(getOwner()).getCurrentResearch() == eSecondDiscoverTech && iSecondResearch > 0)) // doc: can discover two techs
+		if (aeDiscovered.get(GET_PLAYER(getOwner()).getCurrentResearch()))
 		{
 			getGroup()->pushMission(MISSION_DISCOVER);
 			return true;

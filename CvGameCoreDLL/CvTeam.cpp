@@ -4775,6 +4775,14 @@ bool CvTeam::isHasTech(TechTypes eIndex) const
 	return m_abHasTech.get(eIndex);
 }
 
+// doc
+bool CvTeam::isHasTechGiven(TechTypes eTech, ListEnumMap<TechTypes, bool> aeGiven) const
+{
+	if (aeGiven.get(eTech))
+		return true;
+	return isHasTech(eTech);
+}
+
 // advc.039:
 CvWString const CvTeam::tradeItemString(TradeableItems eItem, int iData, TeamTypes eFrom) const
 {

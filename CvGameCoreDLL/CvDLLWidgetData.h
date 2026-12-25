@@ -80,7 +80,9 @@ protected:
 	// <advc>
 	void parseActionHelp_Mission(CvActionInfo const& kAction, CvUnit const& kUnit,
 			MissionTypes eMission, CvWStringBuffer& szBuffer); // </advc>
-	void parseDiscoverHelp(CvPlot* pMissionPlot, CvWStringBuffer& szBuffer); // doc
+	void parseDiscoverHelp(CvPlot const& kPlot, CvWStringBuffer& szBuffer); // doc
+	void parseDiscoverHelp(CvUnit const& kUnit, CvWStringBuffer& szBuffer); // doc
+	void parseDiscoverHelp(TechTypes const eTech, int const iResearchAdded, int const iResearchLeft, CvWStringBuffer& szBuffer); // doc
 	void parseCitizenHelp(CvWidgetDataStruct &widgetDataStruct, CvWStringBuffer &szBuffer);
 	void parseFreeCitizenHelp(CvWidgetDataStruct &widgetDataStruct, CvWStringBuffer &szBuffer);
 	void parseDisabledCitizenHelp(CvWidgetDataStruct &widgetDataStruct, CvWStringBuffer &szBuffer);

@@ -389,9 +389,10 @@ public:
 
 	bool isResearch() const;																						// Exposed to Python
 	bool canEverResearch(TechTypes eTech) const;																	// Exposed to Python
-	TechTypes getDiscoveryTech(UnitTypes eUnit, TechTypes eIgnoreTech = NO_TECH) const; // advc: Moved from CvGameCoreUtils
+	TechTypes getDiscoveryTech(UnitTypes eUnit, ListEnumMap<TechTypes, bool> aeGiven = ListEnumMap<TechTypes, bool>()) const;
 	bool canResearch(TechTypes eTech, bool bTrade = false,													 // K-Mod: Exposed to Python
-			bool bFree = false) const; // K-Mod (advc.004x: disused)
+		bool bFree = false, // K-Mod (advc.004x: disused)
+		ListEnumMap<TechTypes, bool> aeGiven = ListEnumMap<TechTypes, bool>()) const; // doc
 	TechTypes getCurrentResearch() const;																			// Exposed to Python
 	bool isCurrentResearchRepeat() const;																			// Exposed to Python
 	bool isNoResearchAvailable() const;																				// Exposed to Python

@@ -6123,9 +6123,9 @@ bool CvUnit::construct(BuildingTypes eBuilding)
 }
 
 
-TechTypes CvUnit::getDiscoveryTech(TechTypes eIgnoreTech) const
+TechTypes CvUnit::getDiscoveryTech(ListEnumMap<TechTypes, bool> aeGiven) const
 {
-	return GET_PLAYER(getOwner()).getDiscoveryTech(getUnitType(), eIgnoreTech); // doc: great people can discover two technologies
+	return GET_PLAYER(getOwner()).getDiscoveryTech(getUnitType(), aeGiven);
 }
 
 
@@ -6161,34 +6161,26 @@ bool CvUnit::discover()
 	if (!canDiscover(plot()))
 		return false;
 
-	TechTypes eFirstDiscoveryTech = getDiscoveryTech();
-	FAssertMsg(eDiscoveryTech != NO_TECH, "DiscoveryTech is not assigned a valid value");
+	ListEnumMap<TechTypes, bool> aeDiscovered;
+	int iRemainingResearch = getDiscoverResearch();
 
-    TechTypes eSecondDiscoveryTech = getDiscoveryTech(eFirstDiscoveryTech);
-    FAssert(eSecondDiscoveryTech != NO_TECH);
-
-	if (eFirstDiscoveryTech != NO_TECH)
+	while (iRemainingResearch > 0 && aeDiscovered.numNonDefault() < 2)
 	{
-	    int iFirstResearchLeft = GET_TEAM(getTeam()).getResearchLeft(eFirstDiscoveryTech);
-	    int iFirstResearch = getDiscoverResearch(eFirstDiscoveryTech);
+		TechTypes const eTech = getDiscoveryTech(aeDiscovered);
+		if (eTech == NO_TECH)
+			break;
 
-	    GET_TEAM(getTeam()).changeResearchProgress(eFirstDiscoveryTech, std::min(iFirstResearch, iFirstResearchLeft), getOwner());
+		int const iResearchAdded = std::min(getDiscoverResearch(eTech), iRemainingResearch);
 
-	    if (eSecondDiscoveryTech != NO_TECH)
-	    {
-	        int iSecondResearchLeft = GET_TEAM(getTeam()).getResearchLeft(eSecondDiscoveryTech);
-	        int iSecondResearch = std::max(0, getDiscoverResearch(eSecondDiscoveryTech) - iFirstResearchLeft);
+		GET_TEAM(getTeam()).changeResearchProgress(eTech, iResearchAdded, getOwner());
 
-	        if (iSecondResearch > 0)
-	        {
-	            GET_TEAM(getTeam()).changeResearchProgress(eSecondDiscoveryTech, std::min(iSecondResearch, iSecondResearchLeft), getOwner());
-	        }
-	    }
+		aeDiscovered.set(eTech, true);
+		iRemainingResearch -= iResearchAdded;
 	}
 
 	// K-Mod. If the AI bulbs something, let them reconsider their current research.
 	CvPlayerAI& kOwner = GET_PLAYER(getOwner());
-	if (!kOwner.isHuman() && kOwner.getCurrentResearch() != eFirstDiscoveryTech && kOwner.getCurrentResearch() != eSecondDiscoveryTech)
+	if (!kOwner.isHuman() && !aeDiscovered.get(kOwner.getCurrentResearch()))
 		kOwner.clearResearchQueue();
 	// K-Mod end
 

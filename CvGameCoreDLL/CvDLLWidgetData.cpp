@@ -2733,7 +2733,7 @@ void CvDLLWidgetData::parseActionHelp_Mission(CvActionInfo const& kAction,
 	        szBuffer.append(NEWLINE);
 	        szBuffer.append(NEWLINE);
 	        szBuffer.append(CvWString::format(SETCOLR L"%s (%s)" ENDCOLR, TEXT_COLOR("COLOR_HIGHLIGHT_TEXT"), GC.getMissionInfo(MISSION_DISCOVER).getDescription(), GC.getBuildingInfo(HOUSE_OF_WISDOM).getText()).c_str());
-			// TODO: add discover help from MISSION_DISCOVER
+			parseDiscoverHelp(*pSelectedUnit, szBuffer);
 			szBuffer.append(CvWString::format(L"%s%s", NEWLINE, GC.getMissionInfo(MISSION_DISCOVER).getHelp()).c_str());
 	    }
 
@@ -2764,40 +2764,7 @@ void CvDLLWidgetData::parseActionHelp_Mission(CvActionInfo const& kAction,
 	}
 	case MISSION_DISCOVER:
 	{
-		for (CLLNode<IDInfo> const* pNode = gDLL->UI().headSelectionListNode();
-			pNode != NULL; pNode = gDLL->UI().nextSelectionListNode(pNode))
-		{
-			CvUnit const& kSelectedUnit = *::getUnit(pNode->m_data);
-			if (!kSelectedUnit.canDiscover(&kMissionPlot))
-				continue;
-			TechTypes const eTech = kSelectedUnit.getDiscoveryTech();
-			int const iResearchLeft = GET_TEAM(kSelectedUnit.getTeam()).
-					getResearchLeft(eTech);
-			if (kSelectedUnit.getDiscoverResearch(eTech) >= iResearchLeft)
-			{
-				szBuffer.append(NEWLINE);
-				szTempBuffer.Format(SETCOLR L"%s" ENDCOLR, TEXT_COLOR("COLOR_TECH_TEXT"),
-						GC.getInfo(eTech).getDescription());
-				szBuffer.append(szTempBuffer);
-				// <advc.004a>
-				/*  Probably not a good idea after all. Players might
-					not get that this is the amount of research left;
-					they could assume that they're only getting
-					(partial) progress toward eTech. */
-				/*if(iResearchLeft > 0) {
-					szTempBuffer.Format(L" (%d%c)", iResearchLeft, GC.getInfo(COMMERCE_RESEARCH).getChar());
-					szBuffer.append(szTempBuffer);
-				}*/ // </advc.004a>
-			}
-			else
-			{
-				szBuffer.append(NEWLINE);
-				szBuffer.append(gDLL->getText("TXT_KEY_ACTION_EXTRA_RESEARCH",
-						kSelectedUnit.getDiscoverResearch(eTech),
-						GC.getInfo(eTech).getTextKeyWide()));
-			}
-			break;
-		}
+		parseDiscoverHelp(kMissionPlot, szBuffer);
 		break;
 	}
 	case MISSION_HURRY:
@@ -3392,69 +3359,53 @@ void CvDLLWidgetData::parseActionHelp_Mission(CvActionInfo const& kAction,
 	}
 }
 
-// doc
-// TODO: not in advciv - alternative? - this handles first and second discover
-void CvDLLWidgetData::parseDiscoverHelp(CvPlot* pMissionPlot, CvWStringBuffer& szBuffer)
+void CvDLLWidgetData::parseDiscoverHelp(TechTypes const eTech, int const iResearchAdded, int const iResearchLeft, CvWStringBuffer& szBuffer)
 {
-	CvUnit* pSelectedUnit;
-	TechTypes eFirstDiscovery, eSecondDiscovery;
-	CvWString szTempBuffer;
-	int iFirstResearch, iSecondResearch;
-	int iFirstResearchLeft, iSecondResearchLeft;
-
-	CLLNode<IDInfo>* pSelectedUnitNode = gDLL->getInterfaceIFace()->headSelectionListNode();
-
-	while (pSelectedUnitNode != NULL)
+	if (iResearchAdded >= iResearchLeft)
 	{
-		pSelectedUnit = ::getUnit(pSelectedUnitNode->m_data);
+		szBuffer.append(NEWLINE);
+		szBuffer.append(CvWString::format(SETCOLR L"%s" ENDCOLR, TEXT_COLOR("COLOR_TECH_TEXT"), GC.getInfo(eTech).getDescription()));
+	}
+	else
+	{
+		szBuffer.append(NEWLINE);
+		szBuffer.append(gDLL->getText("TXT_KEY_ACTION_EXTRA_RESEARCH",
+			iResearchAdded,
+			GC.getInfo(eTech).getTextKeyWide()));
+	}
+}
 
-		if (pSelectedUnit->canDiscover(pMissionPlot))
-		{
-			eFirstDiscovery = pSelectedUnit->getDiscoveryTech();
-			iFirstResearchLeft = GET_TEAM(pSelectedUnit->getTeam()).getResearchLeft(eFirstDiscovery);
-			iFirstResearch = pSelectedUnit->getDiscoverResearch(eFirstDiscovery);
+void CvDLLWidgetData::parseDiscoverHelp(CvPlot const& kPlot, CvWStringBuffer& szBuffer)
+{
+	for (CLLNode<IDInfo> const* pNode = gDLL->UI().headSelectionListNode();
+		pNode != NULL; pNode = gDLL->UI().nextSelectionListNode(pNode))
+	{
+		CvUnit const& kSelectedUnit = *::getUnit(pNode->m_data);
+		if (!kSelectedUnit.canDiscover(&kPlot))
+			continue;
+		parseDiscoverHelp(kSelectedUnit, szBuffer);
+		return;
+	}
+}
 
-			eSecondDiscovery = pSelectedUnit->getDiscoveryTech(eFirstDiscovery);
-			iSecondResearch = 0;
-			iSecondResearchLeft = -1;
+void CvDLLWidgetData::parseDiscoverHelp(CvUnit const& kUnit, CvWStringBuffer& szBuffer)
+{
+	ListEnumMap<TechTypes, bool> aeDiscovered;
+	int iRemainingResearch = kUnit.getDiscoverResearch();
 
-			if (eSecondDiscovery != NO_TECH && iFirstResearch >= iFirstResearchLeft)
-			{
-				iSecondResearch = std::max(0, pSelectedUnit->getDiscoverResearch(eSecondDiscovery) - iFirstResearchLeft);
-				iSecondResearchLeft = pSelectedUnit->getDiscoveryTech(eSecondDiscovery);
-			}
-
-			szBuffer.append(NEWLINE);
-
-			if (iFirstResearch >= iFirstResearchLeft)
-			{
-				szTempBuffer.Format(SETCOLR L"%s" ENDCOLR, TEXT_COLOR("COLOR_TECH_TEXT"), GC.getTechInfo(eFirstDiscovery).getDescription());
-				szBuffer.append(szTempBuffer);
-			}
-			else
-			{
-				szBuffer.append(gDLL->getText("TXT_KEY_ACTION_EXTRA_RESEARCH", iFirstResearch, GC.getTechInfo(eFirstDiscovery).getTextKeyWide()));
-			}
-
-			if (iSecondResearch > 0)
-			{
-				szBuffer.append(gDLL->getText("TXT_KEY_AND"));
-
-				if (iSecondResearch >= iSecondResearchLeft)
-				{
-					szTempBuffer.Format(SETCOLR L"%s" ENDCOLR, TEXT_COLOR("COLOR_TECH_TEXT"), GC.getTechInfo(eSecondDiscovery).getDescription());
-					szBuffer.append(szTempBuffer);
-				}
-				else
-				{
-					szBuffer.append(gDLL->getText("TXT_KEY_ACTION_EXTRA_RESEARCH", iSecondResearch, GC.getTechInfo(eSecondDiscovery).getTextKeyWide()));
-				}
-			}
-
+	while (iRemainingResearch > 0 && aeDiscovered.numNonDefault() < 2)
+	{
+		TechTypes const eTech = kUnit.getDiscoveryTech(aeDiscovered);
+		if (eTech == NO_TECH)
 			break;
-		}
 
-		pSelectedUnitNode = gDLL->getInterfaceIFace()->nextSelectionListNode(pSelectedUnitNode);
+		int const iResearchAdded = std::min(kUnit.getDiscoverResearch(eTech), iRemainingResearch);
+		int const iResearchLeft = GET_TEAM(kUnit.getTeam()).getResearchLeft(eTech);
+
+		parseDiscoverHelp(eTech, iResearchAdded, iResearchLeft, szBuffer);
+
+		aeDiscovered.set(eTech, true);
+		iRemainingResearch -= iResearchAdded;
 	}
 }
 

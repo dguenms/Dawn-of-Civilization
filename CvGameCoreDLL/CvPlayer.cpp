@@ -7134,22 +7134,19 @@ bool CvPlayer::canEverResearch(TechTypes eTech) const
 }
 
 
-TechTypes CvPlayer::getDiscoveryTech(UnitTypes eUnit, TechTypes eIgnoreTech) const
+TechTypes CvPlayer::getDiscoveryTech(UnitTypes eUnit, ListEnumMap<TechTypes, bool> aeGiven) const
 {
 	TechTypes eBestTech = NO_TECH;
 	int iBestValue = 0;
 	FOR_EACH_ENUM(Tech)
 	{
-		if (eLoopTech == eIgnoreTech)
-			continue;
-
-		if (canResearch(eLoopTech))
+		if (canResearch(eLoopTech, false, false, aeGiven))
 		{
 			int iValue = 0;
 			FOR_EACH_ENUM(Flavor)
 			{
 				iValue += (GC.getInfo(eLoopTech).getFlavorValue(eLoopFlavor) *
-						GC.getInfo(eUnit).getFlavorValue(eLoopFlavor));
+					GC.getInfo(eUnit).getFlavorValue(eLoopFlavor));
 			}
 			if (iValue > iBestValue)
 			{
@@ -7162,8 +7159,10 @@ TechTypes CvPlayer::getDiscoveryTech(UnitTypes eUnit, TechTypes eIgnoreTech) con
 }
 
 
+
 bool CvPlayer::canResearch(TechTypes eTech, bool bTrade,
-	bool bFree) const // K-Mod (advc.004x: disused)
+	bool bFree, // K-Mod (advc.004x: disused)
+	ListEnumMap<TechTypes, bool> aeGiven) const // doc
 {
 	if (GC.getPythonCaller()->canResearchOverride(getID(), eTech, bTrade))
 		return true;
@@ -7187,7 +7186,7 @@ bool CvPlayer::canResearch(TechTypes eTech, bool bTrade,
 		TechTypes const ePrereq = GC.getInfo(eTech).getPrereqOrTechs(i);
 		FAssert(ePrereq != eTech); // advc
 		bFoundPossible = true;
-		if (GET_TEAM(getTeam()).isHasTech(ePrereq))
+		if (GET_TEAM(getTeam()).isHasTechGiven(ePrereq, aeGiven))
 		{
 			if (!bTrade ||
                 (GC.getGame().isOption(GAMEOPTION_NO_TECH_BROKERING) && !GET_TEAM(getTeam()).isHasTech(GEOPOLITICS)) || // doc: Geopolitics enables tech brokering
@@ -7205,7 +7204,7 @@ bool CvPlayer::canResearch(TechTypes eTech, bool bTrade,
 	for (int i = 0; i < GC.getInfo(eTech).getNumAndTechPrereqs(); i++)
 	{
 		TechTypes const ePrereq = GC.getInfo(eTech).getPrereqAndTechs(i);
-		if (!GET_TEAM(getTeam()).isHasTech(ePrereq))
+		if (!GET_TEAM(getTeam()).isHasTechGiven(ePrereq, aeGiven))
 			return false;
 		if (bTrade &&
             !GC.getGame().isOption(GAMEOPTION_NO_TECH_BROKERING) &&

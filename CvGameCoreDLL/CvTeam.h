@@ -499,6 +499,7 @@ public:
 	bool isParent(TeamTypes eChildTeam) const;
 
 	bool isHasTech(TechTypes eIndex) const;																																			// Exposed to Python
+	bool isHasTechGiven(TechTypes eIndex, ListEnumMap<TechTypes, bool> aeGiven) const;
 	void setHasTech(TechTypes eTech, bool bNewValue, PlayerTypes ePlayer,				// Exposed to Python
 			bool bFirst, bool bAnnounce, /* advc.121: */ bool bEndOfTurn = false);
 	/* advc.004a: A hack that allows other classes to pretend that a team knows
