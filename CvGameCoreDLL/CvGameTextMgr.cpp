@@ -2919,174 +2919,6 @@ bool CvGameTextMgr::setCombatPlotHelp(CvWStringBuffer& szString, CvPlot* pPlot)
 		//szTempBuffer.Format(L"AI odds: %d%%", iOdds);
 		//szString += NEWLINE + szTempBuffer;
 
-		// TODO: move modifiers to right method
-		// doc
-		if (pPlot->isOpenTerrain())
-		{
-			int iModifier = pDefender->openTerrainDefenseModifier();
-			if (iModifier != 0)
-			{
-				szString.append(NEWLINE);
-				szString.append(gDLL->getText("TXT_KEY_COMBAT_PLOT_PLAINS_MOD", iModifier));
-			}
-		}
-		// doc
-		if (pPlot->isOpenTerrain())
-		{
-			int iModifier = pDefender->openTerrainDefenseModifier();
-			if (iModifier != 0)
-			{
-				szString.append(NEWLINE);
-				szString.append(gDLL->getText("TXT_KEY_COMBAT_PLOT_PLAINS_MOD", iModifier));
-			}
-		}
-		// doc
-		if (!pPlot->isCity() && pPlot->isRiver() && pAttacker->plot()->isRiver())
-		{
-			int iModifier = pAttacker->riverAttackModifier();
-			if (iModifier != 0)
-			{
-				szString.append(NEWLINE);
-				szString.append(gDLL->getText("TXT_KEY_COMBAT_PLOT_EXTRA_RIVER_MOD", -iModifier));
-			}
-		}
-		// doc: Vietnamese UP
-		if (pAttacker->getCivilizationType() == VIETNAM && pAttacker->getOwner() == pPlot->getOwner())
-		{
-			if (!pAttacker->noDefensiveBonus())
-			{
-				int iModifier = pAttacker->plot()->defenseModifier(pAttacker->getTeam(), pDefender->ignoreBuildingDefense());
-				if (iModifier != 0)
-				{
-					szString.append(NEWLINE);
-					szString.append(gDLL->getText("TXT_KEY_COMBAT_PLOT_TILE_MOD", -iModifier));
-				}
-			}
-
-			int iModifier = pAttacker->fortifyModifier();
-			if (iModifier != 0)
-			{
-				szString.append(NEWLINE);
-				szString.append(gDLL->getText("TXT_KEY_COMBAT_PLOT_FORTIFY_MOD", -iModifier));
-			}
-
-			if (GET_TEAM(pAttacker->getTeam()).isCityDefense(pAttacker->getPlot()))
-			{
-				int iModifier = pAttacker->cityDefenseModifier();
-				if (iModifier != 0)
-				{
-					szString.append(NEWLINE);
-					szString.append(gDLL->getText("TXT_KEY_COMBAT_PLOT_CITY_MOD", -iModifier));
-				}
-			}
-
-			if (pAttacker->plot()->isHills())
-			{
-				int iModifier = pAttacker->hillsDefenseModifier();
-				if (iModifier != 0)
-				{
-					szString.append(NEWLINE);
-					szString.append(gDLL->getText("TXT_KEY_COMBAT_PLOT_HILLS_MOD", -iModifier));
-				}
-			}
-			// doc
-			if (pAttacker->plot()->isOpenTerrain())
-			{
-				int iModifier = pAttacker->openTerrainDefenseModifier();
-				if (iModifier != 0)
-				{
-					szString.append(NEWLINE);
-					szString.append(gDLL->getText("TXT_KEY_COMBAT_PLOT_PLAINS_MOD", -iModifier));
-				}
-			}
-			// doc
-			if (pAttacker->plot()->getFeatureType() != NO_FEATURE)
-			{
-				int iModifier = pAttacker->featureDefenseModifier(pAttacker->plot()->getFeatureType());
-				if (iModifier != 0)
-				{
-					szString.append(NEWLINE);
-					szString.append(gDLL->getText("TXT_KEY_COMBAT_PLOT_UNIT_MOD", -iModifier, GC.getFeatureInfo(pAttacker->plot()->getFeatureType()).getTextKeyWide()));
-				}
-			}
-
-			if (pAttacker->plot()->getFeatureType() == NO_FEATURE || GC.getFeatureInfo(pAttacker->plot()->getFeatureType()).getDefenseModifier() == 0)
-			{
-				int iModifier = pAttacker->terrainDefenseModifier(pAttacker->plot()->getTerrainType());
-				if (iModifier != 0)
-				{
-					szString.append(NEWLINE);
-					szString.append(gDLL->getText("TXT_KEY_COMBAT_PLOT_UNIT_MOD", -iModifier, GC.getTerrainInfo(pAttacker->plot()->getTerrainType()).getTextKeyWide()));
-				}
-			}
-		}
-		// doc
-		if (pPlot->isOpenTerrain())
-		{
-			int iModifier = pAttacker->openTerrainAttackModifier();
-			if (iModifier != 0)
-			{
-				szString.append(NEWLINE);
-				szString.append(gDLL->getText("TXT_KEY_COMBAT_PLOT_PLAINS_MOD", iModifier));
-			}
-		}
-		// doc
-		if (!pPlot->isCity() && pPlot->isRiver() && pAttacker->plot()->isRiver())
-		{
-			int iModifier = pAttacker->riverAttackModifier();
-			if (iModifier != 0)
-			{
-				szString.append(NEWLINE);
-				szString.append(gDLL->getText("TXT_KEY_COMBAT_PLOT_EXTRA_RIVER_MOD", iModifier));
-			}
-		}
-		if (pPlot->isFeature())
-		{
-			int iModifier = pAttacker->featureAttackModifier(pPlot->getFeatureType());
-			if (iModifier != 0)
-			{
-				szString.append(NEWLINE);
-				szString.append(gDLL->getText("TXT_KEY_COMBAT_PLOT_UNIT_MOD", iModifier, GC.getFeatureInfo(pPlot->getFeatureType()).getTextKeyWide()));
-			}
-		}
-		else
-		{
-			int iModifier = pAttacker->terrainAttackModifier(pPlot->getTerrainType());
-			if (iModifier != 0)
-			{
-				szString.append(NEWLINE);
-				szString.append(gDLL->getText("TXT_KEY_COMBAT_PLOT_UNIT_MOD", iModifier, GC.getTerrainInfo(pPlot->getTerrainType()).getTextKeyWide()));
-			}
-		}
-		// doc
-		if (pPlot->isOpenTerrain())
-		{
-			int iModifier = pDefender->openTerrainDefenseModifier();
-			if (iModifier != 0)
-			{
-				szString.append(NEWLINE);
-				szString.append(gDLL->getText("TXT_KEY_COMBAT_PLOT_PLAINS_MOD", iModifier));
-			}
-		}
-		if (pPlot->isFeature())
-		{
-			int iModifier = pDefender->featureDefenseModifier(pPlot->getFeatureType());
-			if (iModifier != 0)
-			{
-				szString.append(NEWLINE);
-				szString.append(gDLL->getText("TXT_KEY_COMBAT_PLOT_UNIT_MOD", iModifier, GC.getFeatureInfo(pPlot->getFeatureType()).getTextKeyWide()));
-			}
-		}
-		if (!pPlot->isFeature() || GC.getInfo(pPlot->getFeatureType()).getDefenseModifier() == 0)
-		{
-			int iModifier = pDefender->terrainDefenseModifier(pPlot->getTerrainType());
-			if (iModifier != 0)
-			{
-				szString.append(NEWLINE);
-				szString.append(gDLL->getText("TXT_KEY_COMBAT_PLOT_UNIT_MOD", iModifier, GC.getTerrainInfo(pPlot->getTerrainType()).getTextKeyWide()));
-			}
-		}
-
 		if (ACO_enabled)
 		{	// advc: Moved into subroutine
 			setACOPlotHelp(szString, *pPlot, *pAttacker, *pDefender, iACOView,
@@ -24120,6 +23952,20 @@ void CvGameTextMgr::appendCombatModifiers(CvWStringBuffer& szBuffer,
 					kAttacker.hillsAttackModifier(),
 					params, "TXT_KEY_COMBAT_PLOT_HILLS_MOD");
 		}
+		// doc
+		if (kPlot.isOpenTerrain())
+		{
+			appendCombatModifier(szBuffer,
+					kAttacker.openTerrainAttackModifier(),
+					params, "TXT_KEY_COMBAT_PLOT_PLAINS_MOD");
+		}
+		// doc
+		if (!kPlot.isCity() && kPlot.isRiver() && kAttacker.getPlot().isRiver())
+		{
+			appendCombatModifier(szBuffer,
+					kAttacker.riverAttackModifier(),
+					params, "TXT_KEY_COMBAT_PLOT_RIVER_COMBAT_MOD");
+		}
 		if (kPlot.isFeature())
 		{
 			appendCombatModifier(szBuffer,
@@ -24127,13 +23973,67 @@ void CvGameTextMgr::appendCombatModifiers(CvWStringBuffer& szBuffer,
 					params, "TXT_KEY_COMBAT_PLOT_UNIT_MOD",
 					GC.getInfo(kPlot.getFeatureType()).getTextKeyWide());
 		}
-		else
+		//doc: terrain modifier if no feature or feature has no defense modifier
+		if (!kPlot.isFeature() || GC.getInfo(kPlot.getFeatureType()).getDefenseModifier() == 0)
 		{
 			appendCombatModifier(szBuffer,
 					kAttacker.terrainAttackModifier(kPlot.getTerrainType()),
 					params, "TXT_KEY_COMBAT_PLOT_UNIT_MOD",
 					GC.getInfo(kPlot.getTerrainType()).getTextKeyWide());
 		}
+
+		// doc: Vietnamese UP
+		if (kAttacker.getCivilizationType() == VIETNAM && kAttacker.getOwner() == kPlot.getOwner())
+		{
+			if (!kAttacker.noDefensiveBonus())
+			{
+				appendCombatModifier(szBuffer,
+					// <advc.012> Show feature defense unless in a hostile tile
+					kAttacker.getPlot().defenseModifier(kAttacker.getTeam(),
+						kDefender.ignoreBuildingDefense(), kDefender.getTeam()),
+					// </advc.012>
+					params, "TXT_KEY_COMBAT_PLOT_TILE_MOD");
+			}
+			appendCombatModifier(szBuffer,
+				kAttacker.fortifyModifier(),
+				params, "TXT_KEY_COMBAT_PLOT_FORTIFY_MOD");
+			if (GET_TEAM(kAttacker.getTeam()).isCityDefense(kAttacker.getPlot(), // advc: was isCity
+				kDefender.getTeam())) // advc.183
+			{
+				appendCombatModifier(szBuffer,
+					kAttacker.cityDefenseModifier(),
+					params, "TXT_KEY_COMBAT_PLOT_CITY_MOD");
+			}
+			if (kAttacker.getPlot().isHills())
+			{
+				appendCombatModifier(szBuffer,
+					kAttacker.hillsDefenseModifier(),
+					params, "TXT_KEY_COMBAT_PLOT_HILLS_MOD");
+			}
+			// doc
+			if (kAttacker.getPlot().isOpenTerrain())
+			{
+				appendCombatModifier(szBuffer,
+					kAttacker.openTerrainDefenseModifier(),
+					params, "TXT_KEY_COMBAT_PLOT_PLAINS_MOD");
+			}
+			if (kAttacker.getPlot().isFeature())
+			{
+				appendCombatModifier(szBuffer,
+					kAttacker.featureDefenseModifier(kAttacker.getPlot().getFeatureType()),
+					params, "TXT_KEY_COMBAT_PLOT_UNIT_MOD",
+					GC.getInfo(kAttacker.getPlot().getFeatureType()).getTextKeyWide());
+			}
+			// doc: terrain modifier if no feature or no feature defense modifier
+			if (!kAttacker.getPlot().isFeature() || GC.getInfo(kAttacker.getPlot().getFeatureType()).getDefenseModifier() == 0)
+			{
+				appendCombatModifier(szBuffer,
+					kAttacker.terrainDefenseModifier(kAttacker.getPlot().getTerrainType()),
+					params, "TXT_KEY_COMBAT_PLOT_UNIT_MOD",
+					GC.getInfo(kAttacker.getPlot().getTerrainType()).getTextKeyWide());
+			}
+		}
+
 		appendCombatModifier(szBuffer,
 				kAttacker.getKamikazePercent(),
 				params, "TXT_KEY_COMBAT_KAMIKAZE_MOD");
@@ -24241,6 +24141,13 @@ void CvGameTextMgr::appendCombatModifiers(CvWStringBuffer& szBuffer,
 				kDefender.hillsDefenseModifier(),
 				params, "TXT_KEY_COMBAT_PLOT_HILLS_MOD");
 	}
+	// doc
+	if (kPlot.isOpenTerrain())
+	{
+		appendCombatModifier(szBuffer,
+				kDefender.openTerrainDefenseModifier(),
+				params, "TXT_KEY_COMBAT_PLOT_PLAINS_MOD");
+	}
 	if (kPlot.isFeature())
 	{
 		appendCombatModifier(szBuffer,
@@ -24248,7 +24155,8 @@ void CvGameTextMgr::appendCombatModifiers(CvWStringBuffer& szBuffer,
 				params, "TXT_KEY_COMBAT_PLOT_UNIT_MOD",
 				GC.getInfo(kPlot.getFeatureType()).getTextKeyWide());
 	}
-	else
+	// doc: terrain modifier if no feature or no feature defense modifier
+	if (!kPlot.isFeature() || GC.getInfo(kPlot.getFeatureType()).getDefenseModifier() == 0)
 	{
 		appendCombatModifier(szBuffer,
 				kDefender.terrainDefenseModifier(kPlot.getTerrainType()),

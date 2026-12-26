@@ -3115,7 +3115,6 @@ void CvPlayer::doTurn()
 	m_cancelingExport.clear();
 	int const iGameTurn = kGame.getGameTurn();
 	// <advc.004s> BtS code moved into updateHistory
-    // TODO: integrate with doc history changes
 	FOR_EACH_ENUM(History)
 	{
 		if (eLoopHistory == HISTORY_SCORE)
@@ -11874,7 +11873,6 @@ void CvPlayer::changeImprovementYieldChange(ImprovementTypes eImprov, YieldTypes
 {
 	if (iChange != 0)
 	{
-        // TODO: EXAMPLE FOR NESTED MAP
 		m_aeeiImprovementYieldChange.add(eImprov, eYield, iChange);
 		// FAssert(getImprovementYieldChange(eImprov, eYield) >= 0); // Towns in K-Mod get -1 commerce with serfdom.
 		updateYield();
