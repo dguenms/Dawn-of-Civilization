@@ -6709,6 +6709,11 @@ int CvPlayer::getUnitCostMultiplier() const
 			CvWorldInfo::UnitCostPercent);
 	iMultiplier /= 100;
 	// </advc.252>
+
+	// doc: civilization unit upkeep modifier
+	iMultiplier *= getModifier(MODIFIER_UNIT_UPKEEP);
+	iMultiplier /= 100;
+
 	return iMultiplier;
 }
 
@@ -6759,7 +6764,6 @@ int CvPlayer::calculateUnitCost(int& iFreeUnits, int& iFreeMilitaryUnits, int& i
 	// (iBaseUnitCost is no longer fed back to the caller. Only the modified cost is.)
 	iUnitCost = iPaidUnits * getGoldPerUnit() * getUnitCostMultiplier() / 10000;
 	iMilitaryCost = iPaidMilitaryUnits * getGoldPerMilitaryUnit() / 100;
-    // TODO: where to apply unitCostPercentByID?
 	// <advc.912b>
 	if (!isHuman() && !isBarbarian())
 	{
@@ -6770,6 +6774,11 @@ int CvPlayer::calculateUnitCost(int& iFreeUnits, int& iFreeMilitaryUnits, int& i
 	iExtraCost = getExtraUnitCost() / 100;
 	int iSupport = iUnitCost + iMilitaryCost + iExtraCost;
 	// K-Mod end
+
+	// doc: early Maintenance for Netherlands and Germany
+	if ((getCivilizationType() == NETHERLANDS && isBefore(1600)) ||
+		(getCivilizationType() == GERMANY && isBefore(1775)))
+		iSupport /= 2;
 
     // doc: reduced independent support
     if (isIndependent())
@@ -16566,7 +16575,6 @@ void CvPlayer::createGreatPeople(UnitTypes eGreatPersonUnit,
         }
         else
         {
-            // TODO: check functions
             incrementGreatSpiesCreated();
             changeGreatSpiesThresholdModifier(
                     GC.getDefineINT("GREAT_SPIES_THRESHOLD_INCREASE") *
