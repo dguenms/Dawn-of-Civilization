@@ -7731,7 +7731,7 @@ void CvPlayer::foundReligion(ReligionTypes eReligion, ReligionTypes eSlotReligio
         // note: removed some city site specific weights
         if (eReligion == HINDUISM || eReligion == BUDDHISM)
         {
-            if (pLoopCity->at(94, 40)) iValue *= 4; // Pataliputra // TODO: verify
+            if (pLoopCity->at(LOCATION_PATALIPUTRA)) iValue *= 4;
         }
 
 	    if (eReligion == ORTHODOXY)
@@ -7742,7 +7742,7 @@ void CvPlayer::foundReligion(ReligionTypes eReligion, ReligionTypes eSlotReligio
 
         else if (eReligion == CATHOLICISM)
         {
-            if (pLoopCity->at(60, 44)) iValue *= 2; // Rome // TODO: verify
+            if (pLoopCity->at(LOCATION_ROME)) iValue *= 2;
         }
 
 	    else if (eReligion == PROTESTANTISM)
