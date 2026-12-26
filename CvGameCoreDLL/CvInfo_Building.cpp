@@ -8,7 +8,6 @@ CvBuildingInfo::CvBuildingInfo() :
 m_eBuildingClassType(NO_BUILDINGCLASS),
 m_eVictoryPrereq(NO_VICTORY),
 m_eFreeStartEra(NO_ERA),
-m_eMaxStartEra(NO_ERA),
 m_eObsoleteTech(NO_TECH),
 m_ePrereqAndTech(NO_TECH),
 m_eNoBonus(NO_BONUS),
@@ -662,7 +661,6 @@ bool CvBuildingInfo::read(CvXMLLoadUtility* pXML)
 	pXML->SetInfoIDFromChildXmlVal(m_eGlobalCorporationCommerce, "GlobalCorporationCommerce");
 	pXML->SetInfoIDFromChildXmlVal(m_eVictoryPrereq, "VictoryPrereq");
 	pXML->SetInfoIDFromChildXmlVal(m_eFreeStartEra, "FreeStartEra");
-	pXML->SetInfoIDFromChildXmlVal(m_eMaxStartEra, "MaxStartEra");
 	pXML->SetInfoIDFromChildXmlVal(m_eObsoleteTech, "ObsoleteTech");
 	pXML->SetInfoIDFromChildXmlVal(m_ePrereqAndTech, "PrereqTech");
 

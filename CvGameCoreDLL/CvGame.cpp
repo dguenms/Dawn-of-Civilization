@@ -5771,11 +5771,6 @@ bool CvGame::canConstruct(BuildingTypes eBuilding,
 		if (ePrereqVict != NO_VICTORY && !isVictoryValid(ePrereqVict))
 			return false;
 	}
-	{
-		int iMaxStartEra = kBuilding.getMaxStartEra();
-		if (iMaxStartEra != NO_ERA && getStartEra() > iMaxStartEra)
-			return false;
-	}
 	if (isBuildingClassMaxedOut(kBuilding.getBuildingClassType()))
 		return false;
 
@@ -11143,10 +11138,7 @@ bool CvGame::isFreeStartEraBuilding(BuildingTypes eBuilding) const
 {
 	CvBuildingInfo const& kBuilding = GC.getInfo(eBuilding);
 	return (kBuilding.getFreeStartEra() != NO_ERA &&
-			getCurrentEra() >= kBuilding.getFreeStartEra() &&
-			// <advc.126>
-			(kBuilding.getMaxStartEra() == NO_ERA ||
-			kBuilding.getMaxStartEra() >= getCurrentEra())); // </advc.126>
+			getCurrentEra() >= kBuilding.getFreeStartEra());
 }
 
 

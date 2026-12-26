@@ -13339,31 +13339,6 @@ void CvGameTextMgr::buildBuildingRequiresString(CvWStringBuffer& szBuffer,
 					szBuffer.append(gDLL->getText("TXT_KEY_COLOR_REVERT"));
 			} // </advc.008a>
 		}
-
-		if (kBuilding.getMaxStartEra() != NO_ERA)
-		{	// <advc.008a>
-			TechTypes const eTechReq = kBuilding.getPrereqAndTech();
-			bool const bUnavailable = (ePlayer != NO_PLAYER &&
-					GC.getGame().getStartEra() >
-					kBuilding.getMaxStartEra()); // TODO: disable max start era
-			if(bUnavailable || (ePlayer == NO_PLAYER &&
-				(eTechReq == NO_TECH ||
-				GC.getInfo(eTechReq).getEra() != kBuilding.getMaxStartEra() - 1)))
-				// </advc.008a>
-			{
-				szBuffer.append(NEWLINE);
-				// <advc.008a>
-				if(bUnavailable)
-					szBuffer.append(gDLL->getText("TXT_KEY_COLOR_NEGATIVE"));
-				// </advc.008a>
-				szBuffer.append(gDLL->getText("TXT_KEY_BUILDING_MAX_START_ERA",
-						GC.getInfo(kBuilding.getMaxStartEra()).getTextKeyWide()));
-				// <advc.008a>
-				if(bUnavailable)
-					szBuffer.append(gDLL->getText("TXT_KEY_COLOR_REVERT"));
-				// </advc.008a>
-			}
-		}
 		// advc.008a: REQUIRES_NUM_TEAMS moved up
 	}
 	else

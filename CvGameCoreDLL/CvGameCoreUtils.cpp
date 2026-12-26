@@ -160,7 +160,7 @@ CvWString hotkeyDescr::keyStringFromKBCode(TCHAR const* szDescr)
 		CvWString szKeyString;
 	};
 
-	// TODO - this should be a stl map instead of looping strcmp
+	// TODO advciv - this should be a stl map instead of looping strcmp
 	const int iNumKeyBoardMappings=108;
 	const CvKeyBoardMapping asCvKeyBoardMapping[iNumKeyBoardMappings] =
 	{

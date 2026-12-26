@@ -115,7 +115,6 @@ public:
 	}
 	VictoryTypes getVictoryPrereq() const { return m_eVictoryPrereq; }
 	EraTypes getFreeStartEra() const { return m_eFreeStartEra; }
-	EraTypes getMaxStartEra() const { return m_eMaxStartEra; }
 	TechTypes getObsoleteTech() const { return m_eObsoleteTech; }
 	TechTypes getPrereqAndTech() const { return m_ePrereqAndTech; }
 	bool isTechRequired(TechTypes eTech) const; // advc.003w: Replacing global isTechRequiredForBuilding
@@ -380,7 +379,6 @@ protected:
 	BuildingClassTypes m_eBuildingClassType;
 	VictoryTypes m_eVictoryPrereq;
 	EraTypes m_eFreeStartEra;
-	EraTypes m_eMaxStartEra;
 	TechTypes m_eObsoleteTech;
 	TechTypes m_ePrereqAndTech;
 	BonusTypes m_eNoBonus;
