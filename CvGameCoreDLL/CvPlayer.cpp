@@ -22250,8 +22250,7 @@ bool CvPlayer::canFoundReligion(ReligionTypes eReligion, TechTypes eTechDiscover
 	if (isBarbarian() || isMinorCiv())
 		return false;
 
-	TechTypes ePrereqTech = (TechTypes)GC.getReligionInfo(eReligion).getTechPrereq();
-
+	TechTypes ePrereqTech = GC.getInfo(eReligion).getTechPrereq();
 	if (eTechDiscovered != NO_TECH)
 	{
 		if (ePrereqTech != eTechDiscovered)

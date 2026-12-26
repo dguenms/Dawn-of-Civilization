@@ -5705,7 +5705,7 @@ TechTypes CvPlayerAI::AI_bestTech(int iMaxPathLength, bool bFreeTech, bool bAsyn
 				fill the remaining slots with the highest value unused techs. */
 			if (((int)techs_in_path.size()) < iMaxPathLength)
 			{
-				/*  todo: consider backfilling the list with deeper techs if
+				/*  todo advciv: consider backfilling the list with deeper techs if
 					we've matched their prereqs already. */
 				for (int j = 0; j < techs_to_depth[1] &&
 					((int)techs_in_path.size()) < iMaxPathLength; j++)
@@ -5746,7 +5746,7 @@ TechTypes CvPlayerAI::AI_bestTech(int iMaxPathLength, bool bFreeTech, bool bAsyn
 			}
 		} // end loop through techs at given end depth
 
-		/*  TODO: at this point we should update the threshold for the
+		/*  TODO advciv: at this point we should update the threshold for the
 			next depth... But I don't want to do that until the back-fill stage
 			is fixed to consider deeper techs. */
 	} // end loop through possible end depths
@@ -6050,7 +6050,7 @@ int CvPlayerAI::AI_techValue(TechTypes eTech, int iPathLength, bool bFreeTech,
 
 	if (kTech.isOpenBordersTrading())
 	{
-		// (Todo: copy the NewTrade / ExistingTrade method from above.)
+		// (Todo advciv: copy the NewTrade / ExistingTrade method from above.)
 		if (iHasMetCount > 0)
 		{
 			iValue += 12 * iCityCount;
@@ -8342,10 +8342,7 @@ int CvPlayerAI::AI_techReligionValue(TechTypes eTech, int iPathLength,
 			!GC.getGame().isReligionSlotTaken(eLoopReligion))
 		{
 			// doc: ignore religions that can never be founded
-			// TODO: actually use real ability to found the religion?
-			if (eLoopReligion == JUDAISM) continue;
-			if ((eLoopReligion == CONFUCIANISM || eLoopReligion == TAOISM) && getCivilizationType() != CHINA) continue;
-			if (eLoopReligion == ZOROASTRIANISM && getCivilizationType() != PERSIA) continue;
+			if (!canFoundReligion(eLoopReligion, eTech)) continue;
 
 			int iRoll = 200; // advc.171: Was 400 in BtS, 150 in K-Mod 1.46.
 			if (!GC.getGame().isOption(GAMEOPTION_PICK_RELIGION) &&
@@ -16823,7 +16820,7 @@ int CvPlayerAI::AI_nukePlotValue(CvPlot const& kPlot,
 	}
 	CvCity const* pCity = kPlot.getPlotCity(); // advc (moved up)
 	/*	consider military units if the plot is visible.
-		(todo: increase value of military units that we can chase down this turn, maybe.) */
+		(todo advciv: increase value of military units that we can chase down this turn, maybe.) */
 	if (kPlot.isVisible(getTeam()))
 	{
 		/*	<advc.650> I intend to disallow attacks on the same turn as a nuke explosion,
@@ -18686,7 +18683,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic) const
 					iTempValue *= (fixp(1.35) * iMaxSpending).round();
 					iTempValue /= std::max(1, iMaxSpending + iUnitSpending);
 				}
-				/*	todo. put in something to do with how much happiness we can afford to lose..
+				/*	todo advciv. put in something to do with how much happiness we can afford to lose..
 					or something like that. */
 				// K-Mod end
 				iValue += iTempValue;
@@ -29104,7 +29101,7 @@ int CvPlayerAI::AI_getTotalAirDefendersNeeded() const
 {
 	int iNeeded = getNumCities() + 1;
 	//iNeeded = iNeeded + iNeeded*(getCurrentEra()+1) / std::max(1, GC.getNumEraInfos()*2);
-	// Todo. Adjust based on what other civs are doing.
+	// Todo advciv. Adjust based on what other civs are doing.
 
 	if (AI_atVictoryStage(AI_VICTORY_CULTURE4 | AI_VICTORY_SPACE4))
 		iNeeded = iNeeded*3/2;
