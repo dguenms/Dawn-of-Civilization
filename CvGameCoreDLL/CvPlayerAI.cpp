@@ -5199,8 +5199,6 @@ int CvPlayerAI::AI_techValue(TechTypes eTech, int iPathLength, bool bFreeTech,
 						not going to have domestic trade routes). */
 					int iLocalRoutes = std::max(0, (iCityCount-1)*3 - iCurrentForeignRoutes);
 
-					// TODO: multiply by average commerce multiplier?
-
 					/*	4 for upgrading local to foreign. 2 for upgrading to overseas.
 						Divide by 3 if we don't have coastal cities. */
 					iValue += (std::min(iLocalRoutes, iNewForeignRoutes) * 16 +
@@ -6377,7 +6375,7 @@ int CvPlayerAI::AI_techBuildingValue(TechTypes eTech, bool bConstCache, bool& bE
 				(kLoopBuilding.isNationalWonder() &&
 				!relevant_cities[j]->isNationalWondersMaxed())) // advc.131
 			{
-				if (bLimitedBuilding) // TODO: don't assume 'limited' means 'only one'.
+				if (bLimitedBuilding) // TODO advciv: don't assume 'limited' means 'only one'.
 				{
 					iBuildingValue = std::max(iBuildingValue,
 							relevant_cities[j]->AI_buildingValue(eLoopBuilding, 0, 0, bConstCache));
@@ -18930,7 +18928,7 @@ int CvPlayerAI::AI_religionValue(ReligionTypes eReligion) const
 
 		// doc: value for remaining pagan
 		if (getLastStateReligion() == NO_RELIGION && pLoopCity->getReligionCount() == 0)
-			iPaganValue += 3 * iPopulation; // TODO: revisit which factor is equivalent with baseline religion grip
+			iPaganValue += 3 * iPopulation;
 	}
 
 	// doc: remain pagan
@@ -30948,7 +30946,7 @@ int CvPlayerAI::AI_getPersecutionValue(ReligionTypes eReligion) const
 }
 
 // doc
-bool CvPlayerAI::AI_willUseNukes(PlayerTypes eOtherPlayer, bool bOffensive) const
+bool CvPlayerAI::AI_isNukeTarget(PlayerTypes eOtherPlayer, bool bDefensive) const
 {
     if (!GET_PLAYER(eOtherPlayer).isAlive())
         return false;
@@ -30967,7 +30965,7 @@ bool CvPlayerAI::AI_willUseNukes(PlayerTypes eOtherPlayer, bool bOffensive) cons
     if (GET_TEAM(getTeam()).AI_getAtWarCounter(GET_PLAYER(eOtherPlayer).getTeam()) <= getTurns(5))
         return false;
 
-    if (!bOffensive)
+    if (bDefensive)
         return true;
 
     return GET_TEAM(getTeam()).AI_endWarVal(GET_PLAYER(eOtherPlayer).getTeam()) >=

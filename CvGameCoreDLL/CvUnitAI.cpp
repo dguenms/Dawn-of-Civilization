@@ -20696,6 +20696,11 @@ bool CvUnitAI::AI_nuke()
 	{
 		CvPlayer const& kEnemy = *itEnemy;
 		// <advc.650>
+
+		// doc: more restrictive conditions for nuke use
+		if (kOwner.AI_isNukeTarget(kEnemy.getID(), bDanger))
+			continue;
+
 		int const iTheirNukes = kOwner.AI_estimateNukeCount(kEnemy.getID());
 		// Don't be too shy if we have far more nukes than they do
 		int const iTheirNukesAdjusted = (iTheirNukes == 1 ? 1 :
@@ -20815,91 +20820,6 @@ bool CvUnitAI::AI_nuke()
 		return true;
 	}
 	return false;
-}
-
-// doc (currently unused - using advciv logic)
-CvPlot* CvUnitAI::AI_defensiveNukeTarget() const
-{
-	CvPlot* pLoopPlot;
-	CvPlot* pBestPlot;
-	PlayerTypes eOtherPlayer;
-	int iValue;
-	int iBestValue;
-	int iDX, iDY;
-
-	pBestPlot = NULL;
-
-	iBestValue = 10;
-
-	FOR_EACH_CITY(pLoopCity, GET_PLAYER(getOwner()))
-	{
-		if (pLoopCity->isCore() && !pLoopCity->AI().AI_isDefended(10))
-		{
-			for (int iI = 0; iI < MAX_PLAYERS; iI++)
-			{
-				eOtherPlayer = (PlayerTypes)iI;
-
-				if (GET_PLAYER(getOwner()).AI_willUseNukes(eOtherPlayer, false))
-				{
-					for (iDX = -2; iDX <= 2; iDX++)
-					{
-						for (iDY = -2; iDY <= 2; iDY++)
-						{
-							pLoopPlot = plotXY(pLoopCity->getX(), pLoopCity->getY(), iDX, iDY);
-
-							if (pLoopPlot != NULL)
-							{
-								if (canNukeAt(getPlot(), pLoopPlot->getX(), pLoopPlot->getY()))
-								{
-									iValue = pLoopPlot->plotCount(PUF_isPlayer, iI);
-
-									if (iValue > iBestValue)
-									{
-										iBestValue = iValue;
-										pBestPlot = pLoopPlot;
-										FAssert(pBestPlot->getTeam() != getTeam());
-									}
-								}
-							}
-						}
-					}
-				}
-			}
-		}
-	}
-
-	return pBestPlot;
-}
-
-// doc (currently unused - using advciv logic)
-CvCity* CvUnitAI::AI_offensiveNukeTarget() const
-{
-	CvPlot* pBestTarget;
-	CvCity* pBestCity = NULL;
-	int iBestValue = 25; // Leoreth: threshold so we don't target useless cities
-
-	for (PlayerIter<CIV_ALIVE, NOT_SAME_TEAM_AS> it(getTeam()); it.hasNext(); ++it)
-	{
-		CvPlayer const& kOtherPlayer = *it;
-		if (GET_PLAYER(getOwner()).AI_willUseNukes(kOtherPlayer.getID(), true))
-		{
-			FOR_EACH_CITY_VAR(pLoopCity, kOtherPlayer)
-			{
-				if (canNukeAt(getPlot(), pLoopCity->getX(), pLoopCity->getY()))
-				{
-					int iValue = AI_nukeValue(pLoopCity->getPlot(), nukeRange(), pBestTarget);
-					if (iValue > iBestValue)
-					{
-						iBestValue = iValue;
-						pBestCity = pLoopCity;
-						FAssert(pBestCity->getTeam() != getTeam());
-					}
-				}
-			}
-		}
-	}
-
-	return pBestCity;
 }
 
 // doc

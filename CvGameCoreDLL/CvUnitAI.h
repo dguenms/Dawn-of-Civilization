@@ -416,8 +416,6 @@ protected:
 	bool AI_moveSettlerToCoast(int iMaxPathTurns = 5); // advc.040
 
 	CvCity* AI_offensiveSatelliteTarget() const; // doc
-	CvCity* AI_offensiveNukeTarget() const; // doc
-	CvPlot* AI_defensiveNukeTarget() const; // doc
 
 	// added so under cheat mode we can call protected functions for testing
 	friend class CvGameTextMgr;
