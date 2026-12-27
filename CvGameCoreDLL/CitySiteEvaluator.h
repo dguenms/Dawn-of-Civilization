@@ -115,6 +115,7 @@ private:
 	EraTypes eEra;
 	scaled rAIEraFactor;
 	int iX, iY;
+	int iSettlerValue; // doc
 	CvCityAI const* pCapital;
 	bool bCoastal;
 	int iAreaCities;
@@ -206,6 +207,8 @@ private:
 	int adjustToBadHealth(int iValue, int iGoodHealth) const;
 	int countDeadlockedBonuses() const;
 	bool isDeadlockedBonus(CvPlot const& kBonusPlot, int iMinRange) const;
+
+	bool isAhistorical() const; // doc
 };
 
 #endif

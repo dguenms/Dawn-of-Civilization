@@ -13,7 +13,7 @@
 
 // advc: New file; see comment in the header.
 
-static int const iDEFAULT_BARB_DISCOURAGED_RANGE = 8; // advc.303
+static int const iDEFAULT_BARB_DISCOURAGED_RANGE = 5; // advc.303 // rfc: reduced from 8 to 5
 
 #define IFLOG if (gFoundLogLevel > 0 && AIFoundValue::isLoggingEnabled()) // advc.031c
 
@@ -321,7 +321,8 @@ void AIFoundValue::setLoggingEnabled(bool b)
 AIFoundValue::AIFoundValue(CvPlot const& kPlot, CitySiteEvaluator const& kSettings) :
 	kPlot(kPlot), kArea(kPlot.getArea()), kSet(kSettings), kPlayer(kSet.getPlayer()),
 	eTeam(kPlayer.getTeam()), ePlayer(kPlayer.getID()), kTeam(GET_TEAM(eTeam)),
-	kGame(GC.getGame()), iX(kPlot.getX()), iY(kPlot.getY()), m_iResult(0)
+	kGame(GC.getGame()), iX(kPlot.getX()), iY(kPlot.getY()), 
+	iSettlerValue(kPlot.getSettlerValue(kPlayer.getID())), m_iResult(0)
 {
 	PROFILE_FUNC();
 	if (!kPlayer.canFound(kPlot, false,
@@ -368,6 +369,32 @@ short AIFoundValue::evaluate()
 	{
 		IFLOG logBBAI("Site disregarded");
 		return 0;
+	}
+
+	// doc: skip areas for some civilizations in certain time periods
+	if (isAhistorical())
+		return 0;
+
+	// doc: skip outside settler map
+	if (iSettlerValue == 0)
+		return 0;
+
+	// doc: only consider low settler value for important civilizations and if no better sites available
+	if (iSettlerValue == 1)
+	{
+		if (GC.getInfo(kPlayer.getCivilizationType()).getImpact() == IMPACT_MARGINAL)
+			return 0;
+
+		// doc: stop early overexpansion
+		if (kPlayer.getCurrentEra() == ERA_ANCIENT)
+			return 0;
+
+		// doc: Korea overexpands
+		if (kPlayer.getCivilizationType() == KOREA)
+			return 0;
+
+		if (kPlayer.AI_bestCitySiteSettlerValue() >= 10)
+			return 0;
 	}
 
 	// Bad tiles, unrevealed tiles, first colony
@@ -435,6 +462,7 @@ short AIFoundValue::evaluate()
 	{
 		// <advc.031>
 		CvPlot const* pLoopPlot = plotCity(iX, iY, eLoopCityPlot);
+
 		if (pLoopPlot != NULL && pLoopPlot->isGoody() &&
 			eLoopCityPlot != CITY_HOME_PLOT) // advc.027
 		{
@@ -449,7 +477,27 @@ short AIFoundValue::evaluate()
 		{
 			continue;
 		}
+
 		CvPlot const& p = *pLoopPlot;
+
+		if (p.isCity())
+		{
+			// doc: another city in radius blocks settling unless high settler value
+			if (iSettlerValue <= 5)
+				return false;
+			if (p.getTeam() != eTeam && iSettlerValue < 10)
+				return false;
+
+			// doc: low settler value does not settle close to foreign or other important cities
+			if (iSettlerValue == 1)
+			{
+				if (p.getSettlerValue(kPlayer.getID()) >= 10)
+					return false;
+				if (p.getSettlerValue(p.getOwner()) > 0)
+					return false;
+			}
+		}
+
 		bool const bHome = isHome(p);
 		// advc.035: The own-exclusive-radius rule only helps if the radii don't overlap
 		bool const bOwnExcl = (GC.getDefineBOOL(CvGlobals::OWN_EXCLUSIVE_RADIUS) &&
@@ -538,7 +586,6 @@ short AIFoundValue::evaluate()
 			{
 				FOR_EACH_ENUM(Yield)
 				{
-					
 					{
 						int iThresh = kPlayer.getExtraYieldThreshold(eLoopYield);
 						if (iThresh > 0 &&
@@ -626,7 +673,8 @@ short AIFoundValue::evaluate()
 			/*if (p.isWater())
 				iValue += (bCoastal ? 0 : -800);*/ // (was ? 100 : -800)
 			// <advc.031> Replacing the above
-			if (p.isWater() && !bCoastal)
+			// doc: only if not important
+			if (p.isWater() && !bCoastal && iSettlerValue < 10)
 			{
 				int const iPenalty = 165;
 				IFLOG logBBAI("-%d from water resource near non-coastal site", iPenalty);
@@ -2189,6 +2237,16 @@ int AIFoundValue::evaluateSpecialYields(int const* aiSpecialYield,
 bool AIFoundValue::isTooManyTakenTiles(int iTaken, int iResourceValue,
 	bool bLowValue) const
 {
+	// doc: allow close settlement of high value cities
+	if (iSettlerValue >= 10)
+		return false;
+
+	// doc: low settler value skips regardless of resource value
+	if (iTaken > NUM_CITY_PLOTS / 3 && iSettlerValue < 5)
+		return true;
+	if (iTaken > (2 * NUM_CITY_PLOTS) / 3 && iSettlerValue < 10)
+		return true;
+
 	return (((iTaken > NUM_CITY_PLOTS / 3 ||
 			(bBarbarian && iTaken > 2)) &&// advc.303
 			iResourceValue < 250 && bLowValue) ||
@@ -2911,19 +2969,30 @@ int AIFoundValue::adjustToCitiesPerArea(int iValue) const
 
 	if (kArea.getNumCivCities() <= 0) // advc.031: Had been counting Barbarian cities
 	{
-		//iValue *= 2;
+		// doc: restored this, disabled below: rfc likes small islands
+		iValue *= 2;
 		// K-Mod: presumably this is meant to be a bonus for being the first on a new continent.
 		// But I don't want it to be a bonus for settling on tiny islands, so I'm changing it.
-		int const iModifier = range(100 * (kArea.//getNumTiles()
-				getNumRevealedTiles(eTeam) // advc.031: Don't cheat
-				- 15) / //15
-				20 // req. 40 revealed tiles for the full bonus
-				, 100, 200);
-		iValue *= iModifier;
-		iValue /= 100;
+		//int const iModifier = range(100 * (kArea.//getNumTiles()
+		//		getNumRevealedTiles(eTeam) // advc.031: Don't cheat
+		//		- 15) / //15
+		//		20 // req. 40 revealed tiles for the full bonus
+		//		, 100, 200);
+		//iValue *= iModifier;
+		//iValue /= 100;
 		// K-Mod end
-		IFLOG if(iModifier!=100) logBBAI("Times %d for being the first to colonize this landmass", iModifier);
+		//IFLOG if(iModifier!=100) logBBAI("Times %d for being the first to colonize this landmass", iModifier);
 	}
+
+	if (kTeam.countNumCitiesByArea(kArea) == 0 && iSettlerValue >= 20)
+	{
+		if (kTeam.isHasTech(COMPASS))
+		{
+			iValue *= 5;
+			iValue /= 4;
+		}
+	}
+
 	/*  advc.031: BtS code deleted that was supposed to discourage colonies on
 		the home continents of other civs. */
 	return iValue;
@@ -3406,4 +3475,19 @@ scaled AIFoundValue::evaluateWorkablePlot(CvPlot const& p) const
 		r += 18;
 	}
 	return scaled::max(r, 0);
+}
+
+// doc: prevent settling in specific time periods
+bool AIFoundValue::isAhistorical() const
+{
+	if (kPlayer.getCivilizationType() == FRANCE || kPlayer.getCivilizationType() == SPAIN)
+	{ 
+		if (kPlot.getRegionGroup() == REGION_GROUP_NORTH_AMERICA || kPlot.getRegionGroup() == REGION_GROUP_SOUTH_AMERICA)
+		{
+			if (isAfter(1800) || getScenarioStartYear() >= 1700)
+				return true;
+		}
+	}
+
+	return false;
 }

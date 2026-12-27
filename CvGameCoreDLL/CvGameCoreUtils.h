@@ -232,6 +232,7 @@ int getGameTurnForMonth(int iTurnMonth, int iStartYear, CalendarTypes eCalendar,
 int getTurns(int iTurns); // doc (edead)
 
 bool isBefore(int iYear, int iOffsetTurns = 0);
+bool isAfter(int iYear, int iOffsetTurns = 0);
 
 ScenarioTypes getScenario(); // doc
 int getScenarioStartYear(ScenarioTypes eScenario = NO_SCENARIO); // doc

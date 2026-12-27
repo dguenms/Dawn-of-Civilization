@@ -945,6 +945,11 @@ bool isBefore(int iYear, int iOffsetTurns)
 	return GC.getGame().getGameTurn() < getTurnForYear(iYear) + getTurns(iOffsetTurns);
 }
 
+bool isAfter(int iYear, int iOffsetTurns)
+{
+	return GC.getGame().getGameTurn() > getTurnForYear(iYear) + getTurns(iOffsetTurns);
+}
+
 // doc: active scenario
 ScenarioTypes getScenario()
 {
