@@ -8887,9 +8887,6 @@ float CvPlot::getAqueductSourceWeight() const
 		}
 	} // </advc.002p>
     float fWeight = 0.0f;
-    // doc: avoid some ugly sources // TODO: which are these?
-    if (at(97, 38) || at(71, 59))
-        return fWeight;
 	if (isLake() || isPeak() ||
 		(isFeature() && GC.getInfo(getFeatureType()).isAddsFreshWater()))
 	{
