@@ -589,7 +589,6 @@ public:
 	int getActualCulture(PlayerTypes ePlayer) const; // doc
 	int getActualTotalCulture() const; // doc
 	int getTotalCulture() const { return m_iTotalCulture; } // advc.opt
-	int countTotalCulture(bool bIncludeDeadCivilizations = false) const; // TODO: resolve conflict with getTotalCulture
 	int countFriendlyCulture(TeamTypes eTeam) const;
 	TeamTypes findHighestCultureTeam() const;														// Exposed to Python
 	PlayerTypes findHighestCulturePlayer(

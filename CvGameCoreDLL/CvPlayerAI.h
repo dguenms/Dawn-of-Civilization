@@ -765,7 +765,7 @@ public:
     int AI_slaveTradeVal(CvUnit const& kUnit) const; // doc (edead)
     int AI_getPersecutionValue(ReligionTypes eReligion) const; // doc
     int AI_neededPersecutors(CvArea const& kArea) const; // doc
-    bool AI_isNukeTarget(PlayerTypes eTarget, bool bDefensive) const; // doc // TODO: used?
+    bool AI_isNukeTarget(PlayerTypes eTarget, bool bDefensive) const; // doc 
     int AI_getEnemyPower(bool bIncludeMinors = false) const; // doc
 	bool AI_canConstruct(BuildingTypes eBuilding) const; // doc
 	DenialTypes AI_slaveTrade(PlayerTypes ePlayer) const; // edead (from Advanced Diplomacy by Afforess)

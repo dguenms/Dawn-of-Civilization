@@ -1007,6 +1007,11 @@ __inline CvGlobals const& CvGlobals::getConstInstance()
 }
 
 
+// doc: defines for city coordinates
+#define LOCATION_ROME			68,53
+#define LOCATION_PATALIPUTRA	110,45
+
+
 // helpers ...
 
 #define GC CvGlobals::getConstInstance() // advc: was ...getInstance()

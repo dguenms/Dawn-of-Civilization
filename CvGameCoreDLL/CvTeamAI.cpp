@@ -984,18 +984,15 @@ void CvTeamAI::AI_preDeclareWar(TeamTypes eTarget, WarPlanTypes eWarPlan, bool b
 			if (bPrimaryDoW)
 				kOurMember.AI_setMemoryCount(kPlayer.getID(), MEMORY_MADE_DEMAND, 0);
 			// </advc.130o>
-			if (kPlayer.getTeam() == eTarget)
+
+			if (bPrimaryDoW)
 			{
-				if(bPrimaryDoW) // advc.130y
-				{
-					// advc.130j:
+				if (kPlayer.getTeam() == eTarget)
 					kPlayer.AI_rememberEvent(kOurMember.getID(), MEMORY_DECLARED_WAR);
-				}
-				// advc.130y:
-				else kPlayer.AI_changeMemoryCount(kOurMember.getID(), MEMORY_DECLARED_WAR, 2);
-			} // advc.130h:
-			if (kPlayer.AI_disapprovesOfDoW(getID(), eTarget)) // advc.130j:
-				kPlayer.AI_rememberEvent(kOurMember.getID(), MEMORY_DECLARED_WAR_ON_FRIEND);
+				// advc.130h:
+				if (kPlayer.AI_disapprovesOfDoW(getID(), eTarget)) // advc.130j:
+					kPlayer.AI_rememberEvent(kOurMember.getID(), MEMORY_DECLARED_WAR_ON_FRIEND);
+			}
 		}
 	}  // <advc.104i>
 	if (eSponsor != NO_PLAYER)

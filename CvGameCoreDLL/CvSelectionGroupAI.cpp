@@ -908,7 +908,6 @@ bool CvSelectionGroupAI::AI_isDeclareWar(
 	case UNITAI_CARRIER_AIR:
 	case UNITAI_MISSILE_AIR:
 	case UNITAI_SATELLITE: // doc
-	// TODO: circumnavigate?
 		return false;
 	default:
 		FAssert(false);

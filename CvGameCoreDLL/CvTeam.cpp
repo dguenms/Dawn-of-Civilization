@@ -1056,9 +1056,7 @@ bool CvTeam::canEventuallyDeclareWar(TeamTypes eTeam) const
 void CvTeam::declareWar(TeamTypes eTarget, bool bNewDiplo, WarPlanTypes eWarPlan,
 	bool bPrimaryDoW, // K-Mod
 	PlayerTypes eSponsor, // advc.100
-	bool bRandomEvent, // advc.106g
-    bool bIgnoreDefensivePacts, // doc
-    bool bFromDefensivePact) // doc
+	bool bRandomEvent) // advc.106g
 {
 	PROFILE_FUNC();
 	FAssert(eTarget != NO_TEAM);
@@ -1148,8 +1146,6 @@ void CvTeam::declareWar(TeamTypes eTarget, bool bNewDiplo, WarPlanTypes eWarPlan
 	for (size_t i = 0; i < kMembers.size(); i++)
 		kMembers[i]->updateTradeRoutes();
 
-    // TODO: find place where MEMORY_DECLARE_WAR and MEMORY_DECLARE_WAR_ON_FRIEND are applied and make sure it only happens if the cause is not a defensive pact, and also not for minor civs
-
 	if (GC.getGame().isFinalInitialized() && !gDLL->GetWorldBuilderMode() &&
 		isMajorCiv() && kTarget.isMajorCiv()) // Moved these checks up
 	{
@@ -1174,7 +1170,9 @@ void CvTeam::declareWar(TeamTypes eTarget, bool bNewDiplo, WarPlanTypes eWarPlan
 		}
 	}
 	// kekm.26 (advc): EventReporter call moved down
-	triggerDefensivePacts(eTarget, bNewDiplo, bPrimaryDoW); // advc: Moved into subroutine
+	// doc: ignore defensive pact, not with minors
+	if (GET_TEAM(eTarget).isMajorCiv() && !bPrimaryDoW)
+		triggerDefensivePacts(eTarget, bNewDiplo, bPrimaryDoW); // advc: Moved into subroutine
 	for (TeamIter<CIV_ALIVE> it; it.hasNext(); ++it)
 	{
 		CvTeam& kThirdTeam = *it;
@@ -1202,7 +1200,7 @@ void CvTeam::declareWar(TeamTypes eTarget, bool bNewDiplo, WarPlanTypes eWarPlan
 		a (primary) DoW has already occurred. */
 	triggerWars(true);
 	// advc: Moved down so that war status has already changed when event is reported
-	CvEventReporter::getInstance().changeWar(true, getID(), eTarget, bFromDefensivePact); // </kekm.26>
+	CvEventReporter::getInstance().changeWar(true, getID(), eTarget, !bPrimaryDoW); // </kekm.26>
 }
 
 // advc: Cut from declareWar
@@ -1223,7 +1221,9 @@ void CvTeam::triggerDefensivePacts(TeamTypes eTarget, bool bNewDiplo, bool bPrim
 	   but additional wars are declared due to recursive calls of declareWar
 	   in the loop below.' */
 	int const iDPBehavior = GC.getDefineINT(CvGlobals::BBAI_DEFENSIVE_PACT_BEHAVIOR);
-	if(iDPBehavior == 0 || (iDPBehavior == 1 && bPrimary))
+	// doc: defensive pacts are only canceled after the UN is built
+	//if(iDPBehavior == 0 || (iDPBehavior == 1 && bPrimary))
+	if (GC.getGame().isDiploVote(VOTESOURCE_UNITED_NATIONS) && bPrimary)
 		cancelDefensivePacts();
 	CvTeamAI& kTarget = GET_TEAM(eTarget);
 	bool bDefPactTriggered = false; // advc.104i

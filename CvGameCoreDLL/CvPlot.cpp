@@ -651,7 +651,7 @@ void CvPlot::updateMinimapColor()
 		return;
 	// <advc.002a>
 	CvMap::MinimapSettings const& kSettings = GC.getMap().getMinimapSettings();
-	float fAlpha = (isWater() ? kSettings.getWaterAlpha() : kSettings.getLandAlpha()); // TODO: check that this matches doc constants
+	float fAlpha = (isWater() ? kSettings.getWaterAlpha() : kSettings.getLandAlpha());
 	// </advc.002a>
 	gDLL->UI().setMinimapColor(MINIMAPMODE_TERRITORY, getX(), getY(),
 			plotMinimapColor(), fAlpha);
@@ -6071,21 +6071,6 @@ int CvPlot::getActualTotalCulture() const
 }
 
 
-// doc
-int CvPlot::countTotalCulture(bool bIncludeDeadCivilizations) const
-{
-	int iTotalCulture = 0;
-	FOR_EACH_ENUM(Civilization)
-	{
-		if (bIncludeDeadCivilizations || isCivAlive(eLoopCivilization))
-		{
-			iTotalCulture += getCulture(eLoopCivilization);
-		}
-	}
-	return iTotalCulture;
-}
-
-
 TeamTypes CvPlot::findHighestCultureTeam() const
 {
 	PlayerTypes eBestPlayer = findHighestCulturePlayer();
@@ -6136,7 +6121,7 @@ int CvPlot::calculateCulturePercent(PlayerTypes ePlayer) const
 // doc
 int CvPlot::calculateOverallCulturePercent(CivilizationTypes eCivilization) const
 {
-    int iTotalCulture = countTotalCulture(true);
+    int iTotalCulture = getTotalCulture();
     if (iTotalCulture <= 0)
         return 0;
     return (getCulture(eCivilization) * 100) / iTotalCulture;

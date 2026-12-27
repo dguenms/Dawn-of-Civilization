@@ -70,9 +70,7 @@ public:
 	void declareWar(TeamTypes eTeam, bool bNewDiplo, WarPlanTypes eWarPlan,
 			bool bPrimaryDoW = true, // K-Mod added bPrimaryDoW, Exposed to Python
 			PlayerTypes eSponsor = NO_PLAYER, // advc.100
-			bool bRandomEvent = false,  // advc.106g
-			bool bIgnoreDefensivePacts = false, // doc
-			bool bFromDefensivePact = false); // doc
+			bool bRandomEvent = false);  // advc.106g
 	void makePeace(TeamTypes eTarget, bool bBumpUnits = true,																		// Exposed to Python
 			TeamTypes eBroker = NO_TEAM, // advc.100b
 			bool bCapitulate = false, // advc.034
