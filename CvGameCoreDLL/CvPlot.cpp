@@ -4380,7 +4380,7 @@ void CvPlot::setOwner(PlayerTypes eNewValue, bool bCheckUnits, bool bUpdatePlotG
 	    // doc: free improvement on small islands for the AI
 	    if (!isOwned() && eNewValue != NO_PLAYER && !GET_PLAYER(eNewValue).isHuman())
 	    {
-	        if (!isImproved() && area()->getNumTiles() <= 4 && !isWater()) // TODO: inconsistent with bonus connection rule
+	        if (!isImproved() && area()->getNumTiles() <= GC.getDefineINT(CvGlobals::SMALL_ISLAND_MAX_SIZE) && !isWater())
 	        {
 	            BonusTypes eBonus = getBonusType(GET_PLAYER(eNewValue).getTeam());
 	            if (eBonus != NO_BONUS)
@@ -5745,7 +5745,7 @@ int CvPlot::calculateImprovementYieldChange(
         }
 
 	    // doc: Javanese UP: double yield from food improvements on islands
-	    if (ePlayer != NO_PLAYER && GET_PLAYER(ePlayer).getCivilizationType() == JAVA && area()->getNumTiles() <= 30)
+	    if (ePlayer != NO_PLAYER && GET_PLAYER(ePlayer).getCivilizationType() == JAVA && area()->getNumTiles() <= GC.getDefineINT(CvGlobals::LARGE_ISLAND_MAX_SIZE))
 	    {
 	        if (kImpr.getYieldChange(YIELD_FOOD) > 0 || (eBonus != NO_BONUS && kImpr.getImprovementBonusYield(eBonus, YIELD_FOOD) > 0))
 	            iYield *= 2;
@@ -5965,7 +5965,7 @@ int CvPlot::calculateCityPlotYieldChange(YieldTypes eYield, int iYield,
 	}
 
     // doc: city tiles receive improvement yield and commerce effects from bonuses on small islnds
-    if (area()->getNumTiles() <= 5) // TODO: inconsistent
+    if (area()->getNumTiles() <= GC.getDefineINT(CvGlobals::SMALL_ISLAND_MAX_SIZE))
     {
         BonusTypes eBonus = getBonusType(GET_PLAYER(ePlayer).getTeam());
         if (eBonus != NO_BONUS && eYield != YIELD_FOOD)

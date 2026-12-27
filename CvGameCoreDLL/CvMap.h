@@ -582,10 +582,9 @@ public: // advc: made several functions const
 	public:
 		MinimapSettings()
 		:	m_bShowUnits(false),
-			/*	Replacing STANDARD_MINIMAP_ALPHA in CvPlot.cpp,
-				which was 0.6f. */
-			m_fLandAlpha(0.75f),
-			m_fWaterAlpha(m_fLandAlpha)
+			// doc: default alpha values
+			m_fLandAlpha(0.6f),
+			m_fWaterAlpha(0.4f)
 		{}
 		// All exposed to Python via CyMap
 		void setShowUnits(bool b) { m_bShowUnits = b; }

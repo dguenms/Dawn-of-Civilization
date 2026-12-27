@@ -1726,4 +1726,12 @@
 		<DefineName>PLAGUE_BUILDING_CLASS</DefineName>
 		<DefineTextVal>BUILDINGCLASS_PLAGUE</DefineTextVal>
 	</Define>
+	<Define>
+		<DefineName>SMALL_ISLAND_MAX_SIZE</DefineName>
+		<iDefineIntVal>5</iDefineIntVal>
+	</Define>
+	<Define>
+		<DefineName>LARGE_ISLAND_MAX_SIZE</DefineName>
+		<iDefineIntVal>30</iDefineIntVal>
+	</Define>
 </Civ4Defines>
