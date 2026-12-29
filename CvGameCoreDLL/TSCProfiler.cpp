@@ -36,7 +36,7 @@ void TSCProfiler::addSample(unsigned __int64 iTime, const char* szName)
 {
 	SampleStorageTypes::iterator pIterator;
 
-	// TODO: make thread-safe without slowing down single threaded performance
+	// TODO advciv: make thread-safe without slowing down single threaded performance
 
 	pIterator = this->m_Samples.find(szName);
 	if (pIterator == m_Samples.end())

@@ -1279,7 +1279,6 @@ void CyPlot::updateRevealedOwner(int eTeam)
 	if (m_pPlot) m_pPlot->updateRevealedOwner((TeamTypes)eTeam);
 }
 
-// TODO: replace CyCity.isValidBuildingLocation with this in Python
 bool CyPlot::canConstruct(int eBuilding)
 {
 	return m_pPlot ? m_pPlot->canConstruct((BuildingTypes)eBuilding) : false;

@@ -348,7 +348,7 @@ def createInvaderSettlers(city):
 def restorePreservedWonders(city):
 	while data.players[city.getOwner()].lPreservedWonders:
 		iWonder = data.players[city.getOwner()].lPreservedWonders.pop(0)
-		if city.isValidBuildingLocation(iWonder):
+		if plot(city).canConstruct(iWonder):
 			city.setHasRealBuilding(iWonder, True)
 
 

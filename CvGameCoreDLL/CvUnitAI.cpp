@@ -3101,7 +3101,7 @@ void CvUnitAI::AI_attackCityMove()
 		if (bReadyToAttack || bEnemyTerritory ||
 			(!bInCity && getGroup()->getNumUnits() > 1))
 		{
-			pTargetCity = AI_pickTargetCity(eMoveFlags, MAX_INT, bHuntBarbs, bHuntPlayer); // TODO: extend API
+			pTargetCity = AI_pickTargetCity(eMoveFlags, MAX_INT, bHuntBarbs, bHuntPlayer);
 		}
 	}
 
