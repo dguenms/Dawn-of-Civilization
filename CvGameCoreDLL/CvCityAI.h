@@ -172,6 +172,7 @@ public:
     int AI_buildingWeight(BuildingTypes eBuilding) const; // doc
 	bool AI_isDesirableWonder(BuildingTypes eBuilding) const;
 
+	int AI_calculateOccupationCost(int iTurns) const; // doc
 
 	void read(FDataStreamBase* pStream);
 	void write(FDataStreamBase* pStream);

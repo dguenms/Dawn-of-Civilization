@@ -338,14 +338,19 @@ protected:
 	bool AI_airRetreatFromCityDanger();
 	bool AI_airAttackDamagedSkip();
 
-	bool AI_resolveCrisis(int iTurns); // doc
-	bool AI_reformGovernment(int iNumChanges); // doc
-	bool AI_diplomaticMission(int iPowerMultiplier); // doc
+	bool AI_doResolveCrisis(); // doc
+	bool AI_doReformGovernment(); // doc
+	bool AI_doDiplomaticMission(CvPlot* pPlot); // doc
 	bool AI_persecute(); // doc
-	bool AI_greatMission(int iCityPercent); // doc
+	bool AI_doGreatMission(CvPlot* pPlot); // doc
 	bool AI_satelliteDefendMove(); // doc
 	bool AI_satelliteAttackMove(); // doc
 	bool AI_rebuildMove(int iMinimumCost); // doc
+
+	int AI_greatMissionValue(CvPlot* pPlot) const; // doc
+	int AI_reformGovernmentValue() const; // doc
+	int AI_resolveCrisisValue() const; // doc
+	int AI_diplomaticMissionValue(CvPlot* pPlot) const; // doc
 
 	bool AI_followBombard();
 

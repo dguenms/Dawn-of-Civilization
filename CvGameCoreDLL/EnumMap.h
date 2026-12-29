@@ -2324,6 +2324,33 @@ protected:
 	ArrayEnumMap<BonusTypes, int, short, -1> m_aiAcquiredBonusValueTrade;	
 };
 
+template<typename T>
+class TypeCandidate
+{
+public:
+	TypeCandidate(int iInitialValue = -1, bool bDescending = true) :
+		m_item(NULL),
+		m_iValue(iInitialValue),
+		m_bDescending(bDescending)
+	{}
+	bool update(T item, int iValue)
+	{
+		if (m_bDescending && iValue <= m_iValue) return false;
+		if (!m_bDescending && iValue >= m_iValue) return false;
+
+		m_item = item;
+		m_iValue = iValue;
+		return true;
+	}
+	T get() const { return m_item; }
+	int getValue() const { return m_iValue; }
+
+protected:
+	T m_item;
+	int m_iValue;
+	bool m_bDescending;
+};
+
 template<typename E>
 class EnumCandidate
 {
@@ -2343,6 +2370,7 @@ public:
 		return true;
 	}
 	E get() const { return m_item; }
+	int getValue() const { return m_iValue; }
 
 protected:
 	E m_item;

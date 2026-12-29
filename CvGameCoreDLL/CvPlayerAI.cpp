@@ -20160,43 +20160,62 @@ int CvPlayerAI::AI_calculateGoldenAgeValue(bool bConsiderRevolution) const
 	/*	K-Mod. Add some value if we would use the opportunity to switch civics.
 		Note: this first "if" isn't necessary.
 		It just saves us checking civics when we don't need to. */
-	if (bConsiderRevolution && getMaxAnarchyTurns() != 0 &&
-		!isGoldenAge() && getAnarchyModifier() + 100 > 0)
+	if (bConsiderRevolution)
+		iValue += AI_calculateRevolutionValue();
+	
+	return iValue;
+}
+
+
+// doc: factored out from AI_calculateGoldenAgeValue
+int CvPlayerAI::AI_calculateRevolutionValue() const
+{
+	if (getMaxAnarchyTurns() == 0)
+		return 0;
+	if (getAnarchyModifier() + 100 <= 0)
+		return 0;
+
+	CivicMap aeBestCivics;
+	getCivics(aeBestCivics); // Start with copy of current civics
+	FOR_EACH_ENUM(CivicOption)
 	{
-		CivicMap aeBestCivics;
-		getCivics(aeBestCivics); // Start with copy of current civics
-		FOR_EACH_ENUM(CivicOption)
-		{
-			int iCurrentValue = AI_civicValue(aeBestCivics.get(eLoopCivicOption));
-			int iBestValue;
-			CivicTypes eNewCivic = AI_bestCivic(eLoopCivicOption, &iBestValue);
+		int iCurrentValue = AI_civicValue(aeBestCivics.get(eLoopCivicOption));
+		int iBestValue;
+		CivicTypes eNewCivic = AI_bestCivic(eLoopCivicOption, &iBestValue);
 
-			// using a 10 percent threshold. (cf the higher threshold used in AI_doCivics)
-			if (aeBestCivics.get(eLoopCivicOption) != NO_CIVIC &&
-				100 * iBestValue > 110 * iCurrentValue)
-			{
-				aeBestCivics.set(eLoopCivicOption, eNewCivic);
-				if (gPlayerLogLevel > 0) logBBAI("      %S wants a golden age to switch to %S (value: %d vs %d)", getCivilizationDescription(0), GC.getInfo(eNewCivic).getDescription(0), iBestValue, iCurrentValue);
-			}
-		}
-
-		int iAnarchyLength = getCivicAnarchyLength(aeBestCivics);
-		if (iAnarchyLength > 0)
+		// using a 10 percent threshold. (cf the higher threshold used in AI_doCivics)
+		if (aeBestCivics.get(eLoopCivicOption) != NO_CIVIC &&
+			100 * iBestValue > 110 * iCurrentValue)
 		{
-			// we would switch; so what is the negation of anarchy worth?
-			FOR_EACH_ENUM(Commerce)
-			{
-				int iTempValue = getCommerceRate(eLoopCommerce) * iAnarchyLength;
-				iTempValue *= AI_commerceWeight(eLoopCommerce);
-				iTempValue /= 100;
-				iValue += iTempValue;
-			}
-			// production and GGP matter too, but I don't really want to try to evaluate them properly. Sorry.
-			iValue += getTotalPopulation() * iAnarchyLength;
-			// On the other hand, I'm ignoring the negation of maintenance cost.
+			aeBestCivics.set(eLoopCivicOption, eNewCivic);
+			if (gPlayerLogLevel > 0) logBBAI("      %S wants a golden age to switch to %S (value: %d vs %d)", getCivilizationDescription(0), GC.getInfo(eNewCivic).getDescription(0), iBestValue, iCurrentValue);
 		}
 	}
-	// K-Mod end
+
+	int iAnarchyLength = getCivicAnarchyLength(aeBestCivics);
+	if (iAnarchyLength == 0)
+		return 0;
+
+	// we would switch; so what is the negation of anarchy worth?
+	return AI_calculateAnarchyCost(iAnarchyLength);
+}
+
+
+// doc: factored out from AI_calculateGoldenAgeValue
+int CvPlayerAI::AI_calculateAnarchyCost(int iTurns) const
+{
+	int iValue = 0;
+	FOR_EACH_ENUM(Commerce)
+	{
+		int iTempValue = getCommerceRate(eLoopCommerce) * iTurns;
+		iTempValue *= AI_commerceWeight(eLoopCommerce);
+		iTempValue /= 100;
+		iValue += iTempValue;
+	}
+	// production and GGP matter too, but I don't really want to try to evaluate them properly. Sorry.
+	iValue += getTotalPopulation() * iTurns;
+	// On the other hand, I'm ignoring the negation of maintenance cost.
+
 	return iValue;
 }
 

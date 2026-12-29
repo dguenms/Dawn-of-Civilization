@@ -218,13 +218,9 @@ void CvGameTextMgr::setInterfaceTime(CvWString& szString, PlayerTypes ePlayer)
 	CvWString szTempBuffer;
 
 	if (GET_PLAYER(ePlayer).isGoldenAge())
-	{
 		szString.Format(L"%c(%d) ", gDLL->getSymbolID(GOLDEN_AGE_CHAR), GET_PLAYER(ePlayer).getGoldenAgeTurns());
-	}
 	else
-	{
 		szString.clear();
-	}
 
 	setDateStrPlayer(szTempBuffer, GC.getGame().getGameTurn(), false, GC.getGame().getCalendar(), GC.getGame().getStartYear(), GC.getGame().getGameSpeedType(), ePlayer); // rfc
 	szString += CvWString(szTempBuffer);

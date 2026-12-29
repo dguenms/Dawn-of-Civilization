@@ -14521,7 +14521,7 @@ bool CvCityAI::AI_isDesirableWonder(BuildingTypes eBuilding) const
 	return true;
 }
 
-// Leoreth: building AI weights, civ specific preferences and special conditions for some wonders
+// doc: building AI weights, civ specific preferences and special conditions for some wonders
 int CvCityAI::AI_buildingWeight(BuildingTypes eBuilding) const
 {
 	CvBuildingInfo& kBuilding = GC.getBuildingInfo(eBuilding);
@@ -14540,6 +14540,21 @@ int CvCityAI::AI_buildingWeight(BuildingTypes eBuilding) const
 
 	rWeight *= per100(100 + iPreference);
 	return rWeight.getPercent();
+}
+
+// doc: based on CvPlayerAI::AI_calculateAnarchyCost
+int CvCityAI::AI_calculateOccupationCost(int iTurns) const
+{
+	int iValue = 0;
+	FOR_EACH_ENUM(Commerce)
+	{
+		int iTempValue = getCommerceRate(eLoopCommerce) * iTurns;
+		iTempValue *= GET_PLAYER(getOwner()).AI_commerceWeight(eLoopCommerce);
+		iTempValue /= 100;
+		iValue += iTempValue;
+	}
+	iValue += getPopulation() * iTurns;
+	return iValue;
 }
 
 void CvCityAI::read(FDataStreamBase* pStream)

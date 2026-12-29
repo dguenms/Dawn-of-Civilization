@@ -2684,7 +2684,7 @@ bool CvUnit::canMoveInto(CvPlot const& kPlot, bool bAttack, bool bDeclareWar,
 		bool bValid = false;
 		//if (kPlot.isFriendlyCity(*this, true))
 		// advc.183: (see previous comment)
-        // TODO: adjust CvTeam::isKnownAirbase to check isAlliedCity or isRivalTerritory and city
+        // TODO advciv: adjust CvTeam::isKnownAirbase to check isAlliedCity or isRivalTerritory and city
 		if (!kPlot.isWater() && isRevealedPlotValid(kPlot))
 		{
 			bValid = true;
@@ -3575,7 +3575,7 @@ void CvUnit::gift(bool bTestTransport)
 			iGiftValue /= 2;
 		}
 		kRecievingPlayer.AI_processPeacetimeGrantValue(getOwner(), iGiftValue);
-		// TODO: It would nice if there was some way this could also reduce "you refused to help us during war time", and stuff like that.
+		// TODO advciv: It would nice if there was some way this could also reduce "you refused to help us during war time", and stuff like that.
 		// But I think that would probably require some additional AI memory.
 	}
 	else
@@ -5100,10 +5100,10 @@ bool CvUnit::pillage(/* advc.111: */ bool bForceImprovement)
 	RouteTypes const eOldRoute = kPlot.getRouteType();
 	// <advc.111>
 	bool bPillaged = false;
-    // TODO: apply Norse UP: *= 5 if middle ages or earlier
+	int iPillageGold = 0;
 	if (getDestructibleStructureAt(kPlot, false, bForceImprovement) == STRUCTURE_ROUTE)
 		bPillaged = pillageRoute();
-	else bPillaged = pillageImprovement(); // </advc.111>
+	else bPillaged = pillageImprovement(iPillageGold); // </advc.111>
 	changeMoves(GC.getMOVE_DENOMINATOR());
 	if (kPlot.isActiveVisible(false))
 	{
@@ -5118,35 +5118,44 @@ bool CvUnit::pillage(/* advc.111: */ bool bForceImprovement)
 	}
 	/*	advc.111: (Could just compare old with current, but that wouldn't catch
 		improvements that replace themselves upon being pillaged.) */
-    // TODO: add pillage gold
 	if (bPillaged)
-		CvEventReporter::getInstance().unitPillage(this, eOldImprovement, eOldRoute, getOwner(), 0);
+		CvEventReporter::getInstance().unitPillage(this, eOldImprovement, eOldRoute, getOwner(), iPillageGold);
 	return true;
 }
 
 // adv.111: Cut from pillage()
-bool CvUnit::pillageImprovement()
+bool CvUnit::pillageImprovement(int& iPillageGold)
 {
 	CvPlot& kPlot = getPlot();
 	if (!kPlot.isImproved())
 		return false;
 	if (kPlot.getTeam() != getTeam())
 	{
-		int iPillageGold = 0;
 		if (!GC.getPythonCaller()->doPillageGold(*this, kPlot, iPillageGold))
 		{	// K-Mod. C version of the original python code (CvGameUtils.doPillageGold)
 			int const iPillageBase = GC.getInfo(kPlot.getImprovementType()).
 					getPillageGold();
 			if (iPillageBase > 0) // advc
 			{
-				iPillageGold += SyncRandNum(iPillageBase);
+				//iPillageGold += SyncRandNum(iPillageBase);
 				/*	<advc.004> Add 1, and subtract 1 from the upper bound of the 2nd roll.
 					To guarantee that at least 1 gold is pillaged -
 					so that a message gets shown. */
-				iPillageGold++;
-				iPillageGold += SyncRandNum(iPillageBase - 1); // </advc.004>
-				iPillageGold += (getPillageChange() * iPillageGold) / 100;
+				//iPillageGold++;
+				//iPillageGold += SyncRandNum(iPillageBase - 1); // </advc.004>
 				// K-Mod end
+				
+				// doc: less random pillage gold
+				iPillageGold += iPillageBase;
+				iPillageGold += SyncRandNum(iPillageBase / 2);
+				iPillageGold += (getPillageChange() * iPillageGold) / 100;
+
+				// doc: Norse UP
+				if (getCivilizationType() == NORSE && GET_PLAYER(getOwner()).getCurrentEra() <= ERA_MEDIEVAL)
+					iPillageGold *= 2;
+
+				// doc: scale pillage gold by game speed
+				iPillageGold = (GC.getInfo(GC.getGame().getGameSpeedType()).getResearchPercent() * iPillageGold) / 100;
 			}
 		}
 		if (iPillageGold > 0)

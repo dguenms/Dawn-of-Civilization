@@ -1290,7 +1290,7 @@ bool CvUnitAI::AI_considerPathDOW(CvPlot const& kPlot, MovementFlags eFlags)
 	}
 
 	bool bDOW = false;
-	GroupPathNode* pNode = getPathFinder().getEndNode(); // TODO: rewrite so that getEndNode isn't used.
+	GroupPathNode* pNode = getPathFinder().getEndNode(); // TODO advciv: rewrite so that getEndNode isn't used.
 	while (!bDOW && pNode != NULL)
 	{
 		CvPlot const& kLoopPlot = pNode->getPlot(); // advc
@@ -5082,11 +5082,6 @@ void CvUnitAI::AI_generalMove()
 /*	K-Mod. For most great people, the AI needs to do similar checks and calculations.
 	I've made this general function to do those calculations for all types of GP.
 	advc: Now handles the entire GP move (except Great General). */
-// TODO: implement:
-// Great Prophet: Great Mission
-// Great Statesman: Diplomatic Mission
-// Great Statesman: Resolve Crisis
-// Great Statesman: Diplomatc Mission
 void CvUnitAI::AI_greatPersonMove()
 {
 	const CvPlayerAI& kOwner = GET_PLAYER(getOwner());
@@ -5097,7 +5092,11 @@ void CvUnitAI::AI_greatPersonMove()
 		GP_DISCOVER,
 		GP_GOLDENAGE,
 		GP_TRADE,
-		GP_CULTURE
+		GP_CULTURE,
+		GP_SPREAD,
+		GP_DIPLO,
+		GP_REFORM,
+		GP_RESOLVE,
 	};
 	std::vector<std::pair<int, int> > missions; // (value, mission)
 	// 1) Add possible missions to the mission vector.
@@ -5355,6 +5354,25 @@ void CvUnitAI::AI_greatPersonMove()
 		missions.push_back(std::pair<int, int>(iCultureValue, GP_CULTURE));
 	}
 
+	// doc
+	CvPlot* pSpreadPlot = NULL;
+	int iGreatMissionValue = AI_greatMissionValue(pSpreadPlot);
+	if (iGreatMissionValue > 0)
+		missions.push_back(std::pair<int, int>(iGreatMissionValue, GP_SPREAD));
+
+	int iReformGovernmentValue = AI_reformGovernmentValue();
+	if (iReformGovernmentValue > 0)
+		missions.push_back(std::pair<int, int>(iReformGovernmentValue, GP_REFORM));
+
+	int iResolveCrisisValue = AI_resolveCrisisValue();
+	if (iResolveCrisisValue > 0)
+		missions.push_back(std::pair<int, int>(iResolveCrisisValue, GP_RESOLVE));
+
+	CvPlot* pDiploPlot = NULL;
+	int iDiplomaticMissionValue = AI_diplomaticMissionValue(pDiploPlot);
+	if (iDiplomaticMissionValue > 0)
+		missions.push_back(std::pair<int, int>(iDiplomaticMissionValue, GP_DIPLO));
+
 	// Sort the list!
 	std::sort(missions.begin(), missions.end(), std::greater<std::pair<int, int> >());
 	std::vector<std::pair<int, int> >::iterator it;
@@ -5484,6 +5502,39 @@ void CvUnitAI::AI_greatPersonMove()
 				}
 			}
 			break;
+
+		case GP_SPREAD:
+			if (AI_doGreatMission(pSpreadPlot))
+			{
+				if (gUnitLogLevel > 2) logBBAI("    %S chooses 'great mission' with their %S (value: %d, choice #%d)", GET_PLAYER(getOwner()).getCivilizationDescription(0), getName(0).GetCString(), iGreatMissionValue, iChoice);
+				return;
+			}
+			break;
+
+		case GP_REFORM:
+			if (AI_doReformGovernment())
+			{
+				if (gUnitLogLevel > 2) logBBAI("    %S chooses 'reform government' with their %S (value: %d, choice #%d)", GET_PLAYER(getOwner()).getCivilizationDescription(0), getName(0).GetCString(), iReformGovernmentValue, iChoice);
+				return;
+			}
+			break;
+
+		case GP_RESOLVE:
+			if (AI_doResolveCrisis())
+			{
+				if (gUnitLogLevel > 2) logBBAI("    %S chooses 'resolve crisis' with their %S (value: %d, choice #%d)", GET_PLAYER(getOwner()).getCivilizationDescription(0), getName(0).GetCString(), iReformGovernmentValue, iChoice);
+				return;
+			}
+			break;
+
+		case GP_DIPLO:
+			if (AI_doDiplomaticMission(pDiploPlot))
+			{
+				if (gUnitLogLevel > 2) logBBAI("    %S chooses 'diplomatic mission' with their %S (value: %d, choice #%d)", GET_PLAYER(getOwner()).getCivilizationDescription(0), getName(0).GetCString(), iDiplomaticMissionValue, iChoice);
+				return;
+			}	
+			break;
+
 		default:
 			FErrorMsg("Unhandled great person mission");
 			break;
@@ -12321,7 +12372,7 @@ bool CvUnitAI::AI_lead(std::vector<UnitAITypes>& aeUnitAITypes)
 				// advc.opt: It's our unit; enemies can't coexist.
 				//!pLoopUnit->getPlot().isVisibleEnemyUnit(this))
 				pLoopUnit->combatLimit() == 100 &&
-                !pLoopUnit->isHasPromotion(PROMOTION_MERCENARY)) // doc: mercenaries cannot become generals // TODO: should be in canLead?
+                !pLoopUnit->isHasPromotion(PROMOTION_MERCENARY)) // doc: mercenaries cannot become generals
 			{
 				if (!generatePath(pLoopUnit->getPlot(), MOVE_AVOID_ENEMY_WEIGHT_3, true))
 					continue;
@@ -20197,7 +20248,7 @@ int CvUnitAI::AI_airStrikeValue(CvPlot const& kPlot, int iCurrentBest, bool& bBo
 	int const iAssaultEnRoute = (!kPlot.isCity() ? 0 : GET_PLAYER(getOwner()).
 			AI_plotTargetMissionAIs(kPlot, MISSIONAI_ASSAULT, getGroup(), 1));
 
-	/*	TODO: consider changing the evaluation system so that
+	/*	TODO advciv: consider changing the evaluation system so that
 		instead of simply counting units, it counts attack / defence power. */
 
 	// air strike (damage)
@@ -20897,7 +20948,7 @@ int CvUnitAI::AI_nukeValue(CvPlot const& kCenterPlot, int iSearchRange,
 			}
 			// plot evaluation ... (advc: moved to CvPlayerAI)
 			int iPlotValue = GET_PLAYER(getOwner()).AI_nukePlotValue(
-					*itNuke, iCivilianTargetWeight); // TODO: include building value (number of buildings / 2)
+					*itNuke, iCivilianTargetWeight); // TODO advciv: include building value (number of buildings / 2)
 			plotValueCache[&*itNuke] = iPlotValue;
 			iTargetValue += iPlotValue;
 		}
@@ -22791,159 +22842,145 @@ bool CvUnitAI::AI_moveSettlerToCoast(int iMaxPathTurns)
 	return true;
 }
 
-// doc
-// TODO: include in great person move
-bool CvUnitAI::AI_resolveCrisis(int iTurns)
+int CvUnitAI::AI_resolveCrisisValue() const
 {
-	int iAnarchy = GET_PLAYER(getOwner()).getAnarchyTurns();
-	int iOccupationTurns = 0;
+	if (!getUnitInfo().isResolveCrisis())
+		return 0;
 
-    FOR_EACH_CITY(pCity, GET_PLAYER(getOwner()))
+	CvPlayerAI const& kOwner = GET_PLAYER(getOwner());
+
+	int iValue = kOwner.AI_calculateAnarchyCost(kOwner.getAnarchyTurns());
+	FOR_EACH_CITYAI(pCity, kOwner)
 	{
-		iOccupationTurns += pCity->getOccupationTimer();
+		iValue += pCity->AI_calculateOccupationCost(pCity->getOccupationTimer());
 	}
 
-	if (iAnarchy + iOccupationTurns / 4 >= iTurns)
-	{
-		if (canResolveCrisis(getPlot()))
-		{
-			getGroup()->pushMission(MISSION_RESOLVE_CRISIS);
-			return true;
-		}
-
-		CvCity* pClosestCity = GC.getMap().findCity(getX(), getY(), getOwner(), GET_PLAYER(getOwner()).getTeam());
-
-		if (pClosestCity != NULL)
-		{
-			if (atPlot(pClosestCity->plot()))
-			{
-				getGroup()->pushMission(MISSION_RESOLVE_CRISIS);
-				return true;
-			}
-			else
-			{
-				FAssert(!atPlot(pClosestCity->plot()));
-				getGroup()->pushMission(MISSION_MOVE_TO, pClosestCity->getX(), pClosestCity->getY());
-				getGroup()->pushMission(MISSION_RESOLVE_CRISIS, -1, -1, MOVE_SAFE_TERRITORY, (getGroup()->getLengthMissionQueue() > 0));
-				return true;
-			}
-		}
-	}
-
-	return false;
+	return iValue;
 }
 
 // doc
-// TODO: include in great person move
-bool CvUnitAI::AI_reformGovernment(int iNumChanges)
+bool CvUnitAI::AI_doResolveCrisis()
 {
-	if (GET_PLAYER(getOwner()).getMaxAnarchyTurns() == 0)
-		return false;
-
-	int iChanges = 0;
-    FOR_EACH_ENUM(CivicOption)
+	if (canResolveCrisis(getPlot()))
 	{
-		CivicTypes eCivic = GET_PLAYER(getOwner()).AI_bestCivic(eLoopCivicOption);
-		if (eCivic != NO_CIVIC && eCivic != GET_PLAYER(getOwner()).getCivics(eLoopCivicOption))
-			iChanges++;
-	}
-
-    if (iChanges < iNumChanges)
-        return false;
-
-	if (GET_PLAYER(getOwner()).AI_getCivicTimer() > 0)
-	{
-		getGroup()->pushMission(MISSION_SKIP);
+		getGroup()->pushMission(MISSION_RESOLVE_CRISIS);
 		return true;
 	}
 
+	CvCity* pClosestCity = GC.getMap().findCity(getX(), getY(), getOwner(), getTeam());
+	if (pClosestCity == NULL)
+		return false;
+	if (atPlot(pClosestCity->plot()))
+		return false;
+
+	pushGroupMoveTo(pClosestCity->getPlot(), MOVE_SAFE_TERRITORY, false, false, MISSIONAI_GOVERNMENT);
+	return true;
+}
+
+// doc
+int CvUnitAI::AI_reformGovernmentValue() const
+{
+	if (!getUnitInfo().isReformGovernment())
+		return 0;
+
+	return GET_PLAYER(getOwner()).AI_calculateRevolutionValue();
+}
+
+// doc
+bool CvUnitAI::AI_doReformGovernment()
+{
 	if (canReformGovernment(getPlot()))
 	{
 		getGroup()->pushMission(MISSION_REFORM_GOVERNMENT);
 		return true;
 	}
 
-	return false;
-}
+	CvCity* pClosestCity = GC.getMap().findCity(getX(), getY(), getOwner(), getTeam());
+	if (pClosestCity == NULL)
+		return false;
+	if (atPlot(pClosestCity->plot()))
+		return false;
 
-// doc: AI only uses this mission to make peace in desparate situations
-// TODO: include in great person move
-bool CvUnitAI::AI_diplomaticMission(int iPowerMultiplier)
-{
-	CvCity* pEnemyCapital = NULL;
-	int iEnemyPower = -MAX_INT;
-
-	for (PlayerIter<MAJOR_CIV, NOT_SAME_TEAM_AS> it(getTeam()); it.hasNext(); ++it)
-	{
-        if (it->getID() == getOwner())
-            continue;
-		if (GET_TEAM(it->getTeam()).isVassal(getTeam()))
-			continue;
-
-		if (GET_TEAM(getTeam()).AI_surrenderTrade(it->getTeam(), iPowerMultiplier) == NO_DENIAL)
-		{
-			if (it->getPower() > iEnemyPower)
-			{
-				pEnemyCapital = it->getCapitalCity();
-				iEnemyPower = it->getPower();
-			}
-		}
-	}
-
-	if (pEnemyCapital != NULL)
-	{
-		if (atPlot(pEnemyCapital->plot()))
-		{
-			getGroup()->pushMission(MISSION_DIPLOMATIC_MISSION);
-			return true;
-		}
-		else
-		{
-			FAssert(!atPlot(pEnemyCapital->plot()));
-			getGroup()->pushMission(MISSION_MOVE_TO, pEnemyCapital->getX(), pEnemyCapital->getY());
-			getGroup()->pushMission(MISSION_DIPLOMATIC_MISSION, -1, -1, MOVE_SAFE_TERRITORY, (getGroup()->getLengthMissionQueue() > 0));
-			return true;
-		}
-
-	}
-
-	return false;
+	pushGroupMoveTo(pClosestCity->getPlot(), MOVE_SAFE_TERRITORY, false, false, MISSIONAI_GOVERNMENT);
+	return true;
 }
 
 // doc
-// TODO: include in great person move
-bool CvUnitAI::AI_greatMission(int iCityPercent)
+int CvUnitAI::AI_diplomaticMissionValue(CvPlot* pPlot) const
 {
-	ReligionTypes eReligion = GET_PLAYER(getOwner()).getStateReligion();
-	if (eReligion == NO_RELIGION)
-        return false;
+	if (!getUnitInfo().isDiplomaticMission())
+		return 0;
 
-	int iAreaCities = getArea().getCitiesPerPlayer(getOwner());
-	int iSpreadCities = getArea().countCanSpread(eReligion, getOwner(), true);
-
-	if (100 * iSpreadCities < iCityPercent * iAreaCities)
-        return false;
-
-	std::pair<CvPlot*, CvPlot*> spreadPlots = AI_spreadTarget(eReligion);
-	CvPlot* pBestPlot = spreadPlots.first;
-	CvPlot* pBestSpreadPlot = spreadPlots.second;
-
-	if ((pBestPlot != NULL) && (pBestSpreadPlot != NULL))
+	EnumCandidate<TeamTypes> candidate;
+	for (TeamIter<MAJOR_CIV, ENEMY_OF> it(getTeam()); it.hasNext(); ++it)
 	{
-		if (atPlot(pBestSpreadPlot))
-		{
-			getGroup()->pushMission(MISSION_GREAT_MISSION);
-			return true;
-		}
-		else
-		{
-			FAssert(!atPlot(pBestPlot));
-			getGroup()->pushMission(MISSION_MOVE_TO, pBestPlot->getX(), pBestPlot->getY(), MOVE_SAFE_TERRITORY, false, false, MISSIONAI_SPREAD, pBestSpreadPlot);
-			return true;
-		}
+		if (GET_TEAM(getTeam()).AI_surrenderTrade(it->getID()) != NO_DENIAL) 
+			continue;
+		
+		CvCity* pCapital = it->getLeaderCapital(getTeam());
+		if (pCapital == NULL)
+			continue;
+
+		if (!generatePath(pCapital->getPlot(), MOVE_IGNORE_DANGER))
+			continue;
+
+		candidate.update(it->getID(), GET_TEAM(getTeam()).AI_endWarVal(it->getID()));
 	}
 
-	return false;
+	pPlot = GET_TEAM(candidate.get()).getLeaderCapital(getTeam())->plot();
+	return candidate.getValue();
+}
+
+// doc
+bool CvUnitAI::AI_doDiplomaticMission(CvPlot* pPlot)
+{
+	if (pPlot == NULL)
+		return false;
+
+	if (atPlot(pPlot) && canDiplomaticMission(*pPlot))
+	{
+		getGroup()->pushMission(MISSION_DIPLOMATIC_MISSION);
+		return true;
+	}
+
+	pushGroupMoveTo(*pPlot, MOVE_IGNORE_DANGER, false, false, MISSIONAI_DIPLOMATIC_MISSION);
+	return true;
+}
+
+// doc
+int CvUnitAI::AI_greatMissionValue(CvPlot* pSpreadPlot) const
+{
+	if (!m_pUnitInfo->isGreatMission())
+		return 0;
+
+	ReligionTypes eReligion = GET_PLAYER(getOwner()).getStateReligion();
+	if (eReligion == NO_RELIGION)
+		return 0;
+
+	std::pair<CvPlot*, CvPlot*> spreadPlots = AI_spreadTarget(eReligion);
+	if (spreadPlots.first == NULL || spreadPlots.second == NULL)
+		return 0;
+
+	pSpreadPlot = spreadPlots.second;
+	int iSpreadCities = pSpreadPlot->getArea().countCanSpread(eReligion, getOwner(), true);
+
+	return std::min(4, iSpreadCities) * 25;
+}
+
+// doc
+bool CvUnitAI::AI_doGreatMission(CvPlot* pPlot)
+{
+	if (pPlot == NULL)
+		return false;
+
+	if (atPlot(pPlot) && canGreatMission(*pPlot))
+	{
+		getGroup()->pushMission(MISSION_GREAT_MISSION);
+		return true;
+	}
+
+	pushGroupMoveTo(*pPlot, MOVE_SAFE_TERRITORY, false, false, MISSIONAI_SPREAD);
+	return true;
 }
 
 

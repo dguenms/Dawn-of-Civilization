@@ -8428,7 +8428,7 @@ void CvPlayer::changeAnarchyTurns(int iChange) // advc: Refactored
 int CvPlayer::getMaxAnarchyTurns() const
 {
     // doc: no anarchy effect
-    if (getNoAnarchyTurns() > 0)
+    if (isNoAnarchy())
         return 0;
 
     return m_iMaxAnarchyTurns;
@@ -21970,6 +21970,11 @@ const CvCity* CvPlayer::findSlaveCity() const
 void CvPlayer::setNoAnarchyTurns(int iNewValue)
 {
 	m_iNoAnarchyTurns = iNewValue;
+
+	// K-Mod. Allow the AI to reconsider their civics.
+	// doc: adapted from golden age logic
+	if (!isHuman() && getMaxAnarchyTurns() != 0 && getAnarchyModifier() + 100 > 0)
+		AI().AI_setCivicTimer(0); // K-Mod end
 }
 
 // doc

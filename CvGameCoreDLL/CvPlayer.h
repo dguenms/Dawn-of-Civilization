@@ -1662,6 +1662,7 @@ public:
 	bool canRespawn() const; // doc
 	bool canEverRespawn() const; // doc
 
+	bool isNoAnarchy() const { return getNoAnarchyTurns() > 0; } // doc
 	int getNoAnarchyTurns() const { return m_iNoAnarchyTurns; } // doc
 	void setNoAnarchyTurns(int iNewValue); // doc
 	void changeNoAnarchyTurns(int iChange); // doc

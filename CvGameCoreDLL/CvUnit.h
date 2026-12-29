@@ -1274,7 +1274,7 @@ protected:
 
 	PlayerTypes getCombatOwner_bulk(TeamTypes eForTeam, CvPlot const& kPlot) const; // advc
 	// <advc.111>
-	bool pillageImprovement();
+	bool pillageImprovement(int& iPillageGold);
 	bool pillageRoute();
 	// </advc.111>
 	bool canAdvance(const CvPlot* pPlot, int iThreshold) const;

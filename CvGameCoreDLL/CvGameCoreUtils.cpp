@@ -1134,6 +1134,8 @@ void getMissionAIString(CvWString& szString, MissionAITypes eMissionAI)
 	case MISSIONAI_PICKUP: szString = L"PICKUP"; break;
 	case MISSIONAI_CIRCUMNAVIGATE: szString = L"CIRCUMNAVIGATE"; break; // doc
 	case MISSIONAI_REBUILD: szString = L"REBUILD"; break; // doc
+	case MISSIONAI_DIPLOMATIC_MISSION: szString = L"DIPLOMATIC_MISSION"; break; // doc
+	case MISSIONAI_GOVERNMENT: szString = L"GOVERNMENT"; break; // doc
 // K-Mod
 #define mission_string(x) case x: szString = L#x; break;
 	mission_string(MISSIONAI_GUARD_COAST)

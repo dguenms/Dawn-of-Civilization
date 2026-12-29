@@ -570,6 +570,8 @@ public:
 	// K-Mod end
 
 	int AI_calculateGoldenAgeValue(bool bConsiderRevolution = true) const;
+	int AI_calculateRevolutionValue() const;
+	int AI_calculateAnarchyCost(int iTurns) const;
 
 	void AI_doCommerce();
 
