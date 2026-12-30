@@ -244,6 +244,7 @@ def checkLateColonialConquerors():
 			if plot(city).getWarValue(iCiv) <= 1: return False
 			if city.area().getCitiesPerPlayer(iPlayer) == 0: return False
 			if enemies.any(lambda p: city.area().getCitiesPerPlayer(p) > 0): return False
+			if units.surrounding(city).owner(iPlayer): return False
 			
 			return True
 		
