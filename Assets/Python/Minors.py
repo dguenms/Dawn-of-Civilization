@@ -162,6 +162,12 @@ class MinorCity(object):
 	def every(self, iTurns):
 		return periodic(iTurns, self)
 	
+	def is_adjective(self):
+		if not self.adjective:
+			return False
+		
+		return self.iCiv is None or isBefore(dFall[self.iCiv])
+	
 	def get_units(self):
 		iUnitCiv = self.get_tech_civ()
 		bUnique = self.bUnique and self.iCiv == iUnitCiv
@@ -186,7 +192,7 @@ class MinorCity(object):
 	
 		created_units = makeUnits(city.getOwner(), iUnit, self.tile, iNumUnits, iUnitAI)
 		
-		if self.adjective:
+		if self.is_adjective():
 			created_units.adjective(self.adjective)
 	
 	def create_units(self):
@@ -519,7 +525,7 @@ minor_cities = [
 	MinorCity(-900, iIndependent, (92, 50), "Hagmatana", iPopulation=2, iCiv=iPersia, units={iDefend: 2, iShock: 2}, bForce=True, iCulture=10, adjective="TXT_KEY_ADJECTIVE_MEDIAN"),
 	MinorCity(-800, iIndependent, (100, 54), u"Smárkath", iPopulation=1, iCiv=iPersia, units={iDefend: 1}, adjective="TXT_KEY_ADJECTIVE_SOGDIAN"),
 	MinorCity(-600, iIndependent, (97, 53), "Margu", iPopulation=1, iCiv=iPersia, units={iDefend: 1}, adjective="TXT_KEY_ADJECTIVE_SOGDIAN"),
-	MinorCity(-580, iIndependent, (66, 57), "Melpum", iPopulation=1, iCiv=iRome, units={iDefend: 1}, adjective="TXT_KEY_ADJECTIVE_CELTIC"),
+	MinorCity(-580, iIndependent, (66, 57), "Melpum", iPopulation=1, iCiv=iCelts, units={iDefend: 1}, adjective="TXT_KEY_ADJECTIVE_CELTIC"),
 	MinorCity(-500, iNative, (19, 41), "Danibaan", iPopulation=2, iCiv=iMaya, units={iSkirmish: 1}, adjective="TXT_KEY_ADJECTIVE_ZAPOTEC"),
 	MinorCity(-260, iIndependent, (121, 42), "Co Loa", iPopulation=3, iCiv=iChina, units={iDefend: 2}, adjective="TXT_KEY_ADJECTIVE_NANYUE"),
 	MinorCity(-200, iIndependent, (125, 43), "Panyu", iPopulation=2, iCiv=iChina, units={iDefend: 2}, adjective="TXT_KEY_ADJECTIVE_NANYUE"),
@@ -740,7 +746,7 @@ def assignMinorUnitAdjective(city, unit):
 	if not is_minor(city.getOwner()):
 		return
 
-	minor_city_adjective = next(minor_city.adjective for minor_city in minor_cities if at(city, minor_city.tile))
+	minor_city_adjective = next(mc.adjective for mc in minor_cities if at(city, mc.tile) and mc.is_adjective())
 	if minor_city_adjective:
 		set_unit_adjective(unit, minor_city_adjective)
 	
