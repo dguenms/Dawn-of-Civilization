@@ -1360,11 +1360,11 @@
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_ANGER_IMPROVEMENTS</Tag>
-		<English>+%d1_Change[ICON_UNHAPPY]: "The countryside is overcrowded!"</English>
-		<French>+%d1_Change[ICON_UNHAPPY] : "Nos campagnes sont bond&#233;es !"</French>
-		<German>+%d1_Change[ICON_UNHAPPY]: "The countryside is overcrowded!"</German>
-		<Italian>+%d1_Change[ICON_UNHAPPY]: "The countryside is overcrowded!"</Italian>
-		<Spanish>+%d1_Change[ICON_UNHAPPY]: "The countryside is overcrowded!"</Spanish>
+		<English>+%d1_Change[ICON_UNHAPPY]: "Local slaves are unruly!"</English>
+		<French>+%d1_Change[ICON_UNHAPPY] : "Local slaves are unruly!"</French>
+		<German>+%d1_Change[ICON_UNHAPPY]: "Local slaves are unruly!"</German>
+		<Italian>+%d1_Change[ICON_UNHAPPY]: "Local slaves are unruly!"</Italian>
+		<Spanish>+%d1_Change[ICON_UNHAPPY]: "Local slaves are unruly!"</Spanish>
 	</TEXT>
 	<TEXT>
 		<Tag>TXT_KEY_HAPPY_IMPROVEMENTS</Tag>
