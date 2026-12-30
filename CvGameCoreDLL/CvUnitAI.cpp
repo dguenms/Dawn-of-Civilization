@@ -11859,7 +11859,7 @@ bool CvUnitAI::AI_isTargetableCity(CvCity* pCity)
 		return true;
 	}
 
-	if (GET_PLAYER(pCity->getOwnerINLINE()).isMinorCiv() && pCity->plot()->getWarValue(getOwnerINLINE()) == 0)
+	if (GET_PLAYER(pCity->getOwnerINLINE()).isMinorCiv() && pCity->plot()->getWarValue(getOwnerINLINE()) == 0 && stepDistance(getX(), getY(), pCity->getX(), pCity->getY()) > 1)
 	{
 		return false;
 	}
