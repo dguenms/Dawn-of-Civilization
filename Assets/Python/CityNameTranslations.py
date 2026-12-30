@@ -5633,6 +5633,7 @@ name_translations = {
 	},
 	"Dorylaion": {
 		iArabic: "Durlim",
+		iByzantine: _,
 		iCeltic: found("Pessinous"),
 		iGreek: _,
 		iHittite: found("Lalanda"),
