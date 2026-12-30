@@ -1492,7 +1492,7 @@ dGreatPeople = {
 			iMedieval,
 			"Simhavishnu", # 6th
 			"Narasimhavarman", # 7th
-			"Yenathinatha Nayanar" # 6-8th
+			"Yenathinatha Nayanar", # 6-8th
 			"Rajaraja Chola", # 10th
 			"Karunakara Tondaiman", # 12th
 			"Rudrama Devi", # 13th
