@@ -17531,13 +17531,12 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic) const
 	}
 	// K-Mod end
 
-
-	// TODO: review evaluation
-	iValue += (kCivic.getCaptureGoldModifier() * iWarmongerFactor / (bWarPlan ? 100 : 500)); // doc: capture gold modifier
+	// doc
+	iValue += kCivic.getCaptureGoldModifier() * iWarmongerFactor / (bWarPlan ? 100 : 500); // doc: capture gold modifier
 	iValue += kCivic.getFoodProductionModifier() * (AI_neededWorkers() + findBestFoundValue() > 0 ? 3 : 0 + isMilitaryFoodProduction() ? 3 : 0) / 15; // doc: food production modifier
 	iValue += kCivic.isFreeImprovementUpgrade() ? 2 * getNumCities() : 0; // doc: free improvement upgrade
 	iValue += kCivic.getOccupationTimeChange() * iWarmongerFactor / (bWarPlan ? 4 : 20); // doc: occupation time change
-	iValue += kCivic.getCapitalBuildingProductionModifier() * (getNumCities() - 1) / 8; // doc: capital building production modifier // TODO: evaluate alongside capital effects?
+	iValue += kCivic.getCapitalBuildingProductionModifier() * (getNumCities() - 1) / 8; // doc: capital building production modifier
 	iValue += -kCivic.getLevelExperienceModifier() * getNumMilitaryUnits() * iWarmongerFactor / 2500; // doc: experience cost modifier
 
 	CvCityAI const* pCapital = AI_getCapital();
@@ -17606,7 +17605,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic) const
 	// bbai end
 	// K-Mod. evaluation of my new unhealthiness modifier
 	// advc.001: Shouldn't call AI_getHealthWeight with iHealth=0.
-	if(kCivic.getUnhealthyPopulationModifier() != 0)
+	if (kCivic.getUnhealthyPopulationModifier() != 0)
 	{
 		iValue += (iCities * 6 * iS * AI_getHealthWeight(
 				-iS*kCivic.getUnhealthyPopulationModifier(), 1, true)) / 100;
@@ -18494,7 +18493,7 @@ int CvPlayerAI::AI_civicValue(CivicTypes eCivic) const
 		FOR_EACH_ENUM(Religion)
 		{
 			if (hasShrine(eLoopReligion))
-				iValue += std::max(0, std::min(kCivic.getShrineIncomeLimitChange(), GC.getGame().countReligionLevels(eLoopReligion) - GC.getDefineINT("SHRINE_INCOME_LIMIT"))) * AI_commerceWeight(COMMERCE_GOLD) / 100;
+				iValue += std::max(0, std::min(kCivic.getShrineIncomeLimitChange(), GC.getGame().countReligionLevels(eLoopReligion) - GC.getDefineINT(CvGlobals::SHRINE_INCOME_LIMIT))) * AI_commerceWeight(COMMERCE_GOLD) / 100;
 		}
 	}
 	FOR_EACH_ENUM(Feature)
