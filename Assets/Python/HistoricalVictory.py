@@ -620,7 +620,7 @@ dGoals = {
 		All(
 			OnlyReligionPopulationCount(iCatholicism, 400, subject=WORLD),
 			AreaNoStateReligion(plots.regions(*lEuropeProper).named(EUROPE), iProtestantism),
-			at=1700,
+			at=1680,
 		),
 	),
 	iEngland: (
