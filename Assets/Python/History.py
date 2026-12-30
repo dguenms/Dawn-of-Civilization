@@ -226,15 +226,16 @@ def checkLateColonialConquerors():
 	if game.countKnownTechNumTeams(iNationalism) == 0:
 		return
 	
-	if game.getBuildingClassCreatedCount(infos.building(iUnitedNations).getBuildingClassType()) > 0:
-		return
-	
 	for iCiv in civs.of(*lLateColonyCivs).periodic_iter(8):
 		iPlayer = slot(iCiv)
 		if iPlayer < 0: continue
 		
 		if player(iPlayer).isHuman(): continue
 		if not player(iPlayer).isExisting(): continue
+	
+		if game.getBuildingClassCreatedCount(infos.building(iUnitedNations).getBuildingClassType()) > 0:
+			deleteVolunteers(iPlayer)
+			continue
 			
 		enemies = players.major().alive().without(iPlayer).at_war(iPlayer)
 		
