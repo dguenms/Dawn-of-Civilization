@@ -657,15 +657,15 @@ int CvArea::getPower(PlayerTypes eIndex) const
 
 	if (GET_PLAYER(eIndex).isBarbarian())
 	{
-		return m_aiPower[eIndex] /= 2;
+		return m_aiPower[eIndex] / 2;
 	}
 	else if (GET_PLAYER(eIndex).isIndependent())
 	{
-		return m_aiPower[eIndex] /= 8;
+		return m_aiPower[eIndex] / 8;
 	}
 	else if (GET_PLAYER(eIndex).isMinorCiv())
 	{
-		return m_aiPower[eIndex] /= 4;
+		return m_aiPower[eIndex] / 4;
 	}
 
 	return m_aiPower[eIndex];
