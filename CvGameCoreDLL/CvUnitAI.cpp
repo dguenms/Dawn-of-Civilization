@@ -1998,11 +1998,12 @@ void CvUnitAI::AI_attackMove()
 
 			for (int iI = 0; iI < MAX_CIV_PLAYERS; iI++)
 			{
-				if (GET_PLAYER((PlayerTypes)iI).isNative() || GET_PLAYER((PlayerTypes)iI).isIndependent())
+				PlayerTypes eLoopPlayer = (PlayerTypes)iI;
+				if (GET_PLAYER(eLoopPlayer).isNative() || GET_PLAYER(eLoopPlayer).isIndependent())
 				{
-					if (area()->getCitiesPerPlayer((PlayerTypes)iI) > 0)
+					if (area()->getCitiesPerPlayer(eLoopPlayer) > 0)
 					{
-						if (AI_targetMinorCity(iI))
+						if (AI_targetMinorCity(eLoopPlayer))
 						{
 							return;
 						}
@@ -2440,7 +2441,7 @@ void CvUnitAI::AI_attackCityMove()
 	// Leoreth: target minors
 	for (int iI = 0; iI < MAX_CIV_PLAYERS; iI++)
 	{
-		if (AI_targetMinorCity(iI, bHuntPlayer[iI] && bReadyToAttack))
+		if (AI_targetMinorCity((PlayerTypes)iI, bHuntPlayer[iI] && bReadyToAttack))
 		{
 			return;
 		}
@@ -11733,7 +11734,7 @@ bool CvUnitAI::AI_targetBarbCity(bool bTarget)
 
 //Rhye - start
 // Returns true if a mission was pushed...
-bool CvUnitAI::AI_targetMinorCity(int iMinorCiv, bool bTarget)
+bool CvUnitAI::AI_targetMinorCity(PlayerTypes eMinor, bool bTarget)
 {
 	PROFILE_FUNC();
 
@@ -11747,12 +11748,17 @@ bool CvUnitAI::AI_targetMinorCity(int iMinorCiv, bool bTarget)
 	int iLoop;
 	int iI;
 
-	if (getID() == (PlayerTypes)iMinorCiv)
+	if (getOwner() == eMinor)
 	{
 		return false;
 	}
 
-	if (!GET_PLAYER((PlayerTypes)iMinorCiv).isMinorCiv())
+	if (!GET_PLAYER(eMinor).isMinorCiv())
+	{
+		return false;
+	}
+
+	if (!isEnemy(GET_PLAYER(eMinor).getTeam()))
 	{
 		return false;
 	}
@@ -11760,7 +11766,7 @@ bool CvUnitAI::AI_targetMinorCity(int iMinorCiv, bool bTarget)
 	iBestValue = 0;
 	pBestCity = NULL;
 
-	for (pLoopCity = GET_PLAYER((PlayerTypes)iMinorCiv).firstCity(&iLoop); pLoopCity != NULL; pLoopCity = GET_PLAYER((PlayerTypes)iMinorCiv).nextCity(&iLoop))
+	for (pLoopCity = GET_PLAYER(eMinor).firstCity(&iLoop); pLoopCity != NULL; pLoopCity = GET_PLAYER(eMinor).nextCity(&iLoop))
 	{
 		if (AI_plotValid(pLoopCity->plot()))
 		{
