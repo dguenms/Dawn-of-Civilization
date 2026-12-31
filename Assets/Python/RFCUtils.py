@@ -581,6 +581,17 @@ def canCreateUnit(iPlayer, iUnit):
 	if not player(iPlayer).isHuman() and iUnit in dAIAlwaysTrain[iPlayer]:
 		return True
 	
+	if player(iPlayer).getNumCities() > 0 and not is_minor(iPlayer):
+		area = map.getArea(capital(iPlayer).plot().getContinentArea())
+		
+		iPrereqAndBonus = infos.unit(iUnit).getPrereqAndBonus()
+		if iPrereqAndBonus >= 0 and area.getNumBonuses(iPrereqAndBonus) == 0:
+			return False
+		
+		lPrereqOrBonuses = [infos.unit(iUnit).getPrereqOrBonuses(i) for i in range(4) if infos.unit(iUnit).getPrereqOrBonuses(i) >= 0]
+		if lPrereqOrBonuses and all(area.getNumBonuses(iPrereqOrBonus) == 0 for iPrereqOrBonus in lPrereqOrBonuses):
+			return False	
+	
 	return player(iPlayer).canTrain(iUnit, False, False)
 
 # used: RFCUtils, Rise
