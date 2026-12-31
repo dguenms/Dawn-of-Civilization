@@ -15986,6 +15986,14 @@ void CvCity::doProduction(bool bAllowNoProduction)
 
 	if (!bAllowNoProduction && !isProduction())
 	{
+		// doc: store production as overflow for humans for city flips during the AI turn
+		if (isHuman() && !isProductionAutomated() && !isDisorder())
+		{
+			int iOverflow = getOverflowProduction();
+			changeOverflowProduction(getCurrentProductionDifference(false, false), getProductionModifier());
+			setOverflowProduction(std::max(iOverflow, getOverflowProduction() - iOverflow));
+		}
+
 		return;
 	}
 
