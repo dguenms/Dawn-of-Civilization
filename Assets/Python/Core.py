@@ -788,10 +788,13 @@ def city(*args):
 	
 	
 def unit(key):
-	if isinstance(key, UnitKey):
-		return gc.getPlayer(key.owner).getUnit(key.id)
+	if not isinstance(key, UnitKey):
+		raise TypeError("Expected key to be UnitKey, received '%s'" % type(key))
+	
+	if not player(key.owner):
+		return None
 		
-	raise TypeError("Expected key to be UnitKey, received '%s'" % type(key))
+	return player(key.owner).getUnit(key.id)
 	
 	
 def location(entity):
@@ -976,7 +979,7 @@ class EntityCollection(object):
 		raise TypeError("Cannot compare '%s' and '%s'" % (type(self), type(other)))
 
 	def entities(self):
-		return [self._factory(k) for k in self._keys]
+		return [self._factory(k) for k in self._keys if self._factory(k) is not None]
 		
 	def where(self, condition):
 		return self.copy(k for k in self._keys if condition(self._factory(k)))

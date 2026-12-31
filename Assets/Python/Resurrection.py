@@ -265,11 +265,11 @@ def doResurrection(iCiv, lCityList, bAskFlip=True, bDisplay=False):
 		if iOwner not in lOwners:
 			lOwners.append(iOwner)
 			
-	for iOwner in dRelocatedUnits:
+	for iOwner, lRelocatedUnits in dRelocatedUnits.items():
 		if not is_minor(iOwner):
-			relocateUnitsToCore(iOwner, dRelocatedUnits[iOwner])
+			relocateUnitsToCore(iOwner, lRelocatedUnits)
 		else:
-			killUnits(dRelocatedUnits[iOwner])
+			killUnits(lRelocatedUnits)
 			
 	for iOwner in lOwners:
 		teamOwner = team(iOwner)
